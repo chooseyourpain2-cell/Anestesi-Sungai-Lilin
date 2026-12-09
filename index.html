@@ -1490,6 +1490,259 @@
       }
     }
 
+    var allPatientsCache = null;
+    var allPatientsLoading = false;
+    var monthRowsCache = [];
+
+    function muatSemuaPasienBackground(forceRefresh) {
+      if (allPatientsLoading) return;
+      if (allPatientsCache !== null && !forceRefresh) return;
+      allPatientsLoading = true;
+      callApiGet({ action: 'semuaPasien' })
+        .then(function(res) {
+          allPatientsCache = res.data || [];
+          allPatientsLoading = false;
+          isiDatalistPasien(allPatientsCache);
+          var q = (document.getElementById('cariPasien').value || '').trim();
+          if (q) onCariPasienInput();
+        })
+        .catch(function() {
+          allPatientsLoading = false;
+        });
+    }
+
+    function isiDatalistPasien(list) {
+      var dl = document.getElementById('pasienSuggest');
+      if (!dl) return;
+      var seen = {};
+      var opts = [];
+      for (var i = 0; i < list.length; i++) {
+        var nm = String(list[i].nama || '').trim();
+        if (nm && !seen[nm.toLowerCase()]) {
+          seen[nm.toLowerCase()] = true;
+          opts.push('<option value="' + escapeHtml(nm) + '">');
+        }
+      }
+      dl.innerHTML = opts.join('');
+    }
+
+    function muatLihatData() {
+      var bulan = document.getElementById('lihatBulan').value;
+      var tahun = document.getElementById('lihatTahun').value;
+      lihatBulanCache = bulan;
+      document.getElementById('lihatStatus').innerText = '⏳ Memuat data ' + bulan + ' ' + tahun + '...';
+      document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mengambil data pasien dari spreadsheet...</div>';
+      callApiGet({ action: 'laporanBulan', bulan: bulan, tahun: tahun })
+        .then(function(res) {
+          var rows = (res.data && res.data.rows) ? res.data.rows : [];
+          rows.forEach(function(r) { r.bulan = bulan; r.tahun = tahun; });
+          monthRowsCache = rows;
+          var q = (document.getElementById('cariPasien').value || '').trim();
+          if (q) {
+            onCariPasienInput();
+          } else {
+            lihatRowsCache = monthRowsCache;
+            renderTabelLihat(lihatRowsCache, false);
+          }
+          muatSemuaPasienBackground(false);
+        })
+        .catch(function(err) {
+          document.getElementById('lihatStatus').innerText = '';
+          document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;color:#be123c;font-weight:700;">Gagal memuat data: ' + err.message + '</div>';
+        });
+    }
+
+    function onCariPasienInput() {
+      var q = (document.getElementById('cariPasien').value || '').toLowerCase().trim();
+      if (!q) {
+        lihatRowsCache = monthRowsCache;
+        renderTabelLihat(lihatRowsCache, false);
+        return;
+      }
+      var source = (allPatientsCache !== null) ? allPatientsCache : monthRowsCache;
+      var isGlobal = (allPatientsCache !== null);
+      var filtered = source.filter(function(r) {
+        return String(r.nama || '').toLowerCase().indexOf(q) !== -1 ||
+               String(r.rm || '').toLowerCase().indexOf(q) !== -1 ||
+               String(r.diagnosa || '').toLowerCase().indexOf(q) !== -1;
+      });
+      lihatRowsCache = filtered;
+      renderTabelLihat(filtered, isGlobal);
+      if (allPatientsCache === null) {
+        muatSemuaPasienBackground(false);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderTabelLihat(rows, globalMode) {
+      var bulan = document.getElementById('lihatBulan').value;
+      var tahun = document.getElementById('lihatTahun').value;
+      var q = (document.getElementById('cariPasien').value || '').trim();
+      if (globalMode) {
+        document.getElementById('lihatStatus').innerText = '🔍 Ditemukan ' + rows.length + ' pasien untuk "' + q + '" (Lintas Semua Bulan & Tahun)';
+      } else {
+        document.getElementById('lihatStatus').innerText = 'Menampilkan ' + rows.length + ' pasien — ' + bulan + ' ' + tahun;
+      }
+      if (rows.length === 0) {
+        document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Tidak ada data pasien yang cocok.</div>';
+        return;
+      }
+      var rowsHtml = rows.map(function(r, idx) {
+        var ind = r.ind || [];
+        var adaMasalah = (ind[0] === 0 || ind[1] === 0 || ind[2] === 0 || ind[3] === 1 || ind[4] === 0 || ind[5] === 0 || ind[6] === 0);
+        var badge = adaMasalah ? '<span class="badge-warn">⚠️ Catatan</span>' : '<span class="badge-ok">✅ Target</span>';
+        var blnCell = globalMode ? ('<td><span style="font-size:11px;font-weight:700;color:#0369a1;">' + escapeHtml(r.bulan) + ' ' + escapeHtml(r.tahun) + '</span></td>') : '';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          blnCell +
+          '<td>' + escapeHtml(r.tanggal) + '</td>' +
+          '<td><b>' + escapeHtml(r.nama) + '</b></td>' +
+          '<td>' + escapeHtml(r.umur) + '</td>' +
+          '<td>' + escapeHtml(r.rm) + '</td>' +
+          '<td>' + escapeHtml(r.diagnosa) + '</td>' +
+          '<td>' + escapeHtml(r.tindakanOp) + '</td>' +
+          '<td>' + escapeHtml(r.tindakanAnestesi) + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td><div class="act-group">' +
+            '<button type="button" class="btn-sm btn-edit" onclick="bukaEditModal(' + idx + ')">✏️ Edit</button>' +
+            '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteModal(' + idx + ')">🗑️ Hapus</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+      var blnHeader = globalMode ? '<th>Bulan / Tahun</th>' : '';
+      document.getElementById('lihatTableArea').innerHTML =
+        '<table class="data-tbl">' +
+          '<thead><tr><th>No</th>' + blnHeader + '<th>Tanggal</th><th>Nama Pasien</th><th>Umur/Tgl Lahir</th><th>No. RM</th><th>Diagnosa</th><th>Tindakan Operasi</th><th>Tindakan Anestesi</th><th>Mutu</th><th>Aksi</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>';
+    }
+
+    function pilihSebutanEdit(prefix) {
+      var input = document.getElementById('editNama');
+      var val = input.value;
+      var currentMatch = val.match(/^(Tn\.|Ny\.|An\.|Nn\.)\s*/i);
+      var clean = val.replace(/^(tn\.?|ny\.?|an\.?|nn\.?)\s*/i, '');
+      if (currentMatch && currentMatch[1].toLowerCase() === prefix.toLowerCase()) {
+        input.value = clean;
+      } else {
+        input.value = prefix + ' ' + clean;
+      }
+      input.focus();
+    }
+
+    function bukaEditModal(idx) {
+      var item = lihatRowsCache[idx];
+      if (!item) return;
+      document.getElementById('editRow').value = item.row;
+      document.getElementById('editBulan').value = item.bulan || lihatBulanCache;
+      document.getElementById('editTanggal').value = item.tanggalISO || '';
+      document.getElementById('editNama').value = item.nama || '';
+      document.getElementById('editUmur').value = item.umur === '-' ? '' : (item.umur || '');
+      document.getElementById('editRm').value = item.rm || '';
+      document.getElementById('editDiagnosa').value = item.diagnosa === '-' ? '' : (item.diagnosa || '');
+      document.getElementById('editOp').value = item.tindakanOp === '-' ? '' : (item.tindakanOp || '');
+      var selAn = document.getElementById('editAnestesi');
+      selAn.value = item.tindakanAnestesi || 'GA (LMA)';
+      if (selAn.selectedIndex === -1) selAn.selectedIndex = 0;
+      var ind = item.ind || [1,1,1,0,1,1,1];
+      document.getElementById('ei1').checked = (ind[0] === 1);
+      document.getElementById('ei2').checked = (ind[1] === 1);
+      document.getElementById('ei3').checked = (ind[2] === 1);
+      document.getElementById('ei4').checked = (ind[3] === 1);
+      document.getElementById('ei5').checked = (ind[4] === 1);
+      document.getElementById('ei6').checked = (ind[5] === 1);
+      document.getElementById('ei7').checked = (ind[6] === 1);
+      document.getElementById('editMsg').innerText = '';
+      document.getElementById('btnSimpanEdit').disabled = false;
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function tutupEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function simpanEditPasien(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btnSimpanEdit');
+      btn.disabled = true;
+      document.getElementById('editMsg').style.color = '#0369a1';
+      document.getElementById('editMsg').innerText = '⏳ Menyimpan perubahan...';
+      var payload = {
+        action: 'editPasien',
+        bulan: document.getElementById('editBulan').value,
+        row: Number(document.getElementById('editRow').value),
+        data: {
+          tanggal: document.getElementById('editTanggal').value,
+          nama: document.getElementById('editNama').value.trim(),
+          umur: document.getElementById('editUmur').value.trim(),
+          rm: document.getElementById('editRm').value.trim(),
+          diagnosa: document.getElementById('editDiagnosa').value.trim(),
+          tindakanOp: document.getElementById('editOp').value.trim(),
+          tindakanAnestesi: document.getElementById('editAnestesi').value,
+          ind1: document.getElementById('ei1').checked ? 1 : 0,
+          ind2: document.getElementById('ei2').checked ? 1 : 0,
+          ind3: document.getElementById('ei3').checked ? 1 : 0,
+          ind4: document.getElementById('ei4').checked ? 1 : 0,
+          ind5: document.getElementById('ei5').checked ? 1 : 0,
+          ind6: document.getElementById('ei6').checked ? 1 : 0,
+          ind7: document.getElementById('ei7').checked ? 1 : 0
+        }
+      };
+      callApiPost(payload)
+        .then(function() {
+          allPatientsCache = null;
+          tutupEditModal();
+          muatLihatData();
+        })
+        .catch(function(err) {
+          document.getElementById('editMsg').style.color = '#be123c';
+          document.getElementById('editMsg').innerText = 'Gagal menyimpan: ' + err.message;
+          btn.disabled = false;
+        });
+    }
+
+    function bukaDeleteModal(idx) {
+      var item = lihatRowsCache[idx];
+      if (!item) return;
+      var targetBulan = item.bulan || lihatBulanCache;
+      pendingDelete = { bulan: targetBulan, row: item.row };
+      document.getElementById('deleteDetail').innerHTML =
+        'Apakah Anda yakin ingin menghapus data pasien berikut dari tab <b>' + escapeHtml(targetBulan) + '</b>?<br><br>' +
+        '• <b>Nama:</b> ' + escapeHtml(item.nama) + '<br>' +
+        '• <b>Tanggal:</b> ' + escapeHtml(item.tanggal) + '<br>' +
+        '• <b>No. RM:</b> ' + escapeHtml(item.rm);
+      document.getElementById('deleteMsg').innerText = '';
+      document.getElementById('btnKonfirmHapus').disabled = false;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function tutupDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('open');
+      pendingDelete = null;
+    }
+
+    function eksekusiHapus() {
+      if (!pendingDelete) return;
+      var btn = document.getElementById('btnKonfirmHapus');
+      btn.disabled = true;
+      document.getElementById('deleteMsg').style.color = '#0369a1';
+      document.getElementById('deleteMsg').innerText = '⏳ Menghapus data...';
+      callApiPost({ action: 'hapusPasien', bulan: pendingDelete.bulan, row: pendingDelete.row })
+        .then(function() {
+          allPatientsCache = null;
+          tutupDeleteModal();
+          muatLihatData();
+        })
+        .catch(function(err) {
+          document.getElementById('deleteMsg').style.color = '#be123c';
+          document.getElementById('deleteMsg').innerText = 'Gagal menghapus: ' + err.message;
+          btn.disabled = false;
+        });
+    }
+
     function cetakLaporan(paneId) {
       var pane = document.getElementById(paneId);
       var originalTitle = document.title;
