@@ -666,7 +666,8 @@
         </div>
         <div style="flex:1.8; min-width:220px;">
           <label style="margin-top:0">Cari Nama Pasien / No. RM (Semua Bulan &amp; Tahun)</label>
-          <input type="text" id="cariPasien" placeholder="Ketik nama pasien / No. RM untuk cari otomatis di semua bulan &amp; tahun..." oninput="onCariPasienInput()">
+          <input type="text" id="cariPasien" list="pasienSuggest" placeholder="Ketik nama pasien / No. RM (pencarian instan semua bulan &amp; tahun)..." oninput="onCariPasienInput()">
+          <datalist id="pasienSuggest"></datalist>
         </div>
         <div style="flex:0 0 auto;">
           <button type="button" class="btn-action btn-indigo" onclick="muatLihatData()">🔄 Refresh</button>
@@ -1082,6 +1083,7 @@
           var waBtn = document.getElementById('waBtn');
           waBtn.href = buatLinkWhatsApp(snapshot);
           waBtn.style.display = 'block';
+          allPatientsCache = null;
           resetIdentitasDanKlinisSaja();
           document.getElementById('btn').disabled = false;
         })
@@ -1376,18 +1378,45 @@
       }
     }
 
-    var searchTimer = null;
-    var isGlobalSearch = false;
+    var allPatientsCache = null;
+    var allPatientsLoading = false;
+    var monthRowsCache = [];
+
+    function muatSemuaPasienBackground(forceRefresh) {
+      if (allPatientsLoading) return;
+      if (allPatientsCache !== null && !forceRefresh) return;
+      allPatientsLoading = true;
+      callApiGet({ action: 'semuaPasien' })
+        .then(function(res) {
+          allPatientsCache = res.data || [];
+          allPatientsLoading = false;
+          isiDatalistPasien(allPatientsCache);
+          var q = (document.getElementById('cariPasien').value || '').trim();
+          if (q) onCariPasienInput();
+        })
+        .catch(function() {
+          allPatientsLoading = false;
+        });
+    }
+
+    function isiDatalistPasien(list) {
+      var dl = document.getElementById('pasienSuggest');
+      if (!dl) return;
+      var seen = {};
+      var opts = [];
+      for (var i = 0; i < list.length; i++) {
+        var nm = String(list[i].nama || '').trim();
+        if (nm && !seen[nm.toLowerCase()]) {
+          seen[nm.toLowerCase()] = true;
+          opts.push('<option value="' + escapeHtml(nm) + '">');
+        }
+      }
+      dl.innerHTML = opts.join('');
+    }
 
     function muatLihatData() {
       var bulan = document.getElementById('lihatBulan').value;
       var tahun = document.getElementById('lihatTahun').value;
-      var q = (document.getElementById('cariPasien').value || '').trim();
-      if (q.length >= 2) {
-        jalankanCariSemua(q);
-        return;
-      }
-      isGlobalSearch = false;
       lihatBulanCache = bulan;
       document.getElementById('lihatStatus').innerText = '⏳ Memuat data ' + bulan + ' ' + tahun + '...';
       document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mengambil data pasien dari spreadsheet...</div>';
@@ -1395,8 +1424,15 @@
         .then(function(res) {
           var rows = (res.data && res.data.rows) ? res.data.rows : [];
           rows.forEach(function(r) { r.bulan = bulan; r.tahun = tahun; });
-          lihatRowsCache = rows;
-          renderTabelLihat(lihatRowsCache, false);
+          monthRowsCache = rows;
+          var q = (document.getElementById('cariPasien').value || '').trim();
+          if (q) {
+            onCariPasienInput();
+          } else {
+            lihatRowsCache = monthRowsCache;
+            renderTabelLihat(lihatRowsCache, false);
+          }
+          muatSemuaPasienBackground(false);
         })
         .catch(function(err) {
           document.getElementById('lihatStatus').innerText = '';
@@ -1405,42 +1441,24 @@
     }
 
     function onCariPasienInput() {
-      var q = (document.getElementById('cariPasien').value || '').trim();
-      clearTimeout(searchTimer);
+      var q = (document.getElementById('cariPasien').value || '').toLowerCase().trim();
       if (!q) {
-        isGlobalSearch = false;
-        muatLihatData();
+        lihatRowsCache = monthRowsCache;
+        renderTabelLihat(lihatRowsCache, false);
         return;
       }
-      if (q.length === 1) {
-        isGlobalSearch = false;
-        var filtered = lihatRowsCache.filter(function(r) {
-          return String(r.nama || '').toLowerCase().indexOf(q.toLowerCase()) !== -1 ||
-                 String(r.rm || '').toLowerCase().indexOf(q.toLowerCase()) !== -1;
-        });
-        renderTabelLihat(filtered, false);
-        return;
+      var source = (allPatientsCache !== null) ? allPatientsCache : monthRowsCache;
+      var isGlobal = (allPatientsCache !== null);
+      var filtered = source.filter(function(r) {
+        return String(r.nama || '').toLowerCase().indexOf(q) !== -1 ||
+               String(r.rm || '').toLowerCase().indexOf(q) !== -1 ||
+               String(r.diagnosa || '').toLowerCase().indexOf(q) !== -1;
+      });
+      lihatRowsCache = filtered;
+      renderTabelLihat(filtered, isGlobal);
+      if (allPatientsCache === null) {
+        muatSemuaPasienBackground(false);
       }
-      document.getElementById('lihatStatus').innerText = '🔍 Mencari "' + q + '" di semua bulan & tahun...';
-      searchTimer = setTimeout(function() {
-        jalankanCariSemua(q);
-      }, 350);
-    }
-
-    function jalankanCariSemua(q) {
-      isGlobalSearch = true;
-      document.getElementById('lihatStatus').innerText = '🔍 Mencari "' + q + '" di seluruh bulan & tahun...';
-      document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mencari di semua tab bulan (JANUARI–DESEMBER)...</div>';
-      callApiGet({ action: 'cariSemua', q: q })
-        .then(function(res) {
-          var rows = res.data || [];
-          lihatRowsCache = rows;
-          renderTabelLihat(rows, true);
-        })
-        .catch(function(err) {
-          document.getElementById('lihatStatus').innerText = '';
-          document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;color:#be123c;font-weight:700;">Gagal mencari data: ' + err.message + '</div>';
-        });
     }
 
     function escapeHtml(str) {
@@ -1563,6 +1581,7 @@
       };
       callApiPost(payload)
         .then(function() {
+          allPatientsCache = null;
           tutupEditModal();
           muatLihatData();
         })
@@ -1601,6 +1620,7 @@
       document.getElementById('deleteMsg').innerText = '⏳ Menghapus data...';
       callApiPost({ action: 'hapusPasien', bulan: pendingDelete.bulan, row: pendingDelete.row })
         .then(function() {
+          allPatientsCache = null;
           tutupDeleteModal();
           muatLihatData();
         })
