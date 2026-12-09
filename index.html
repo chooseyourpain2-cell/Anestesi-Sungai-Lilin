@@ -235,18 +235,89 @@
       color: #0f172a;
       font-size: 10px;
     }
+    .rpt-sheet-banner {
+      background: #cde4ff;
+      text-align: center;
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      margin-bottom: 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .rpt-sheet-banner .b1 { font-size: 13px; font-weight: 800; color: #1e6485; text-transform: uppercase; }
+    .rpt-sheet-banner .b2, .rpt-sheet-banner .b3 { font-size: 9.5px; font-weight: 700; color: #171c1f; text-transform: uppercase; margin-top: 1px; }
+    .rpt-top-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.65fr;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: start;
+    }
+    table.rpt-info-tbl, table.rpt-ket-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5px;
+      color: #171c1f;
+    }
+    table.rpt-info-tbl td, table.rpt-ket-tbl th, table.rpt-ket-tbl td {
+      border: 1px solid #cbd5e1;
+      padding: 2.5px 5px;
+      vertical-align: middle;
+    }
+    table.rpt-info-tbl td.lbl {
+      background: #d3e3f6;
+      font-weight: 700;
+      width: 42%;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table.rpt-ket-tbl th {
+      background: #d2e4f4;
+      color: #374854;
+      font-weight: 700;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table.rpt-ket-tbl td {
+      background: #f6f9fd;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .rpt-kop { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
     .rpt-kop h2 { margin: 0; font-size: 13px; text-transform: uppercase; }
     .rpt-kop p { margin: 2px 0 0; font-size: 10.5px; font-weight: 600; }
-    .rpt-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 10px; }
-    table.rpt-tbl { width: 100%; border-collapse: collapse; font-size: 9px; }
-    table.rpt-tbl th, table.rpt-tbl td { border: 1px solid #475569; padding: 3px 4px; vertical-align: middle; }
-    table.rpt-tbl th { background: #e2e8f0; text-align: center; font-weight: 700; }
+    table.rpt-tbl { width: 100%; border-collapse: collapse; font-size: 8.5px; color: #171c1f; }
+    table.rpt-tbl th, table.rpt-tbl td { border: 1px solid #64748b; padding: 3px 4px; vertical-align: middle; }
+    table.rpt-tbl th {
+      background: #1e6485;
+      color: #ffffff;
+      text-align: center;
+      font-weight: 700;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     table.rpt-tbl td.c { text-align: center; }
-    table.rpt-tbl tr.tot-row td { background: #f1f5f9; font-weight: 800; text-align: center; }
-    .ttd-grid { display: flex; justify-content: space-between; margin-top: 18px; font-size: 10px; }
-    .ttd-box { width: 220px; text-align: center; }
-    .ttd-space { height: 48px; }
+    table.rpt-tbl tr.tot-row td {
+      background: #ebedf3;
+      font-weight: 800;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table.rpt-tbl tr.tot-row td.tot-lbl { text-align: left; padding-left: 6px; }
+    .ttd-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      font-size: 9px;
+      color: #171c1f;
+      text-align: center;
+    }
+    .ttd-box-4 .ttd-role { font-weight: 700; }
+    .ttd-box-4 .ttd-space { height: 42px; }
+    .ttd-box-4 .ttd-name { font-weight: 700; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 680px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
@@ -710,9 +781,10 @@
     }
 
     function renderPratinjauBulan(res) {
+      var bulanTitle = res.bulan ? (res.bulan.charAt(0).toUpperCase() + res.bulan.slice(1).toLowerCase()) : '';
       var rowsHtml = '';
       if (res.rows.length === 0) {
-        rowsHtml = '<tr><td colspan="15" class="c" style="padding:14px;color:#64748b;">Belum ada data pasien untuk ' + res.bulan + ' ' + res.tahun + '.</td></tr>';
+        rowsHtml = '<tr><td colspan="15" class="c" style="padding:14px;color:#64748b;">Belum ada data pasien untuk ' + bulanTitle + ' ' + res.tahun + '.</td></tr>';
       } else {
         rowsHtml = res.rows.map(function(r) {
           var indCells = r.ind.map(function(v) { return '<td class="c">' + (v === null ? '-' : v) + '</td>'; }).join('');
@@ -720,44 +792,66 @@
             '<td class="c">' + r.no + '</td>' +
             '<td class="c">' + r.tanggal + '</td>' +
             '<td>' + r.nama + '</td>' +
-            '<td class="c">' + r.umur + '</td>' +
-            '<td class="c">' + r.rm + '</td>' +
+            '<td>' + r.umur + '</td>' +
+            '<td>' + r.rm + '</td>' +
             '<td>' + r.diagnosa + '</td>' +
             '<td>' + r.tindakanOp + '</td>' +
             '<td>' + r.tindakanAnestesi + '</td>' +
             indCells + '</tr>';
         }).join('');
       }
+      var sumArr = (res.stats && res.stats.sum) ? res.stats.sum : [0,0,0,0,0,0,0];
+      var sumCells = sumArr.map(function(s) { return '<td>' + s + '</td>'; }).join('');
       var pctCells = res.stats.pct.map(function(p) {
         return '<td>' + (p === null ? '-' : (p + '%')) + '</td>';
       }).join('');
+      var nipText = (res.nip && res.nip !== '-') ? ('NIP. ' + res.nip) : '';
+
       document.getElementById('printPreviewArea').innerHTML = '<div class="a4-landscape">' +
-        '<div class="rpt-kop">' +
-          '<h2>LAPORAN MUTU KESELAMATAN PASIEN PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</h2>' +
-          '<p>INSTALASI RUANG OPERASI RSUD SUNGAI LILIN — BULAN ' + res.bulan + ' TAHUN ' + res.tahun + '</p>' +
+        '<div class="rpt-sheet-banner">' +
+          '<div class="b1">LAPORAN MUTU KESELAMATAN PASIEN</div>' +
+          '<div class="b2">PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</div>' +
+          '<div class="b3">INSTALASI RUANG OPERASI RSUD SUNGAI LILIN</div>' +
         '</div>' +
-        '<div class="rpt-meta">' +
-          '<div><b>Pembuat Laporan:</b> ' + res.pembuat + '<br><b>NIP:</b> ' + res.nip + '</div>' +
-          '<div style="text-align:right;"><b>Total Pasien:</b> ' + res.stats.total + ' Pasien<br><b>Rata-rata Kepatuhan:</b> ' + (res.stats.avgKepatuhan === null ? '-' : res.stats.avgKepatuhan + '%') + ' (' + res.stats.status + ')</div>' +
+        '<div class="rpt-top-grid">' +
+          '<table class="rpt-info-tbl">' +
+            '<tr><td class="lbl">Bulan</td><td colspan="2">' + bulanTitle + '</td></tr>' +
+            '<tr><td class="lbl">Tahun</td><td colspan="2">' + res.tahun + '</td></tr>' +
+            '<tr><td class="lbl">Pembuat Laporan</td><td colspan="2">' + res.pembuat + '</td></tr>' +
+            '<tr><td class="lbl">NIP</td><td colspan="2">' + (res.nip && res.nip !== '-' ? res.nip : '') + '</td></tr>' +
+            '<tr><td class="lbl">Total pasien/bulan</td><td style="text-align:center;font-weight:700;">' + res.stats.total + '</td><td>Pasien</td></tr>' +
+          '</table>' +
+          '<table class="rpt-ket-tbl">' +
+            '<thead><tr><th colspan="4">KETERANGAN SKOR INDIKATOR MUTU PELAYANAN ANESTESI</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td>1. Asesmen Pra-Anestesi</td><td>1 = Ya | 0 = Tidak</td><td>5. Kehadiran Sp.AN &lt; 30 mnt</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+              '<tr><td>2. Monitoring Intraanestesi</td><td>1 = Ya | 0 = Tidak</td><td>6. Intubasi &lt; 3x/pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+              '<tr><td>3. Monitoring Post-Anestesi</td><td>1 = Ya | 0 = Tidak</td><td>7. Insersi Spinal &lt; 3x/pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+              '<tr><td>4. Konversi Tindakan Anestesi</td><td colspan="3">0 = Tidak Konversi (Baik) | 1 = Konversi (Perlu Evaluasi)</td></tr>' +
+            '</tbody>' +
+          '</table>' +
         '</div>' +
         '<table class="rpt-tbl">' +
           '<thead>' +
             '<tr>' +
-              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th><th rowspan="2">Umur/Tgl Lahir</th><th rowspan="2">No. RM</th>' +
-              '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan Operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
-              '<th colspan="7">Indikator Mutu Pelayanan Anestesi</th>' +
+              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th><th rowspan="2">Umur / Tgl Lahir</th><th rowspan="2">Nomor Rekam medis</th>' +
+              '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
+              '<th colspan="7">Mutu Pelayanan Anestesi</th>' +
             '</tr>' +
             '<tr>' +
-              '<th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN&lt;30m</th><th>Intub&lt;3x</th><th>Spinal&lt;3x</th>' +
+              '<th>asesmen pra-anestesi/sedasi</th><th>monitoring intraanestesi</th><th>monitoring post-anestesi/sedasi</th><th>konversi tindakan anestesi</th><th>kehadiran Sp.AN &lt; 30 menit saat operasi</th><th>intubasi &lt;3x/pasien</th><th>insersi spinal &lt;3x/pasien</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>' + rowsHtml +
-            '<tr class="tot-row"><td colspan="8">CAPAIAN PERSENTASE INDIKATOR (%)</td>' + pctCells + '</tr>' +
+            '<tr class="tot-row"><td colspan="8" class="tot-lbl">TOTAL PENILAIAN</td>' + sumCells + '</tr>' +
+            '<tr class="tot-row"><td colspan="8" class="tot-lbl">PERSENTASE PELAYANAN ANESTESI</td>' + pctCells + '</tr>' +
           '</tbody>' +
         '</table>' +
-        '<div class="ttd-grid">' +
-          '<div class="ttd-box">Mengetahui,<br>Kepala Instalasi Bedah Sentral<div class="ttd-space"></div>(...............................................)</div>' +
-          '<div class="ttd-box">Sungai Lilin, ' + res.bulan + ' ' + res.tahun + '<br>Pembuat Laporan<div class="ttd-space"></div><b>' + res.pembuat + '</b><br>NIP. ' + res.nip + '</div>' +
+        '<div class="ttd-grid-4">' +
+          '<div class="ttd-box-4"><div class="ttd-role">Pembuat Laporan</div><div class="ttd-space"></div><div class="ttd-name">' + res.pembuat + '</div><div>' + nipText + '</div></div>' +
+          '<div class="ttd-box-4"><div class="ttd-role">Dokter Anestesi</div><div class="ttd-space"></div><div class="ttd-name">dr. Ignasius Fernandy T, Sp.An</div><div>NIP. 19830428 201412 1 001</div></div>' +
+          '<div class="ttd-box-4"><div class="ttd-role">Kepala Unit Ruang Operasi</div><div class="ttd-space"></div><div class="ttd-name">Ardi Dwi Saputra, S.Kep</div><div>NIP. 19930123 202012 1 001</div></div>' +
+          '<div class="ttd-box-4"><div class="ttd-role">Kepala Instalasi Ruang Operasi</div><div class="ttd-space"></div><div class="ttd-name">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
         '</div>' +
       '</div>';
     }
