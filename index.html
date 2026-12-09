@@ -704,10 +704,10 @@
           <div class="nama-header" style="margin-top:8px;">
             <label for="editNama">Nama Pasien</label>
             <div class="prefix-group">
-              <button type="button" class="prefix-btn p-tn" onclick="pilihSebutanEdit('Tn.')">Tn.</button>
-              <button type="button" class="prefix-btn p-ny" onclick="pilihSebutanEdit('Ny.')">Ny.</button>
-              <button type="button" class="prefix-btn p-an" onclick="pilihSebutanEdit('An.')">An.</button>
-              <button type="button" class="prefix-btn p-nn" onclick="pilihSebutanEdit('Nn.')">Nn.</button>
+              <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutanEdit('Tn.')">Tn.</button>
+              <button type="button" class="prefix-btn p-ny" data-prefix="Ny." onclick="pilihSebutanEdit('Ny.')">Ny.</button>
+              <button type="button" class="prefix-btn p-an" data-prefix="An." onclick="pilihSebutanEdit('An.')">An.</button>
+              <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutanEdit('Nn.')">Nn.</button>
             </div>
           </div>
           <input type="text" id="editNama" required>
@@ -977,9 +977,10 @@
       var val = document.getElementById('nama').value.trim();
       var m = val.match(/^(tn\.|ny\.|an\.|nn\.)\b/i);
       var aktif = m ? m[1].toLowerCase() : '';
-      var btns = document.querySelectorAll('.prefix-btn');
+      var btns = document.querySelectorAll('#f .prefix-btn');
       for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('active', btns[i].getAttribute('data-prefix').toLowerCase() === aktif);
+        var pref = btns[i].getAttribute('data-prefix') || '';
+        btns[i].classList.toggle('active', pref.toLowerCase() === aktif);
       }
     }
 
