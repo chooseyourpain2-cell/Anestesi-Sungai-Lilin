@@ -507,12 +507,14 @@
       }
       #pane-tahunan.printing .annual-left-col { order: 1; }
       #pane-tahunan.printing .annual-right-col { order: 2; }
-      #pane-tahunan.printing table.rpt-tbl { font-size: 8.8px !important; }
+      #pane-tahunan.printing table.rpt-tbl { font-size: 8.5px !important; }
+      #pane-tahunan.printing table.rpt-tbl th { font-size: 7.4px !important; line-height: 1.15 !important; }
       #pane-tahunan.printing table.rpt-tbl th, #pane-tahunan.printing table.rpt-tbl td { padding: 3px 3.5px !important; }
-      #pane-tahunan.printing .charts-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; margin-bottom: 0 !important; }
-      #pane-tahunan.printing .chart-box { padding: 6px 7px !important; }
-      #pane-tahunan.printing .chart-box h4 { font-size: 9px !important; margin-bottom: 4px !important; }
-      #pane-tahunan.printing .chart-canvas-wrap { height: 175px !important; }
+      #pane-tahunan.printing .charts-grid { grid-template-columns: 1fr !important; gap: 6px !important; margin-bottom: 0 !important; }
+      #pane-tahunan.printing .chart-box { padding: 5px 8px !important; }
+      #pane-tahunan.printing .chart-box h4 { font-size: 9px !important; margin-bottom: 3px !important; }
+      #pane-tahunan.printing .chart-canvas-wrap { height: 102px !important; }
+      #pane-tahunan.printing canvas { max-width: 100% !important; }
       #pane-tahunan.printing .annual-bottom-grid {
         grid-template-columns: 1fr !important;
         gap: 6px !important;
@@ -1309,7 +1311,7 @@
             '</div>' +
             '<div class="annual-left-col">' +
               '<table class="rpt-tbl">' +
-                '<thead><tr><th>Bulan</th><th>Pasien</th><th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN</th><th>Intub</th><th>Spinal</th><th>Rata2</th><th>Status</th></tr></thead>' +
+                '<thead><tr><th>Bulan</th><th>Pasien</th><th>Asesmen Pra-Anestesi/Sedasi</th><th>Monitoring Intraanestesi</th><th>Monitoring Post-Anestesi/Sedasi</th><th>Konversi Tindakan Anestesi</th><th>Kehadiran Sp.AN &lt;30 Menit</th><th>Intubasi &lt;3x/Pasien</th><th>Insersi Spinal &lt;3x/Pasien</th><th>Rata-rata</th><th>Status</th></tr></thead>' +
                 '<tbody>' + tblRows + totRow + '</tbody>' +
               '</table>' +
               '<div class="annual-bottom-grid">' +
@@ -1354,7 +1356,7 @@
         charts.chInd = new Chart(document.getElementById('chInd'), {
           type: 'bar',
           data: {
-            labels: ['Pra', 'Intra', 'Post', 'Sp.AN', 'Intub', 'Spinal'],
+            labels: ['Asesmen Pra-Anestesi', 'Monitoring Intraanestesi', 'Monitoring Post-Anestesi', 'Kehadiran Sp.AN <30 Menit', 'Intubasi <3x/Pasien', 'Insersi Spinal <3x/Pasien'],
             datasets: [{ label: '%', data: [p[0], p[1], p[2], p[4], p[5], p[6]], backgroundColor: ['#0ea5e9','#10b981','#6366f1','#f59e0b','#ec4899','#8b5cf6'], borderRadius: 3 }]
           },
           options: {
@@ -1372,7 +1374,7 @@
           },
           options: {
             responsive: true, maintainAspectRatio: false, animation: false,
-            layout: { padding: 2 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, padding: 6, font: { size: 8 } } } }
+            layout: { padding: 2 }, plugins: { legend: { position: 'right', labels: { boxWidth: 9, padding: 5, font: { size: 8.5 } } } }
           }
         });
       }
@@ -1647,14 +1649,22 @@
       var restore = function() {
         pane.classList.remove('printing');
         document.title = originalTitle;
+        if (paneId === 'pane-tahunan') {
+          ['chTren','chPasien','chInd','chJenis'].forEach(function(id) { if (charts[id]) charts[id].resize(); });
+        }
         window.removeEventListener('afterprint', restore);
       };
       window.addEventListener('afterprint', restore);
       if (paneId === 'pane-tahunan') {
         ['chTren','chPasien','chInd','chJenis'].forEach(function(id) { if (charts[id]) charts[id].resize(); });
+        setTimeout(function() {
+          window.print();
+          setTimeout(restore, 1500);
+        }, 180);
+      } else {
+        window.print();
+        setTimeout(restore, 1500);
       }
-      window.print();
-      setTimeout(restore, 1500);
     }
   </script>
 </body>
