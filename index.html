@@ -654,26 +654,7 @@
         setMsg('Tanggal harus diisi angka 1 sampai 31.', 'warn');
         return;
       }
-      document.getElementById('btn').disabled = true;
-      setMsg('Memeriksa identitas ganda di tab ' + pendingData.bulan + '...', 'info');
-      callApiPost({ action: 'cekGanda', data: pendingData })
-        .then(function(res) {
-          var ganda = res.data || [];
-          if (ganda.length > 0) {
-            var detail = ganda.map(function(g) {
-              return '• Baris ' + g.baris + ': ' + g.nama + ' (Umur/Tgl Lahir: ' + (g.umur || '-') + ', RM: ' + g.rm + ') — Cocok: ' + g.alasan;
-            }).join('<br>');
-            document.getElementById('dupDetail').innerHTML = detail;
-            document.getElementById('dupPanel').style.display = 'block';
-            setMsg('', '');
-          } else {
-            eksekusiKirim();
-          }
-        })
-        .catch(function(err) {
-          setMsg('Gagal memeriksa data ganda: ' + err.message, 'warn');
-          document.getElementById('btn').disabled = false;
-        });
+      kirimKeServer(false);
     }
 
     function batalKirim() {
@@ -683,11 +664,26 @@
     }
 
     function eksekusiKirim() {
+      kirimKeServer(true);
+    }
+
+    function kirimKeServer(force) {
       var snapshot = pendingData;
       document.getElementById('dupPanel').style.display = 'none';
-      setMsg('Mengirim data ke tab ' + snapshot.bulan + '...', 'info');
-      callApiPost({ action: 'simpan', data: snapshot })
+      document.getElementById('btn').disabled = true;
+      setMsg(force ? ('Menyimpan data ke tab ' + snapshot.bulan + '...') : ('Memeriksa & menyimpan ke tab ' + snapshot.bulan + '...'), 'info');
+      callApiPost({ action: 'simpan', data: snapshot, force: force })
         .then(function(res) {
+          if (res.duplicate) {
+            var ganda = res.matches || [];
+            var detail = ganda.map(function(g) {
+              return '• Baris ' + g.baris + ': ' + g.nama + ' (Umur/Tgl Lahir: ' + (g.umur || '-') + ', RM: ' + g.rm + ') — Cocok: ' + g.alasan;
+            }).join('<br>');
+            document.getElementById('dupDetail').innerHTML = detail;
+            document.getElementById('dupPanel').style.display = 'block';
+            setMsg('', '');
+            return;
+          }
           setMsg('✅ ' + res.message, 'ok');
           var waBtn = document.getElementById('waBtn');
           waBtn.href = buatLinkWhatsApp(snapshot);
