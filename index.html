@@ -672,7 +672,7 @@
           <datalist id="pasienSuggest"></datalist>
         </div>
         <div style="flex:0 0 auto;">
-          <button type="button" class="btn-action btn-indigo" onclick="muatLihatData()">🔄 Refresh</button>
+          <button type="button" class="btn-action btn-indigo" onclick="muatLihatData(true)">🔄 Refresh</button>
         </div>
       </div>
       <div id="lihatStatus" style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;"></div>
@@ -764,7 +764,7 @@
       <div class="toolbar no-print">
         <div>
           <label style="margin-top:0">Bulan Laporan</label>
-          <select id="printBulan">
+          <select id="printBulan" onchange="muatPratinjauBulan()">
             <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
             <option>APRIL</option><option>MEI</option><option>JUNI</option>
             <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
@@ -773,15 +773,12 @@
         </div>
         <div>
           <label style="margin-top:0">Tahun Laporan</label>
-          <select id="printTahun">
+          <select id="printTahun" onchange="muatPratinjauBulan()">
             <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
           </select>
-        </div>
-        <div style="flex:0 0 auto;">
-          <button type="button" class="btn-action btn-indigo" onclick="muatPratinjauBulan()">🔍 Tampilkan Pratinjau</button>
         </div>
         <div style="flex:0 0 auto;">
           <button type="button" class="btn-action btn-print" onclick="cetakLaporan('pane-print')">🖨️ Print / Simpan PDF (A4 Landscape)</button>
@@ -828,6 +825,8 @@
 
     window.addEventListener('DOMContentLoaded', function() {
       muatPreferensi();
+      muatCacheLokal();
+      setTimeout(function() { muatSemuaPasienBackground(true); }, 150);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
       }
@@ -1086,7 +1085,9 @@
           var waBtn = document.getElementById('waBtn');
           waBtn.href = buatLinkWhatsApp(snapshot);
           waBtn.style.display = 'block';
+          printReportCache = {};
           allPatientsCache = null;
+          muatSemuaPasienBackground(true);
           resetIdentitasDanKlinisSaja();
           document.getElementById('btn').disabled = false;
         })
@@ -1096,15 +1097,29 @@
         });
     }
 
+    var printReportCache = {};
+
     function muatPratinjauBulan() {
       var bulan = document.getElementById('printBulan').value;
       var tahun = document.getElementById('printTahun').value;
+      var key = bulan + '_' + tahun;
       var area = document.getElementById('printPreviewArea');
-      area.innerHTML = '<div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#0369a1;font-size:13px;">⏳ Memuat data ' + bulan + ' ' + tahun + '...</div>';
+      if (printReportCache[key]) {
+        renderPratinjauBulan(printReportCache[key]);
+      } else {
+        area.innerHTML = '<div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#0369a1;font-size:13px;">⏳ Memuat data ' + bulan + ' ' + tahun + '...</div>';
+      }
       callApiGet({ action: 'laporanBulan', bulan: bulan, tahun: tahun })
-        .then(function(res) { renderPratinjauBulan(res.data); })
+        .then(function(res) {
+          printReportCache[key] = res.data;
+          if (document.getElementById('printBulan').value === bulan && document.getElementById('printTahun').value === tahun) {
+            renderPratinjauBulan(res.data);
+          }
+        })
         .catch(function(err) {
-          area.innerHTML = '<div class="a4-landscape" style="color:#be123c;padding:20px;">Gagal memuat data: ' + err.message + '</div>';
+          if (!printReportCache[key]) {
+            area.innerHTML = '<div class="a4-landscape" style="color:#be123c;padding:20px;">Gagal memuat data: ' + err.message + '</div>';
+          }
         });
     }
 
@@ -1494,6 +1509,25 @@
     var allPatientsLoading = false;
     var monthRowsCache = [];
 
+    function muatCacheLokal() {
+      try {
+        var raw = localStorage.getItem('mutu_anestesi_all_cache');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            allPatientsCache = parsed;
+            isiDatalistPasien(allPatientsCache);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function simpanCacheLokal(list) {
+      try {
+        localStorage.setItem('mutu_anestesi_all_cache', JSON.stringify(list));
+      } catch (e) {}
+    }
+
     function muatSemuaPasienBackground(forceRefresh) {
       if (allPatientsLoading) return;
       if (allPatientsCache !== null && !forceRefresh) return;
@@ -1502,13 +1536,35 @@
         .then(function(res) {
           allPatientsCache = res.data || [];
           allPatientsLoading = false;
+          simpanCacheLokal(allPatientsCache);
           isiDatalistPasien(allPatientsCache);
-          var q = (document.getElementById('cariPasien').value || '').trim();
-          if (q) onCariPasienInput();
+          if (document.getElementById('pane-lihat').classList.contains('active')) {
+            var q = (document.getElementById('cariPasien').value || '').trim();
+            if (q) {
+              onCariPasienInput();
+            } else {
+              tampilkanBulanDariCache();
+            }
+          }
         })
         .catch(function() {
           allPatientsLoading = false;
         });
+    }
+
+    function tampilkanBulanDariCache() {
+      var bulan = document.getElementById('lihatBulan').value;
+      var tahun = document.getElementById('lihatTahun').value;
+      lihatBulanCache = bulan;
+      if (allPatientsCache !== null) {
+        monthRowsCache = allPatientsCache.filter(function(r) {
+          return r.bulan === bulan && (String(r.tahun) === String(tahun) || r.tahun === '-');
+        });
+        lihatRowsCache = monthRowsCache;
+        renderTabelLihat(lihatRowsCache, false);
+        return true;
+      }
+      return false;
     }
 
     function isiDatalistPasien(list) {
@@ -1526,10 +1582,19 @@
       dl.innerHTML = opts.join('');
     }
 
-    function muatLihatData() {
+    function muatLihatData(forceServer) {
       var bulan = document.getElementById('lihatBulan').value;
       var tahun = document.getElementById('lihatTahun').value;
       lihatBulanCache = bulan;
+      var q = (document.getElementById('cariPasien').value || '').trim();
+      if (q) {
+        onCariPasienInput();
+        if (forceServer) muatSemuaPasienBackground(true);
+        return;
+      }
+      if (!forceServer && tampilkanBulanDariCache()) {
+        return;
+      }
       document.getElementById('lihatStatus').innerText = '⏳ Memuat data ' + bulan + ' ' + tahun + '...';
       document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mengambil data pasien dari spreadsheet...</div>';
       callApiGet({ action: 'laporanBulan', bulan: bulan, tahun: tahun })
@@ -1537,14 +1602,11 @@
           var rows = (res.data && res.data.rows) ? res.data.rows : [];
           rows.forEach(function(r) { r.bulan = bulan; r.tahun = tahun; });
           monthRowsCache = rows;
-          var q = (document.getElementById('cariPasien').value || '').trim();
-          if (q) {
-            onCariPasienInput();
-          } else {
+          if (!(document.getElementById('cariPasien').value || '').trim()) {
             lihatRowsCache = monthRowsCache;
             renderTabelLihat(lihatRowsCache, false);
           }
-          muatSemuaPasienBackground(false);
+          muatSemuaPasienBackground(true);
         })
         .catch(function(err) {
           document.getElementById('lihatStatus').innerText = '';
@@ -1555,8 +1617,10 @@
     function onCariPasienInput() {
       var q = (document.getElementById('cariPasien').value || '').toLowerCase().trim();
       if (!q) {
-        lihatRowsCache = monthRowsCache;
-        renderTabelLihat(lihatRowsCache, false);
+        if (!tampilkanBulanDariCache()) {
+          lihatRowsCache = monthRowsCache;
+          renderTabelLihat(lihatRowsCache, false);
+        }
         return;
       }
       var source = (allPatientsCache !== null) ? allPatientsCache : monthRowsCache;
@@ -1569,7 +1633,7 @@
       lihatRowsCache = filtered;
       renderTabelLihat(filtered, isGlobal);
       if (allPatientsCache === null) {
-        muatSemuaPasienBackground(false);
+        muatSemuaPasienBackground(true);
       }
     }
 
@@ -1693,9 +1757,10 @@
       };
       callApiPost(payload)
         .then(function() {
+          printReportCache = {};
           allPatientsCache = null;
           tutupEditModal();
-          muatLihatData();
+          muatLihatData(true);
         })
         .catch(function(err) {
           document.getElementById('editMsg').style.color = '#be123c';
@@ -1732,9 +1797,10 @@
       document.getElementById('deleteMsg').innerText = '⏳ Menghapus data...';
       callApiPost({ action: 'hapusPasien', bulan: pendingDelete.bulan, row: pendingDelete.row })
         .then(function() {
+          printReportCache = {};
           allPatientsCache = null;
           tutupDeleteModal();
-          muatLihatData();
+          muatLihatData(true);
         })
         .catch(function(err) {
           document.getElementById('deleteMsg').style.color = '#be123c';
