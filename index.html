@@ -1,0 +1,878 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mutu Anestesi 2026 — RSUD Sungai Lilin</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 12px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 50%, #fdf2f8 100%);
+      color: #1e293b;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .container-narrow { max-width: 640px; margin: 0 auto; }
+
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .nav-btn:hover { border-color: #6366f1; color: #4f46e5; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .hero {
+      background: linear-gradient(135deg, #0284c7 0%, #6366f1 55%, #ec4899 100%);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25);
+    }
+    .hero-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .hero-sub { font-size: 11.5px; opacity: 0.92; margin-top: 3px; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      border-left: 5px solid #0ea5e9;
+    }
+    .card-blue { border-left-color: #0ea5e9; background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 38%); }
+    .card-purple { border-left-color: #8b5cf6; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 38%); }
+    .card-emerald { border-left-color: #10b981; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%); }
+    .card-amber { border-left-color: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 38%); }
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .t-blue { color: #0369a1; }
+    .t-purple { color: #6d28d9; }
+    .t-emerald { color: #047857; }
+    .t-amber { color: #b45309; }
+    .badge-lock {
+      font-size: 10px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    label { display: block; font-weight: 600; margin-top: 7px; font-size: 12px; color: #334155; }
+    input[type=text], input[type=number], select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: #0f172a;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1.2fr 0.7fr 0.9fr; gap: 8px; }
+    @media (max-width: 520px) {
+      .grid, .grid-3, .radio-grid { grid-template-columns: 1fr; }
+    }
+
+    .nama-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .nama-header label { margin-top: 0; }
+    .prefix-group { display: flex; gap: 6px; }
+    .prefix-btn {
+      width: auto;
+      margin: 0;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+    }
+    .p-tn { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .p-tn:hover, .p-tn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .p-ny { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    .p-ny:hover, .p-ny.active { background: #e11d48; color: #fff; border-color: #e11d48; }
+    .p-an { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+    .p-an:hover, .p-an.active { background: #d97706; color: #fff; border-color: #d97706; }
+    .p-nn { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
+    .p-nn:hover, .p-nn.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+
+    .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .radio-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 0;
+    }
+    .radio-pill.ok { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .radio-pill.warn { border-color: #fda4af; background: #fff1f2; color: #9f1239; }
+    #checklistBox {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff1f2;
+      border: 1.5px dashed #fb7185;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-weight: 500; font-size: 12px; cursor: pointer; }
+    #dupPanel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #fff1f2;
+      border: 1.5px solid #e11d48;
+      border-radius: 12px;
+    }
+    .dup-actions { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-submit {
+      margin-top: 8px;
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #059669 0%, #0ea5e9 50%, #6366f1 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-action { padding: 9px 14px; border: none; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff; }
+    .btn-indigo { background: linear-gradient(135deg, #0284c7, #6366f1); }
+    .btn-print { background: linear-gradient(135deg, #059669, #0d9488); }
+    .btn-wa {
+      display: none;
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #16a34a 0%, #25d366 100%);
+      color: #fff;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-sec { flex: 1; padding: 9px; background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-warn { flex: 1; padding: 9px; background: linear-gradient(135deg, #e11d48, #f97316); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    #msg { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; display: none; }
+    .msg-info { display: block !important; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .msg-ok { display: block !important; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg-warn { display: block !important; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .toolbar > div { min-width: 140px; flex: 1; }
+    .paper-wrap { overflow-x: auto; background: #cbd5e1; padding: 14px; border-radius: 12px; }
+    .a4-landscape {
+      background: #fff;
+      width: 277mm;
+      min-height: 185mm;
+      margin: 0 auto;
+      padding: 10mm;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+      color: #0f172a;
+      font-size: 10px;
+    }
+    .rpt-kop { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+    .rpt-kop h2 { margin: 0; font-size: 13px; text-transform: uppercase; }
+    .rpt-kop p { margin: 2px 0 0; font-size: 10.5px; font-weight: 600; }
+    .rpt-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 10px; }
+    table.rpt-tbl { width: 100%; border-collapse: collapse; font-size: 9px; }
+    table.rpt-tbl th, table.rpt-tbl td { border: 1px solid #475569; padding: 3px 4px; vertical-align: middle; }
+    table.rpt-tbl th { background: #e2e8f0; text-align: center; font-weight: 700; }
+    table.rpt-tbl td.c { text-align: center; }
+    table.rpt-tbl tr.tot-row td { background: #f1f5f9; font-weight: 800; text-align: center; }
+    .ttd-grid { display: flex; justify-content: space-between; margin-top: 18px; font-size: 10px; }
+    .ttd-box { width: 220px; text-align: center; }
+    .ttd-space { height: 48px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi-card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); border-top: 4px solid #0ea5e9; }
+    .kpi-label { font-size: 11px; color: #64748b; font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-box { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); }
+    .chart-box h4 { margin: 0 0 8px; font-size: 12.5px; color: #1e293b; }
+    .eval-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 12px; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #fff !important; padding: 0 !important; }
+      .no-print, .nav-tabs, .toolbar { display: none !important; }
+      .container { max-width: 100% !important; }
+      .paper-wrap { background: #fff !important; padding: 0 !important; overflow: visible !important; }
+      .a4-landscape { width: 100% !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .tab-pane { display: none !important; }
+      .tab-pane.printing { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-tabs no-print">
+      <button type="button" class="nav-btn active" id="nav-input" onclick="switchTab('input')">📝 Input Pasien</button>
+      <button type="button" class="nav-btn" id="nav-print" onclick="switchTab('print')">🖨️ Print Laporan Bulanan</button>
+      <button type="button" class="nav-btn" id="nav-tahunan" onclick="switchTab('tahunan')">📊 Laporan Tahunan &amp; Grafik</button>
+    </div>
+
+    <!-- TAB 1: INPUT PASIEN -->
+    <div id="pane-input" class="tab-pane active">
+      <div class="container-narrow">
+        <div class="hero">
+          <div class="hero-title">🩺 Formulir Input Mutu Anestesi</div>
+          <div class="hero-sub">Instalasi Ruang Operasi RSUD Sungai Lilin • Jadwal &amp; Pelapor Tetap Tersimpan</div>
+        </div>
+        <form id="f" onsubmit="cekSebelumKirim(event)">
+          <div class="card card-blue">
+            <div class="sec-title t-blue">
+              <span>📅 Jadwal &amp; Pelapor</span>
+              <span class="badge-lock">Tetap tersimpan setelah kirim</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label style="margin-top:0">Bulan (Tab Tujuan)</label>
+                <select id="bulan" onchange="simpanPreferensi()">
+                  <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
+                  <option>APRIL</option><option>MEI</option><option>JUNI</option>
+                  <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
+                  <option>OKTOBER</option><option>NOVEMBER</option><option>DESEMBER</option>
+                </select>
+              </div>
+              <div>
+                <label style="margin-top:0">Tanggal (1-31)</label>
+                <input type="number" id="tglHari" min="1" max="31" placeholder="1-31" oninput="simpanPreferensi()" required>
+              </div>
+              <div>
+                <label style="margin-top:0">Tahun</label>
+                <select id="tahun" onchange="simpanPreferensi()">
+                  <option value="2025">2025</option>
+                  <option value="2026" selected>2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                </select>
+              </div>
+            </div>
+            <label>Pembuat Laporan</label>
+            <select id="pembuatLaporan" onchange="simpanPreferensi()" required>
+              <option value="Ratih Halendea, S. Tr. Kes">Ratih Halendea, S. Tr. Kes</option>
+              <option value="Fasub Hanal, S. Tr. Kes">Fasub Hanal, S. Tr. Kes</option>
+              <option value="M Alham Husada, S.Tr. Kes">M Alham Husada, S.Tr. Kes</option>
+              <option value="Dely Kristiana Ayu, S. Tr. Kes">Dely Kristiana Ayu, S. Tr. Kes</option>
+              <option value="Panji Wicaksono, S. Tr. Kes">Panji Wicaksono, S. Tr. Kes</option>
+              <option value="Mesi Tri Wahyuni, S. Tr. Kes">Mesi Tri Wahyuni, S. Tr. Kes</option>
+            </select>
+          </div>
+
+          <div class="card card-purple">
+            <div class="sec-title t-purple">👤 Identitas Pasien</div>
+            <div class="nama-header">
+              <label for="nama">Nama Pasien</label>
+              <div class="prefix-group">
+                <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutan('Tn.')">Tn.</button>
+                <button type="button" class="prefix-btn p-ny" data-prefix="Ny." onclick="pilihSebutan('Ny.')">Ny.</button>
+                <button type="button" class="prefix-btn p-an" data-prefix="An." onclick="pilihSebutan('An.')">An.</button>
+                <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutan('Nn.')">Nn.</button>
+              </div>
+            </div>
+            <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" required>
+            <div class="grid">
+              <div><label>Umur / Tanggal Lahir</label><input type="text" id="umur" placeholder="Contoh: 45 th / 1980-05-12" required></div>
+              <div><label>Nomor Rekam Medis</label><input type="text" id="rm" placeholder="Contoh: 123456" required></div>
+            </div>
+          </div>
+
+          <div class="card card-emerald">
+            <div class="sec-title t-emerald">💉 Data Klinis &amp; Tindakan</div>
+            <label style="margin-top:0">Diagnosa</label>
+            <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" required>
+            <div class="grid">
+              <div><label>Tindakan Operasi</label><input type="text" id="tindakanOp" placeholder="Jenis tindakan operasi" required></div>
+              <div><label>Tindakan Anestesi</label><select id="tindakanAnestesi"><option>GA (LMA)</option><option>GA (Intubasi)</option><option>Spinal Anestesi</option><option>TIVA</option><option>Epidural</option><option>TSA</option></select></div>
+            </div>
+          </div>
+
+          <div class="card card-amber">
+            <div class="sec-title t-amber">📊 Indikator Mutu Keselamatan Pasien</div>
+            <div class="radio-grid">
+              <label class="radio-pill ok"><input type="radio" name="catatan" value="Tidak Ada" checked onchange="toggleChecklist()"> ✅ Tidak Ada (Target)</label>
+              <label class="radio-pill warn"><input type="radio" name="catatan" value="Ada" onchange="toggleChecklist()"> ⚠️ Ada Catatan Masalah</label>
+            </div>
+            <div id="checklistBox">
+              <div style="font-size:11.5px;font-weight:800;color:#be123c;margin-bottom:4px;">Centang indikator mutu yang bermasalah:</div>
+              <label class="chk"><input type="checkbox" id="c1"> 1. Asesmen Pra-Anestesi/Sedasi (tidak dilakukan → 0)</label>
+              <label class="chk"><input type="checkbox" id="c2"> 2. Monitoring Intraanestesi (tidak dilakukan → 0)</label>
+              <label class="chk"><input type="checkbox" id="c3"> 3. Monitoring Post-Anestesi/Sedasi (tidak dilakukan → 0)</label>
+              <label class="chk"><input type="checkbox" id="c4"> 4. Konversi Tindakan Anestesi (terjadi konversi → 1)</label>
+              <label class="chk"><input type="checkbox" id="c5"> 5. Kehadiran Sp.AN &lt; 30 Menit (terlambat/tidak hadir → 0)</label>
+              <label class="chk"><input type="checkbox" id="c6"> 6. Intubasi &lt; 3x/pasien (≥ 3x → 0)</label>
+              <label class="chk"><input type="checkbox" id="c7"> 7. Insersi Spinal &lt; 3x/pasien (≥ 3x → 0)</label>
+            </div>
+          </div>
+
+          <div id="dupPanel">
+            <div style="color:#be123c;font-weight:800;font-size:13px;">⚠️ Peringatan: Terdeteksi Data Input Ganda!</div>
+            <div id="dupDetail" style="font-size:12px;margin-top:4px;color:#1e293b;"></div>
+            <div class="dup-actions">
+              <button type="button" class="btn-warn" onclick="eksekusiKirim()">Tetap Input</button>
+              <button type="button" class="btn-sec" onclick="batalKirim()">Tidak</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn" class="btn-submit">🚀 Kirim Data Pasien</button>
+          <div id="msg"></div>
+          <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">📲 Kirim Ringkasan ke WhatsApp</a>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRINT LAPORAN BULANAN (A4 LANDSCAPE) -->
+    <div id="pane-print" class="tab-pane">
+      <div class="toolbar no-print">
+        <div>
+          <label style="margin-top:0">Bulan Laporan</label>
+          <select id="printBulan">
+            <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
+            <option>APRIL</option><option>MEI</option><option>JUNI</option>
+            <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
+            <option>OKTOBER</option><option>NOVEMBER</option><option>DESEMBER</option>
+          </select>
+        </div>
+        <div>
+          <label style="margin-top:0">Tahun Laporan</label>
+          <select id="printTahun">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn-action btn-indigo" onclick="muatPratinjauBulan()">🔍 Tampilkan Pratinjau</button>
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn-action btn-print" onclick="cetakLaporan('pane-print')">🖨️ Print / Simpan PDF (A4 Landscape)</button>
+        </div>
+      </div>
+      <div id="printPreviewArea" class="paper-wrap">
+        <div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;">
+          Pilih Bulan &amp; Tahun lalu klik "Tampilkan Pratinjau" untuk melihat dokumen A4 Landscape.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LAPORAN TAHUNAN & GRAFIK -->
+    <div id="pane-tahunan" class="tab-pane">
+      <div class="toolbar no-print">
+        <div>
+          <label style="margin-top:0">Tahun Laporan Tahunan</label>
+          <select id="tahunLaporan">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn-action btn-indigo" onclick="muatLaporanTahunan()">📊 Muat Laporan &amp; Grafik</button>
+        </div>
+        <div style="flex:0 0 auto;">
+          <button type="button" class="btn-action btn-print" onclick="cetakLaporan('pane-tahunan')">🖨️ Print / Simpan PDF Tahunan (A4 Landscape)</button>
+        </div>
+      </div>
+      <div id="tahunanContent">
+        <div class="card">Klik <b>Muat Laporan &amp; Grafik</b> untuk menampilkan ringkasan mutu tahunan, grafik tren, dan rekomendasi evaluasi.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ganti URL di bawah ini jika Anda membuat deployment Web App Apps Script baru
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyu6itAVVCk5VwbK-IZufOs3kIer8iKYVgH1aE2pvXhq71_CJPpBeVIWadCO8kZTErM/exec';
+
+    var bulanList = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+    var pendingData = null;
+    var charts = {};
+
+    window.addEventListener('DOMContentLoaded', function() {
+      muatPreferensi();
+    });
+
+    function callApiPost(payload) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(function(r) { return r.text(); }).then(function(txt) {
+        try {
+          var j = JSON.parse(txt);
+          if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server.');
+          return j;
+        } catch (e) {
+          throw new Error('Respon server bukan JSON. Pastikan Apps Script sudah di-deploy sebagai Web App dengan akses "Siapa saja (Anyone)".');
+        }
+      });
+    }
+
+    function callApiGet(params) {
+      var qs = Object.keys(params).map(function(k) {
+        return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      }).join('&');
+      return fetch(API_URL + '?' + qs).then(function(r) { return r.text(); }).then(function(txt) {
+        try {
+          var j = JSON.parse(txt);
+          if (!j.ok) throw new Error(j.error || 'Terjadi kesalahan server.');
+          return j;
+        } catch (e) {
+          throw new Error('Respon server bukan JSON. Pastikan Apps Script sudah di-deploy sebagai Web App dengan akses "Siapa saja (Anyone)".');
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      var tabs = ['input', 'print', 'tahunan'];
+      for (var i = 0; i < tabs.length; i++) {
+        document.getElementById('pane-' + tabs[i]).classList.toggle('active', tabs[i] === tab);
+        document.getElementById('nav-' + tabs[i]).classList.toggle('active', tabs[i] === tab);
+      }
+      if (tab === 'print') {
+        document.getElementById('printBulan').value = document.getElementById('bulan').value;
+        document.getElementById('printTahun').value = document.getElementById('tahun').value;
+        muatPratinjauBulan();
+      } else if (tab === 'tahunan') {
+        document.getElementById('tahunLaporan').value = document.getElementById('tahun').value;
+        muatLaporanTahunan();
+      }
+    }
+
+    function simpanPreferensi() {
+      try {
+        localStorage.setItem('mutu_anestesi_pref', JSON.stringify({
+          bulan: document.getElementById('bulan').value,
+          tglHari: document.getElementById('tglHari').value,
+          tahun: document.getElementById('tahun').value,
+          pembuatLaporan: document.getElementById('pembuatLaporan').value
+        }));
+      } catch (e) {}
+    }
+
+    function muatPreferensi() {
+      try {
+        var raw = localStorage.getItem('mutu_anestesi_pref');
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p.bulan) document.getElementById('bulan').value = p.bulan;
+          if (p.tglHari) document.getElementById('tglHari').value = p.tglHari;
+          if (p.tahun) document.getElementById('tahun').value = p.tahun;
+          if (p.pembuatLaporan) document.getElementById('pembuatLaporan').value = p.pembuatLaporan;
+          return;
+        }
+      } catch (e) {}
+      var now = new Date();
+      document.getElementById('bulan').value = bulanList[now.getMonth()];
+      document.getElementById('tglHari').value = now.getDate();
+      document.getElementById('tahun').value = String(now.getFullYear());
+    }
+
+    function setMsg(text, type) {
+      var el = document.getElementById('msg');
+      el.className = text ? ('msg-' + (type || 'info')) : '';
+      el.innerText = text || '';
+    }
+
+    function buatTanggalISO() {
+      var bulanIdx = bulanList.indexOf(document.getElementById('bulan').value) + 1;
+      var hari = parseInt(document.getElementById('tglHari').value, 10);
+      var thn = document.getElementById('tahun').value;
+      if (!hari || hari < 1 || hari > 31) return '';
+      var mm = bulanIdx < 10 ? '0' + bulanIdx : String(bulanIdx);
+      var dd = hari < 10 ? '0' + hari : String(hari);
+      return thn + '-' + mm + '-' + dd;
+    }
+
+    function buatLinkWhatsApp(d) {
+      var masalah = [];
+      if (d.ind1 === 0) masalah.push('Asesmen Pra-Anestesi (0)');
+      if (d.ind2 === 0) masalah.push('Monitoring Intraanestesi (0)');
+      if (d.ind3 === 0) masalah.push('Monitoring Post-Anestesi (0)');
+      if (d.ind4 === 1) masalah.push('Konversi Tindakan (1)');
+      if (d.ind5 === 0) masalah.push('Kehadiran Sp.AN <30m (0)');
+      if (d.ind6 === 0) masalah.push('Intubasi <3x (0)');
+      if (d.ind7 === 0) masalah.push('Insersi Spinal <3x (0)');
+      var statusMutu = masalah.length === 0 ? '✅ Sesuai Target (Semua Terpenuhi)' : '⚠️ Catatan: ' + masalah.join(', ');
+      var teks = [
+        '*LAPORAN MUTU ANESTESI ' + d.tahun + '*',
+        'RSUD Sungai Lilin',
+        '',
+        '• Tanggal: ' + d.tanggal + ' (' + d.bulan + ')',
+        '• Pasien: ' + d.nama + ' (' + d.umur + ')',
+        '• No. RM: ' + d.rm,
+        '• Diagnosa: ' + d.diagnosa,
+        '• Op / Anestesi: ' + d.tindakanOp + ' / ' + d.tindakanAnestesi,
+        '• Status Mutu: ' + statusMutu,
+        '• Pelapor: ' + d.pembuatLaporan
+      ].join('\n');
+      return 'https://api.whatsapp.com/send?text=' + encodeURIComponent(teks);
+    }
+
+    function pilihSebutan(prefix) {
+      var input = document.getElementById('nama');
+      var val = input.value;
+      var currentMatch = val.match(/^(Tn\.|Ny\.|An\.|Nn\.)\s*/i);
+      var clean = val.replace(/^(tn\.?|ny\.?|an\.?|nn\.?)\s*/i, '');
+      if (currentMatch && currentMatch[1].toLowerCase() === prefix.toLowerCase()) {
+        input.value = clean;
+      } else {
+        input.value = prefix + ' ' + clean;
+      }
+      syncTombolSebutan();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    function syncTombolSebutan() {
+      var val = document.getElementById('nama').value.trim();
+      var m = val.match(/^(tn\.|ny\.|an\.|nn\.)\b/i);
+      var aktif = m ? m[1].toLowerCase() : '';
+      var btns = document.querySelectorAll('.prefix-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-prefix').toLowerCase() === aktif);
+      }
+    }
+
+    function toggleChecklist() {
+      var ada = document.querySelector('input[name="catatan"]:checked').value === 'Ada';
+      document.getElementById('checklistBox').style.display = ada ? 'block' : 'none';
+    }
+
+    function kumpulkanData() {
+      var ada = document.querySelector('input[name="catatan"]:checked').value === 'Ada';
+      return {
+        bulan: document.getElementById('bulan').value,
+        tglHari: document.getElementById('tglHari').value,
+        tahun: document.getElementById('tahun').value,
+        tanggal: buatTanggalISO(),
+        pembuatLaporan: document.getElementById('pembuatLaporan').value,
+        nama: document.getElementById('nama').value.trim(),
+        umur: document.getElementById('umur').value.trim(),
+        rm: document.getElementById('rm').value.trim(),
+        diagnosa: document.getElementById('diagnosa').value.trim(),
+        tindakanOp: document.getElementById('tindakanOp').value.trim(),
+        tindakanAnestesi: document.getElementById('tindakanAnestesi').value,
+        ind1: ada && document.getElementById('c1').checked ? 0 : 1,
+        ind2: ada && document.getElementById('c2').checked ? 0 : 1,
+        ind3: ada && document.getElementById('c3').checked ? 0 : 1,
+        ind4: ada && document.getElementById('c4').checked ? 1 : 0,
+        ind5: ada && document.getElementById('c5').checked ? 0 : 1,
+        ind6: ada && document.getElementById('c6').checked ? 0 : 1,
+        ind7: ada && document.getElementById('c7').checked ? 0 : 1
+      };
+    }
+
+    function resetIdentitasDanKlinisSaja() {
+      document.getElementById('nama').value = '';
+      document.getElementById('umur').value = '';
+      document.getElementById('rm').value = '';
+      document.getElementById('diagnosa').value = '';
+      document.getElementById('tindakanOp').value = '';
+      document.getElementById('tindakanAnestesi').selectedIndex = 0;
+      document.querySelector('input[name="catatan"][value="Tidak Ada"]').checked = true;
+      var chks = ['c1','c2','c3','c4','c5','c6','c7'];
+      for (var i = 0; i < chks.length; i++) document.getElementById(chks[i]).checked = false;
+      toggleChecklist();
+      syncTombolSebutan();
+    }
+
+    function cekSebelumKirim(e) {
+      e.preventDefault();
+      simpanPreferensi();
+      document.getElementById('waBtn').style.display = 'none';
+      pendingData = kumpulkanData();
+      if (!pendingData.tanggal) {
+        setMsg('Tanggal harus diisi angka 1 sampai 31.', 'warn');
+        return;
+      }
+      document.getElementById('btn').disabled = true;
+      setMsg('Memeriksa identitas ganda di tab ' + pendingData.bulan + '...', 'info');
+      callApiPost({ action: 'cekGanda', data: pendingData })
+        .then(function(res) {
+          var ganda = res.data || [];
+          if (ganda.length > 0) {
+            var detail = ganda.map(function(g) {
+              return '• Baris ' + g.baris + ': ' + g.nama + ' (Umur/Tgl Lahir: ' + (g.umur || '-') + ', RM: ' + g.rm + ') — Cocok: ' + g.alasan;
+            }).join('<br>');
+            document.getElementById('dupDetail').innerHTML = detail;
+            document.getElementById('dupPanel').style.display = 'block';
+            setMsg('', '');
+          } else {
+            eksekusiKirim();
+          }
+        })
+        .catch(function(err) {
+          setMsg('Gagal memeriksa data ganda: ' + err.message, 'warn');
+          document.getElementById('btn').disabled = false;
+        });
+    }
+
+    function batalKirim() {
+      document.getElementById('dupPanel').style.display = 'none';
+      document.getElementById('btn').disabled = false;
+      setMsg('Pengiriman dibatalkan. Silakan periksa kembali data pasien.', 'warn');
+    }
+
+    function eksekusiKirim() {
+      var snapshot = pendingData;
+      document.getElementById('dupPanel').style.display = 'none';
+      setMsg('Mengirim data ke tab ' + snapshot.bulan + '...', 'info');
+      callApiPost({ action: 'simpan', data: snapshot })
+        .then(function(res) {
+          setMsg('✅ ' + res.message, 'ok');
+          var waBtn = document.getElementById('waBtn');
+          waBtn.href = buatLinkWhatsApp(snapshot);
+          waBtn.style.display = 'block';
+          resetIdentitasDanKlinisSaja();
+          document.getElementById('btn').disabled = false;
+        })
+        .catch(function(err) {
+          setMsg('Gagal menyimpan: ' + err.message, 'warn');
+          document.getElementById('btn').disabled = false;
+        });
+    }
+
+    function muatPratinjauBulan() {
+      var bulan = document.getElementById('printBulan').value;
+      var tahun = document.getElementById('printTahun').value;
+      var area = document.getElementById('printPreviewArea');
+      area.innerHTML = '<div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#0369a1;font-size:13px;">⏳ Memuat data ' + bulan + ' ' + tahun + '...</div>';
+      callApiGet({ action: 'laporanBulan', bulan: bulan, tahun: tahun })
+        .then(function(res) { renderPratinjauBulan(res.data); })
+        .catch(function(err) {
+          area.innerHTML = '<div class="a4-landscape" style="color:#be123c;padding:20px;">Gagal memuat data: ' + err.message + '</div>';
+        });
+    }
+
+    function renderPratinjauBulan(res) {
+      var rowsHtml = '';
+      if (res.rows.length === 0) {
+        rowsHtml = '<tr><td colspan="15" class="c" style="padding:14px;color:#64748b;">Belum ada data pasien untuk ' + res.bulan + ' ' + res.tahun + '.</td></tr>';
+      } else {
+        rowsHtml = res.rows.map(function(r) {
+          var indCells = r.ind.map(function(v) { return '<td class="c">' + (v === null ? '-' : v) + '</td>'; }).join('');
+          return '<tr>' +
+            '<td class="c">' + r.no + '</td>' +
+            '<td class="c">' + r.tanggal + '</td>' +
+            '<td>' + r.nama + '</td>' +
+            '<td class="c">' + r.umur + '</td>' +
+            '<td class="c">' + r.rm + '</td>' +
+            '<td>' + r.diagnosa + '</td>' +
+            '<td>' + r.tindakanOp + '</td>' +
+            '<td>' + r.tindakanAnestesi + '</td>' +
+            indCells + '</tr>';
+        }).join('');
+      }
+      var pctCells = res.stats.pct.map(function(p) {
+        return '<td>' + (p === null ? '-' : (p + '%')) + '</td>';
+      }).join('');
+      document.getElementById('printPreviewArea').innerHTML = '<div class="a4-landscape">' +
+        '<div class="rpt-kop">' +
+          '<h2>LAPORAN MUTU KESELAMATAN PASIEN PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</h2>' +
+          '<p>INSTALASI RUANG OPERASI RSUD SUNGAI LILIN — BULAN ' + res.bulan + ' TAHUN ' + res.tahun + '</p>' +
+        '</div>' +
+        '<div class="rpt-meta">' +
+          '<div><b>Pembuat Laporan:</b> ' + res.pembuat + '<br><b>NIP:</b> ' + res.nip + '</div>' +
+          '<div style="text-align:right;"><b>Total Pasien:</b> ' + res.stats.total + ' Pasien<br><b>Rata-rata Kepatuhan:</b> ' + (res.stats.avgKepatuhan === null ? '-' : res.stats.avgKepatuhan + '%') + ' (' + res.stats.status + ')</div>' +
+        '</div>' +
+        '<table class="rpt-tbl">' +
+          '<thead>' +
+            '<tr>' +
+              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th><th rowspan="2">Umur/Tgl Lahir</th><th rowspan="2">No. RM</th>' +
+              '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan Operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
+              '<th colspan="7">Indikator Mutu Pelayanan Anestesi</th>' +
+            '</tr>' +
+            '<tr>' +
+              '<th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN&lt;30m</th><th>Intub&lt;3x</th><th>Spinal&lt;3x</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml +
+            '<tr class="tot-row"><td colspan="8">CAPAIAN PERSENTASE INDIKATOR (%)</td>' + pctCells + '</tr>' +
+          '</tbody>' +
+        '</table>' +
+        '<div class="ttd-grid">' +
+          '<div class="ttd-box">Mengetahui,<br>Kepala Instalasi Bedah Sentral<div class="ttd-space"></div>(...............................................)</div>' +
+          '<div class="ttd-box">Sungai Lilin, ' + res.bulan + ' ' + res.tahun + '<br>Pembuat Laporan<div class="ttd-space"></div><b>' + res.pembuat + '</b><br>NIP. ' + res.nip + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function muatLaporanTahunan() {
+      var tahun = document.getElementById('tahunLaporan').value;
+      var box = document.getElementById('tahunanContent');
+      box.innerHTML = '<div class="card">⏳ Menghitung rekap tahunan ' + tahun + '...</div>';
+      callApiGet({ action: 'laporanTahunan', tahun: tahun })
+        .then(function(res) { renderLaporanTahunan(res.data); })
+        .catch(function(err) {
+          box.innerHTML = '<div class="card" style="color:#be123c;">Gagal memuat laporan tahunan: ' + err.message + '</div>';
+        });
+    }
+
+    function renderLaporanTahunan(res) {
+      var p = res.pctIndikator;
+      var fmt = function(v) { return v === null ? '-' : v + '%'; };
+      var evalCatatan = [];
+      var namaInd = ['Asesmen Pra-Anestesi', 'Monitoring Intraanestesi', 'Monitoring Post-Anestesi', 'Konversi Anestesi', 'Kehadiran Sp.AN <30m', 'Intubasi <3x', 'Insersi Spinal <3x'];
+      for (var i = 0; i < 7; i++) {
+        if (i !== 3 && p[i] !== null && p[i] < 90) {
+          evalCatatan.push('• <b>' + namaInd[i] + '</b> capaian tahunan <b>' + p[i] + '%</b> (di bawah target ≥90%) — perlu audit kepatuhan pengisian & evaluasi klinis.');
+        }
+      }
+      if (p[3] !== null && p[3] > 0) {
+        evalCatatan.push('• <b>Konversi Anestesi</b> tercatat <b>' + p[3] + '%</b> (target ideal 0%) — tinjau kasus konversi regional ke GA.');
+      }
+      if (evalCatatan.length === 0) evalCatatan.push('✅ Seluruh indikator mutu memenuhi target tahunan (≥90%). Pertahankan monitoring rutin.');
+
+      var tblRows = res.bulanan.map(function(b) {
+        return '<tr>' +
+          '<td><b>' + b.bulan + '</b></td>' +
+          '<td class="c">' + b.total + '</td>' +
+          '<td class="c">' + fmt(b.pct[0]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[1]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[2]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[3]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[4]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[5]) + '</td>' +
+          '<td class="c">' + fmt(b.pct[6]) + '</td>' +
+          '<td class="c"><b>' + fmt(b.avgKepatuhan) + '</b></td>' +
+          '<td class="c">' + b.status + '</td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('tahunanContent').innerHTML =
+        '<div class="rpt-kop" style="margin-bottom:10px;"><h2>LAPORAN TAHUNAN MUTU PELAYANAN ANESTESI TAHUN ' + res.tahun + '</h2><p>INSTALASI RUANG OPERASI RSUD SUNGAI LILIN</p></div>' +
+        '<div class="kpi-grid">' +
+          '<div class="kpi-card" style="border-top-color:#0284c7;"><div class="kpi-label">Total Pasien ' + res.tahun + '</div><div class="kpi-val">' + res.totalPasien + '</div></div>' +
+          '<div class="kpi-card" style="border-top-color:#10b981;"><div class="kpi-label">Rata-rata Kepatuhan (6 Indikator)</div><div class="kpi-val">' + fmt(res.avgTahunan) + '</div></div>' +
+          '<div class="kpi-card" style="border-top-color:#f59e0b;"><div class="kpi-label">Konversi Anestesi (Target 0%)</div><div class="kpi-val">' + fmt(p[3]) + '</div></div>' +
+        '</div>' +
+        '<div class="charts-grid">' +
+          '<div class="chart-box"><h4>📈 Tren Kepatuhan Bulanan (%) vs Target 90%</h4><canvas id="chTren"></canvas></div>' +
+          '<div class="chart-box"><h4>👥 Jumlah Pasien per Bulan</h4><canvas id="chPasien"></canvas></div>' +
+          '<div class="chart-box"><h4>🎯 Capaian per Indikator Mutu (%)</h4><canvas id="chInd"></canvas></div>' +
+          '<div class="chart-box"><h4>💉 Distribusi Jenis Tindakan Anestesi</h4><canvas id="chJenis"></canvas></div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="sec-title t-blue">📋 Rekapitulasi Bulanan Tahun ' + res.tahun + '</div>' +
+          '<table class="rpt-tbl"><thead><tr><th>Bulan</th><th>Pasien</th><th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN&lt;30m</th><th>Intub&lt;3x</th><th>Spinal&lt;3x</th><th>Rata-rata</th><th>Status</th></tr></thead><tbody>' + tblRows + '</tbody></table>' +
+          '<div class="eval-box"><b>💡 Analisis &amp; Rekomendasi Evaluasi Mutu:</b><br>' + evalCatatan.join('<br>') + '</div>' +
+        '</div>';
+
+      if (typeof Chart !== 'undefined') {
+        ['chTren','chPasien','chInd','chJenis'].forEach(function(id) { if (charts[id]) charts[id].destroy(); });
+        var labelsBln = res.bulanan.map(function(b) { return b.bulan.substring(0, 3); });
+        charts.chTren = new Chart(document.getElementById('chTren'), {
+          type: 'line',
+          data: {
+            labels: labelsBln,
+            datasets: [
+              { label: 'Kepatuhan (%)', data: res.bulanan.map(function(b){ return b.avgKepatuhan; }), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.15)', tension: 0.3, fill: true },
+              { label: 'Target 90%', data: labelsBln.map(function(){ return 90; }), borderColor: '#ef4444', borderDash: [5,5], pointRadius: 0 }
+            ]
+          },
+          options: { scales: { y: { min: 0, max: 100 } } }
+        });
+        charts.chPasien = new Chart(document.getElementById('chPasien'), {
+          type: 'bar',
+          data: { labels: labelsBln, datasets: [{ label: 'Pasien', data: res.bulanan.map(function(b){ return b.total; }), backgroundColor: '#0ea5e9' }] }
+        });
+        charts.chInd = new Chart(document.getElementById('chInd'), {
+          type: 'bar',
+          data: {
+            labels: ['Pra', 'Intra', 'Post', 'Sp.AN<30m', 'Intub<3x', 'Spinal<3x'],
+            datasets: [{ label: 'Capaian (%)', data: [p[0], p[1], p[2], p[4], p[5], p[6]], backgroundColor: ['#0ea5e9','#10b981','#6366f1','#f59e0b','#ec4899','#8b5cf6'] }]
+          },
+          options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } }
+        });
+        var jKeys = Object.keys(res.jenisTotal);
+        charts.chJenis = new Chart(document.getElementById('chJenis'), {
+          type: 'doughnut',
+          data: {
+            labels: jKeys.length ? jKeys : ['Belum Ada Data'],
+            datasets: [{ data: jKeys.length ? jKeys.map(function(k){ return res.jenisTotal[k]; }) : [1], backgroundColor: ['#0ea5e9','#10b981','#f59e0b','#8b5cf6','#ec4899','#64748b'] }]
+          }
+        });
+      }
+    }
+
+    function cetakLaporan(paneId) {
+      var pane = document.getElementById(paneId);
+      pane.classList.add('printing');
+      window.print();
+      setTimeout(function() { pane.classList.remove('printing'); }, 500);
+    }
+  </script>
+</body>
+</html>
+```
