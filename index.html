@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mutu Anestesi 2026 — RSUD Sungai Lilin</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f3d5e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mutu Anestesi">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -369,20 +376,26 @@
     .kpi-val { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.15; }
     .kpi-sub { font-size: 9.5px; color: #64748b; margin-top: 2px; }
 
-    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .annual-main-split {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 720px) { .charts-grid { grid-template-columns: 1fr; } }
     .chart-box {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 9px 10px;
+      overflow: hidden;
     }
-    .chart-box h4 { margin: 0 0 6px; font-size: 11px; color: #1e293b; font-weight: 700; }
-    .chart-canvas-wrap { position: relative; height: 180px; width: 100%; }
+    .chart-box h4 { margin: 0 0 6px; font-size: 11.5px; color: #1e293b; font-weight: 700; }
+    .chart-canvas-wrap { position: relative; height: 185px; width: 100%; }
 
     .annual-bottom-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: 1.1fr 1fr;
       gap: 10px;
       margin-top: 10px;
       align-items: stretch;
@@ -470,30 +483,44 @@
       .tab-pane { display: none !important; }
       .tab-pane.printing { display: block !important; }
 
-      /* Single-page A4 Landscape layout for Annual Report */
+      /* Single-page A4 Landscape 2-column executive layout for Annual Report */
       #pane-tahunan.printing .annual-sheet {
         box-shadow: none !important;
         padding: 0 !important;
         border-radius: 0 !important;
         page-break-inside: avoid;
       }
-      #pane-tahunan.printing .annual-banner { padding: 6px 10px !important; margin-bottom: 6px !important; }
-      #pane-tahunan.printing .annual-banner h2 { font-size: 12px !important; }
+      #pane-tahunan.printing .annual-banner { padding: 6px 10px !important; margin-bottom: 7px !important; }
+      #pane-tahunan.printing .annual-banner h2 { font-size: 12.5px !important; }
       #pane-tahunan.printing .annual-banner p { font-size: 9px !important; }
-      #pane-tahunan.printing .kpi-grid-4 { gap: 6px !important; margin-bottom: 6px !important; grid-template-columns: repeat(4, 1fr) !important; }
+      #pane-tahunan.printing .annual-pill { font-size: 9.5px !important; padding: 4px 9px !important; }
+      #pane-tahunan.printing .kpi-grid-4 { gap: 7px !important; margin-bottom: 7px !important; grid-template-columns: repeat(4, 1fr) !important; }
       #pane-tahunan.printing .kpi-card { padding: 5px 8px !important; }
-      #pane-tahunan.printing .kpi-val { font-size: 15px !important; }
-      #pane-tahunan.printing .kpi-label, #pane-tahunan.printing .kpi-sub { font-size: 8px !important; }
-      #pane-tahunan.printing .charts-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; margin-bottom: 6px !important; }
-      #pane-tahunan.printing .chart-box { padding: 5px 6px !important; }
-      #pane-tahunan.printing .chart-box h4 { font-size: 8.5px !important; margin-bottom: 3px !important; }
-      #pane-tahunan.printing .chart-canvas-wrap { height: 105px !important; }
-      #pane-tahunan.printing table.rpt-tbl { font-size: 7.8px !important; }
-      #pane-tahunan.printing table.rpt-tbl th, #pane-tahunan.printing table.rpt-tbl td { padding: 2px 3px !important; }
-      #pane-tahunan.printing .annual-bottom-grid { margin-top: 6px !important; gap: 6px !important; grid-template-columns: 1.15fr 1fr !important; }
-      #pane-tahunan.printing .eval-box { padding: 5px 8px !important; font-size: 8px !important; line-height: 1.3 !important; }
-      #pane-tahunan.printing .annual-ttd-box { padding: 5px 6px !important; font-size: 7.5px !important; }
-      #pane-tahunan.printing .annual-ttd-box .space { height: 24px !important; }
+      #pane-tahunan.printing .kpi-val { font-size: 16px !important; }
+      #pane-tahunan.printing .kpi-label { font-size: 8.5px !important; }
+      #pane-tahunan.printing .kpi-sub { font-size: 8px !important; }
+      #pane-tahunan.printing .annual-main-split {
+        display: grid !important;
+        grid-template-columns: 1.36fr 1fr !important;
+        gap: 9px !important;
+        align-items: start !important;
+      }
+      #pane-tahunan.printing .annual-left-col { order: 1; }
+      #pane-tahunan.printing .annual-right-col { order: 2; }
+      #pane-tahunan.printing table.rpt-tbl { font-size: 8.8px !important; }
+      #pane-tahunan.printing table.rpt-tbl th, #pane-tahunan.printing table.rpt-tbl td { padding: 3px 3.5px !important; }
+      #pane-tahunan.printing .charts-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; margin-bottom: 0 !important; }
+      #pane-tahunan.printing .chart-box { padding: 6px 7px !important; }
+      #pane-tahunan.printing .chart-box h4 { font-size: 9px !important; margin-bottom: 4px !important; }
+      #pane-tahunan.printing .chart-canvas-wrap { height: 175px !important; }
+      #pane-tahunan.printing .annual-bottom-grid {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+        margin-top: 7px !important;
+      }
+      #pane-tahunan.printing .eval-box { padding: 6px 8px !important; font-size: 8.6px !important; line-height: 1.35 !important; }
+      #pane-tahunan.printing .annual-ttd-box { padding: 6px 8px !important; font-size: 8.5px !important; }
+      #pane-tahunan.printing .annual-ttd-box .space { height: 26px !important; }
     }
   </style>
 </head>
@@ -637,12 +664,12 @@
             <option value="2028">2028</option>
           </select>
         </div>
-        <div style="flex:1.6; min-width:200px;">
-          <label style="margin-top:0">Cari Nama Pasien / No. RM</label>
-          <input type="text" id="cariPasien" placeholder="Ketik nama pasien atau No. RM..." oninput="filterTabelLihat()">
+        <div style="flex:1.8; min-width:220px;">
+          <label style="margin-top:0">Cari Nama Pasien / No. RM (Semua Bulan &amp; Tahun)</label>
+          <input type="text" id="cariPasien" placeholder="Ketik nama pasien / No. RM untuk cari otomatis di semua bulan &amp; tahun..." oninput="onCariPasienInput()">
         </div>
         <div style="flex:0 0 auto;">
-          <button type="button" class="btn-action btn-indigo" onclick="muatLihatData()">🔄 Muat Data</button>
+          <button type="button" class="btn-action btn-indigo" onclick="muatLihatData()">🔄 Refresh</button>
         </div>
       </div>
       <div id="lihatStatus" style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;"></div>
@@ -798,6 +825,9 @@
 
     window.addEventListener('DOMContentLoaded', function() {
       muatPreferensi();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      }
     });
 
     function callApiPost(payload) {
@@ -1239,49 +1269,55 @@
         '<div class="annual-sheet">' +
           '<div class="annual-banner">' +
             '<div>' +
-              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN PELAYANAN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
-              '<p>Instalasi Ruang Operasi RSUD Sungai Lilin • Ringkasan Kepatuhan 7 Indikator Mutu &amp; Tren Bulanan</p>' +
+              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
+              '<p>Instalasi Ruang Operasi RSUD Sungai Lilin • Kepatuhan 7 Indikator Mutu &amp; Tren Bulanan</p>' +
             '</div>' +
             '<div class="annual-pill ' + statusCls + '">' + statusText + '</div>' +
           '</div>' +
           '<div class="kpi-grid-4">' +
             '<div class="kpi-card" style="border-top-color:#0284c7;">' +
               '<div class="kpi-label">Total Pasien Operasi</div>' +
-              '<div class="kpi-val">' + res.totalPasien + ' <span style="font-size:12px;font-weight:600;color:#64748b;">Pasien</span></div>' +
+              '<div class="kpi-val">' + res.totalPasien + ' <span style="font-size:11px;font-weight:600;color:#64748b;">Pasien</span></div>' +
               '<div class="kpi-sub">Rata-rata ' + avgPasien + ' pasien / bulan aktif</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#10b981;">' +
               '<div class="kpi-label">Rata-rata Kepatuhan</div>' +
               '<div class="kpi-val">' + fmt(res.avgTahunan) + '</div>' +
-              '<div class="kpi-sub">Target ≥ 90% (6 Indikator Kepatuhan)</div>' +
+              '<div class="kpi-sub">Target ≥ 90% (6 Indikator Mutu)</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#f59e0b;">' +
               '<div class="kpi-label">Konversi Anestesi</div>' +
               '<div class="kpi-val">' + fmt(p[3]) + '</div>' +
-              '<div class="kpi-sub">Target Ideal 0% (Regional ke GA)</div>' +
+              '<div class="kpi-sub">Target Ideal 0% (Regional → GA)</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#6366f1;">' +
               '<div class="kpi-label">Bulan Memenuhi Target</div>' +
-              '<div class="kpi-val">' + bulanTarget + ' / ' + bulanAktif + ' <span style="font-size:12px;font-weight:600;color:#64748b;">Bulan</span></div>' +
+              '<div class="kpi-val">' + bulanTarget + ' / ' + bulanAktif + ' <span style="font-size:11px;font-weight:600;color:#64748b;">Bulan</span></div>' +
               '<div class="kpi-sub">Dari 12 bulan pelaporan</div>' +
             '</div>' +
           '</div>' +
-          '<div class="charts-grid">' +
-            '<div class="chart-box"><h4>📈 Tren Kepatuhan (%) vs Target 90%</h4><div class="chart-canvas-wrap"><canvas id="chTren"></canvas></div></div>' +
-            '<div class="chart-box"><h4>👥 Jumlah Pasien per Bulan</h4><div class="chart-canvas-wrap"><canvas id="chPasien"></canvas></div></div>' +
-            '<div class="chart-box"><h4>🎯 Capaian 6 Indikator Mutu (%)</h4><div class="chart-canvas-wrap"><canvas id="chInd"></canvas></div></div>' +
-            '<div class="chart-box"><h4>💉 Jenis Tindakan Anestesi</h4><div class="chart-canvas-wrap"><canvas id="chJenis"></canvas></div></div>' +
-          '</div>' +
-          '<table class="rpt-tbl">' +
-            '<thead><tr><th>Bulan</th><th>Pasien</th><th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN&lt;30m</th><th>Intub&lt;3x</th><th>Spinal&lt;3x</th><th>Rata-rata</th><th>Status</th></tr></thead>' +
-            '<tbody>' + tblRows + totRow + '</tbody>' +
-          '</table>' +
-          '<div class="annual-bottom-grid">' +
-            '<div class="eval-box"><b>💡 Evaluasi &amp; Tindak Lanjut Mutu Tahun ' + res.tahun + ':</b><br>' + evalCatatan.join('<br>') + '</div>' +
-            '<div class="annual-ttd-box">' +
-              '<div><div class="role">Dokter Anestesi</div><div class="space"></div><div class="nm">dr. Ignasius Fernandy T, Sp.An</div><div>NIP. 19830428 201412 1 001</div></div>' +
-              '<div><div class="role">Ka. Unit Ruang Operasi</div><div class="space"></div><div class="nm">Ardi Dwi Saputra, S.Kep</div><div>NIP. 19930123 202012 1 001</div></div>' +
-              '<div><div class="role">Ka. Instalasi Ruang Operasi</div><div class="space"></div><div class="nm">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
+          '<div class="annual-main-split">' +
+            '<div class="annual-right-col">' +
+              '<div class="charts-grid">' +
+                '<div class="chart-box"><h4>📈 Tren Kepatuhan (%) vs 90%</h4><div class="chart-canvas-wrap"><canvas id="chTren"></canvas></div></div>' +
+                '<div class="chart-box"><h4>👥 Pasien per Bulan</h4><div class="chart-canvas-wrap"><canvas id="chPasien"></canvas></div></div>' +
+                '<div class="chart-box"><h4>🎯 Capaian 6 Indikator (%)</h4><div class="chart-canvas-wrap"><canvas id="chInd"></canvas></div></div>' +
+                '<div class="chart-box"><h4>💉 Jenis Anestesi</h4><div class="chart-canvas-wrap"><canvas id="chJenis"></canvas></div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="annual-left-col">' +
+              '<table class="rpt-tbl">' +
+                '<thead><tr><th>Bulan</th><th>Pasien</th><th>Pra</th><th>Intra</th><th>Post</th><th>Konv</th><th>Sp.AN</th><th>Intub</th><th>Spinal</th><th>Rata2</th><th>Status</th></tr></thead>' +
+                '<tbody>' + tblRows + totRow + '</tbody>' +
+              '</table>' +
+              '<div class="annual-bottom-grid">' +
+                '<div class="eval-box"><b>💡 Evaluasi &amp; Tindak Lanjut Tahun ' + res.tahun + ':</b><br>' + evalCatatan.join('<br>') + '</div>' +
+                '<div class="annual-ttd-box">' +
+                  '<div><div class="role">Dokter Anestesi</div><div class="space"></div><div class="nm">dr. Ignasius Fernandy T, Sp.An</div><div>NIP. 19830428 201412 1 001</div></div>' +
+                  '<div><div class="role">Ka. Unit Ruang Operasi</div><div class="space"></div><div class="nm">Ardi Dwi Saputra, S.Kep</div><div>NIP. 19930123 202012 1 001</div></div>' +
+                  '<div><div class="role">Ka. Instalasi Ruang Operasi</div><div class="space"></div><div class="nm">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1334,10 +1370,245 @@
           },
           options: {
             responsive: true, maintainAspectRatio: false, animation: false,
-            plugins: { legend: { position: 'right', labels: { boxWidth: 9, font: { size: 8 } } } }
+            layout: { padding: 2 }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, padding: 6, font: { size: 8 } } } }
           }
         });
       }
+    }
+
+    var searchTimer = null;
+    var isGlobalSearch = false;
+
+    function muatLihatData() {
+      var bulan = document.getElementById('lihatBulan').value;
+      var tahun = document.getElementById('lihatTahun').value;
+      var q = (document.getElementById('cariPasien').value || '').trim();
+      if (q.length >= 2) {
+        jalankanCariSemua(q);
+        return;
+      }
+      isGlobalSearch = false;
+      lihatBulanCache = bulan;
+      document.getElementById('lihatStatus').innerText = '⏳ Memuat data ' + bulan + ' ' + tahun + '...';
+      document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mengambil data pasien dari spreadsheet...</div>';
+      callApiGet({ action: 'laporanBulan', bulan: bulan, tahun: tahun })
+        .then(function(res) {
+          var rows = (res.data && res.data.rows) ? res.data.rows : [];
+          rows.forEach(function(r) { r.bulan = bulan; r.tahun = tahun; });
+          lihatRowsCache = rows;
+          renderTabelLihat(lihatRowsCache, false);
+        })
+        .catch(function(err) {
+          document.getElementById('lihatStatus').innerText = '';
+          document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;color:#be123c;font-weight:700;">Gagal memuat data: ' + err.message + '</div>';
+        });
+    }
+
+    function onCariPasienInput() {
+      var q = (document.getElementById('cariPasien').value || '').trim();
+      clearTimeout(searchTimer);
+      if (!q) {
+        isGlobalSearch = false;
+        muatLihatData();
+        return;
+      }
+      if (q.length === 1) {
+        isGlobalSearch = false;
+        var filtered = lihatRowsCache.filter(function(r) {
+          return String(r.nama || '').toLowerCase().indexOf(q.toLowerCase()) !== -1 ||
+                 String(r.rm || '').toLowerCase().indexOf(q.toLowerCase()) !== -1;
+        });
+        renderTabelLihat(filtered, false);
+        return;
+      }
+      document.getElementById('lihatStatus').innerText = '🔍 Mencari "' + q + '" di semua bulan & tahun...';
+      searchTimer = setTimeout(function() {
+        jalankanCariSemua(q);
+      }, 350);
+    }
+
+    function jalankanCariSemua(q) {
+      isGlobalSearch = true;
+      document.getElementById('lihatStatus').innerText = '🔍 Mencari "' + q + '" di seluruh bulan & tahun...';
+      document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#0369a1;font-size:13px;">⏳ Mencari di semua tab bulan (JANUARI–DESEMBER)...</div>';
+      callApiGet({ action: 'cariSemua', q: q })
+        .then(function(res) {
+          var rows = res.data || [];
+          lihatRowsCache = rows;
+          renderTabelLihat(rows, true);
+        })
+        .catch(function(err) {
+          document.getElementById('lihatStatus').innerText = '';
+          document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;color:#be123c;font-weight:700;">Gagal mencari data: ' + err.message + '</div>';
+        });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderTabelLihat(rows, globalMode) {
+      var bulan = document.getElementById('lihatBulan').value;
+      var tahun = document.getElementById('lihatTahun').value;
+      var q = (document.getElementById('cariPasien').value || '').trim();
+      if (globalMode) {
+        document.getElementById('lihatStatus').innerText = '🔍 Ditemukan ' + rows.length + ' pasien untuk "' + q + '" (Lintas Semua Bulan & Tahun)';
+      } else {
+        document.getElementById('lihatStatus').innerText = 'Menampilkan ' + rows.length + ' pasien — ' + bulan + ' ' + tahun;
+      }
+      if (rows.length === 0) {
+        document.getElementById('lihatTableArea').innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Tidak ada data pasien yang cocok.</div>';
+        return;
+      }
+      var rowsHtml = rows.map(function(r, idx) {
+        var ind = r.ind || [];
+        var adaMasalah = (ind[0] === 0 || ind[1] === 0 || ind[2] === 0 || ind[3] === 1 || ind[4] === 0 || ind[5] === 0 || ind[6] === 0);
+        var badge = adaMasalah ? '<span class="badge-warn">⚠️ Catatan</span>' : '<span class="badge-ok">✅ Target</span>';
+        var blnCell = globalMode ? ('<td><span style="font-size:11px;font-weight:700;color:#0369a1;">' + escapeHtml(r.bulan) + ' ' + escapeHtml(r.tahun) + '</span></td>') : '';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          blnCell +
+          '<td>' + escapeHtml(r.tanggal) + '</td>' +
+          '<td><b>' + escapeHtml(r.nama) + '</b></td>' +
+          '<td>' + escapeHtml(r.umur) + '</td>' +
+          '<td>' + escapeHtml(r.rm) + '</td>' +
+          '<td>' + escapeHtml(r.diagnosa) + '</td>' +
+          '<td>' + escapeHtml(r.tindakanOp) + '</td>' +
+          '<td>' + escapeHtml(r.tindakanAnestesi) + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td><div class="act-group">' +
+            '<button type="button" class="btn-sm btn-edit" onclick="bukaEditModal(' + idx + ')">✏️ Edit</button>' +
+            '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteModal(' + idx + ')">🗑️ Hapus</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
+      var blnHeader = globalMode ? '<th>Bulan / Tahun</th>' : '';
+      document.getElementById('lihatTableArea').innerHTML =
+        '<table class="data-tbl">' +
+          '<thead><tr><th>No</th>' + blnHeader + '<th>Tanggal</th><th>Nama Pasien</th><th>Umur/Tgl Lahir</th><th>No. RM</th><th>Diagnosa</th><th>Tindakan Operasi</th><th>Tindakan Anestesi</th><th>Mutu</th><th>Aksi</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>';
+    }
+
+    function pilihSebutanEdit(prefix) {
+      var input = document.getElementById('editNama');
+      var val = input.value;
+      var currentMatch = val.match(/^(Tn\.|Ny\.|An\.|Nn\.)\s*/i);
+      var clean = val.replace(/^(tn\.?|ny\.?|an\.?|nn\.?)\s*/i, '');
+      if (currentMatch && currentMatch[1].toLowerCase() === prefix.toLowerCase()) {
+        input.value = clean;
+      } else {
+        input.value = prefix + ' ' + clean;
+      }
+      input.focus();
+    }
+
+    function bukaEditModal(idx) {
+      var item = lihatRowsCache[idx];
+      if (!item) return;
+      document.getElementById('editRow').value = item.row;
+      document.getElementById('editBulan').value = item.bulan || lihatBulanCache;
+      document.getElementById('editTanggal').value = item.tanggalISO || '';
+      document.getElementById('editNama').value = item.nama || '';
+      document.getElementById('editUmur').value = item.umur === '-' ? '' : (item.umur || '');
+      document.getElementById('editRm').value = item.rm || '';
+      document.getElementById('editDiagnosa').value = item.diagnosa === '-' ? '' : (item.diagnosa || '');
+      document.getElementById('editOp').value = item.tindakanOp === '-' ? '' : (item.tindakanOp || '');
+      var selAn = document.getElementById('editAnestesi');
+      selAn.value = item.tindakanAnestesi || 'GA (LMA)';
+      if (selAn.selectedIndex === -1) selAn.selectedIndex = 0;
+      var ind = item.ind || [1,1,1,0,1,1,1];
+      document.getElementById('ei1').checked = (ind[0] === 1);
+      document.getElementById('ei2').checked = (ind[1] === 1);
+      document.getElementById('ei3').checked = (ind[2] === 1);
+      document.getElementById('ei4').checked = (ind[3] === 1);
+      document.getElementById('ei5').checked = (ind[4] === 1);
+      document.getElementById('ei6').checked = (ind[5] === 1);
+      document.getElementById('ei7').checked = (ind[6] === 1);
+      document.getElementById('editMsg').innerText = '';
+      document.getElementById('btnSimpanEdit').disabled = false;
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function tutupEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function simpanEditPasien(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btnSimpanEdit');
+      btn.disabled = true;
+      document.getElementById('editMsg').style.color = '#0369a1';
+      document.getElementById('editMsg').innerText = '⏳ Menyimpan perubahan...';
+      var payload = {
+        action: 'editPasien',
+        bulan: document.getElementById('editBulan').value,
+        row: Number(document.getElementById('editRow').value),
+        data: {
+          tanggal: document.getElementById('editTanggal').value,
+          nama: document.getElementById('editNama').value.trim(),
+          umur: document.getElementById('editUmur').value.trim(),
+          rm: document.getElementById('editRm').value.trim(),
+          diagnosa: document.getElementById('editDiagnosa').value.trim(),
+          tindakanOp: document.getElementById('editOp').value.trim(),
+          tindakanAnestesi: document.getElementById('editAnestesi').value,
+          ind1: document.getElementById('ei1').checked ? 1 : 0,
+          ind2: document.getElementById('ei2').checked ? 1 : 0,
+          ind3: document.getElementById('ei3').checked ? 1 : 0,
+          ind4: document.getElementById('ei4').checked ? 1 : 0,
+          ind5: document.getElementById('ei5').checked ? 1 : 0,
+          ind6: document.getElementById('ei6').checked ? 1 : 0,
+          ind7: document.getElementById('ei7').checked ? 1 : 0
+        }
+      };
+      callApiPost(payload)
+        .then(function() {
+          tutupEditModal();
+          muatLihatData();
+        })
+        .catch(function(err) {
+          document.getElementById('editMsg').style.color = '#be123c';
+          document.getElementById('editMsg').innerText = 'Gagal menyimpan: ' + err.message;
+          btn.disabled = false;
+        });
+    }
+
+    function bukaDeleteModal(idx) {
+      var item = lihatRowsCache[idx];
+      if (!item) return;
+      var targetBulan = item.bulan || lihatBulanCache;
+      pendingDelete = { bulan: targetBulan, row: item.row };
+      document.getElementById('deleteDetail').innerHTML =
+        'Apakah Anda yakin ingin menghapus data pasien berikut dari tab <b>' + escapeHtml(targetBulan) + '</b>?<br><br>' +
+        '• <b>Nama:</b> ' + escapeHtml(item.nama) + '<br>' +
+        '• <b>Tanggal:</b> ' + escapeHtml(item.tanggal) + '<br>' +
+        '• <b>No. RM:</b> ' + escapeHtml(item.rm);
+      document.getElementById('deleteMsg').innerText = '';
+      document.getElementById('btnKonfirmHapus').disabled = false;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+
+    function tutupDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('open');
+      pendingDelete = null;
+    }
+
+    function eksekusiHapus() {
+      if (!pendingDelete) return;
+      var btn = document.getElementById('btnKonfirmHapus');
+      btn.disabled = true;
+      document.getElementById('deleteMsg').style.color = '#0369a1';
+      document.getElementById('deleteMsg').innerText = '⏳ Menghapus data...';
+      callApiPost({ action: 'hapusPasien', bulan: pendingDelete.bulan, row: pendingDelete.row })
+        .then(function() {
+          tutupDeleteModal();
+          muatLihatData();
+        })
+        .catch(function(err) {
+          document.getElementById('deleteMsg').style.color = '#be123c';
+          document.getElementById('deleteMsg').innerText = 'Gagal menghapus: ' + err.message;
+          btn.disabled = false;
+        });
     }
 
     function cetakLaporan(paneId) {
