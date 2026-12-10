@@ -623,10 +623,53 @@
     .rpt-sheet-banner .b3 { font-size: 8.5px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 1px; }
     .rpt-top-grid {
       display: grid;
-      grid-template-columns: 0.95fr 1.65fr;
+      grid-template-columns: 0.78fr 1.85fr;
       gap: 10px;
       margin-bottom: 8px;
-      align-items: start;
+      align-items: stretch;
+    }
+    .rpt-ket-box {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .rpt-ket-box-hdr {
+      background: #d2e4f4;
+      color: #1e293b;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 6px;
+      border-bottom: 1px solid #cbd5e1;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .rpt-ket-inner {
+      display: grid;
+      grid-template-columns: 1.08fr 1.12fr;
+      gap: 6px;
+      padding: 4px 6px;
+      align-items: center;
+      flex: 1;
+    }
+    .rpt-ket-chart {
+      position: relative;
+      height: 112px;
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+    .rpt-ket-chart canvas {
+      max-width: 100% !important;
+      max-height: 100% !important;
     }
     table.rpt-info-tbl, table.rpt-ket-tbl {
       width: 100%;
@@ -709,8 +752,16 @@
     }
     .rpt-jenis-canvas {
       position: relative;
-      height: 120px;
+      height: 136px;
       width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rpt-jenis-canvas canvas, .chart-canvas-wrap canvas {
+      max-width: 100% !important;
+      max-height: 100% !important;
     }
     table.rpt-jenis-tbl {
       width: 100%;
@@ -763,7 +814,8 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .annual-kop-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .annual-kop-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .annual-kop-center { flex: 1; text-align: center; min-width: 0; padding: 0 8px; }
     .annual-kop-logo {
       width: 44px;
       height: 44px;
@@ -911,52 +963,64 @@
       .tab-pane { display: none !important; }
       .tab-pane.printing { display: block !important; }
 
-      /* Single-page A4 Landscape 2-column executive layout for Annual Report */
+      /* Single-page A4 Landscape Top-Bottom Formal (#2) layout for Annual Report */
       #pane-tahunan.printing .annual-sheet {
         box-shadow: none !important;
         padding: 0 !important;
         border-radius: 0 !important;
         page-break-inside: avoid;
       }
-      #pane-tahunan.printing .annual-banner { padding: 6px 10px !important; margin-bottom: 7px !important; }
+      #pane-tahunan.printing .annual-banner { padding: 5px 10px !important; margin-bottom: 6px !important; }
       #pane-tahunan.printing .annual-kop-logo { width: 38px !important; height: 38px !important; }
       #pane-tahunan.printing .annual-banner .ak0 { font-size: 8px !important; }
-      #pane-tahunan.printing .annual-banner h2 { font-size: 12.5px !important; }
-      #pane-tahunan.printing .annual-banner p { font-size: 9px !important; }
-      #pane-tahunan.printing .annual-pill { font-size: 9.5px !important; padding: 4px 9px !important; }
-      #pane-tahunan.printing .kpi-grid-4 { gap: 7px !important; margin-bottom: 7px !important; grid-template-columns: repeat(4, 1fr) !important; }
-      #pane-tahunan.printing .kpi-card { padding: 5px 8px !important; }
-      #pane-tahunan.printing .kpi-val { font-size: 16px !important; }
-      #pane-tahunan.printing .kpi-label { font-size: 8.5px !important; }
-      #pane-tahunan.printing .kpi-sub { font-size: 8px !important; }
+      #pane-tahunan.printing .annual-banner h2 { font-size: 12px !important; }
+      #pane-tahunan.printing .annual-banner p { font-size: 8.5px !important; }
+      #pane-tahunan.printing .annual-pill { font-size: 9px !important; padding: 3px 8px !important; }
+      #pane-tahunan.printing .kpi-grid-4 { gap: 6px !important; margin-bottom: 6px !important; grid-template-columns: repeat(4, 1fr) !important; }
+      #pane-tahunan.printing .kpi-card { padding: 4px 8px !important; }
+      #pane-tahunan.printing .kpi-val { font-size: 15px !important; }
+      #pane-tahunan.printing .kpi-label { font-size: 8px !important; }
+      #pane-tahunan.printing .kpi-sub { font-size: 7.5px !important; }
       #pane-tahunan.printing .annual-main-split {
-        display: grid !important;
-        grid-template-columns: 1.36fr 1fr !important;
-        gap: 9px !important;
-        align-items: start !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
       }
-      #pane-tahunan.printing .annual-left-col { order: 1; }
-      #pane-tahunan.printing .annual-right-col { order: 2; }
-      #pane-tahunan.printing table.rpt-tbl { font-size: 8.5px !important; }
-      #pane-tahunan.printing table.rpt-tbl th { font-size: 7.4px !important; line-height: 1.15 !important; }
-      #pane-tahunan.printing table.rpt-tbl th, #pane-tahunan.printing table.rpt-tbl td { padding: 3px 3.5px !important; }
+      #pane-tahunan.printing .annual-left-col { order: 1; width: 100%; }
+      #pane-tahunan.printing .annual-right-col { order: 2; width: 100%; }
+      #pane-tahunan.printing table.rpt-tbl { font-size: 8.2px !important; margin-bottom: 0 !important; }
+      #pane-tahunan.printing table.rpt-tbl th { font-size: 7.2px !important; line-height: 1.15 !important; }
+      #pane-tahunan.printing table.rpt-tbl th, #pane-tahunan.printing table.rpt-tbl td { padding: 2.5px 4px !important; }
       .zoom-stage { width: 100% !important; height: auto !important; }
       .a4-landscape { transform: none !important; width: 100% !important; }
-      #pane-tahunan.printing .charts-grid { grid-template-columns: 1fr !important; gap: 5px !important; margin-bottom: 0 !important; }
-      #pane-tahunan.printing .chart-box { padding: 4px 7px !important; }
-      #pane-tahunan.printing .chart-box h4 { font-size: 8.5px !important; margin-bottom: 2px !important; }
-      #pane-tahunan.printing .chart-canvas-wrap { height: 92px !important; }
-      #pane-tahunan.printing .chart-canvas-wrap.wrap-ind { height: 140px !important; }
+      .rpt-jenis-canvas, .chart-canvas-wrap {
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .rpt-jenis-canvas canvas, .chart-canvas-wrap canvas {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+      }
+      #pane-tahunan.printing .charts-grid { grid-template-columns: 0.95fr 0.9fr 1.35fr 0.95fr !important; gap: 6px !important; margin-bottom: 0 !important; }
+      #pane-tahunan.printing .chart-box { padding: 4px 6px !important; }
+      #pane-tahunan.printing .chart-box h4 { font-size: 8px !important; margin-bottom: 2px !important; }
+      #pane-tahunan.printing .chart-canvas-wrap,
+      #pane-tahunan.printing .chart-canvas-wrap.wrap-ind,
       #pane-tahunan.printing .chart-canvas-wrap.wrap-jenis { height: 112px !important; }
       #pane-tahunan.printing canvas { max-width: 100% !important; }
       #pane-tahunan.printing .annual-bottom-grid {
-        grid-template-columns: 1fr !important;
-        gap: 6px !important;
-        margin-top: 7px !important;
+        grid-template-columns: 1fr 1.15fr !important;
+        gap: 7px !important;
+        margin-top: 6px !important;
       }
-      #pane-tahunan.printing .eval-box { padding: 6px 8px !important; font-size: 8.6px !important; line-height: 1.35 !important; }
-      #pane-tahunan.printing .annual-ttd-box { padding: 6px 8px !important; font-size: 8.5px !important; }
-      #pane-tahunan.printing .annual-ttd-box .space { height: 26px !important; }
+      #pane-tahunan.printing .eval-box { padding: 5px 8px !important; font-size: 8.2px !important; line-height: 1.3 !important; }
+      #pane-tahunan.printing .annual-ttd-box { padding: 5px 8px !important; font-size: 8.2px !important; }
+      #pane-tahunan.printing .annual-ttd-box .space { height: 24px !important; }
     }
     .data-subnav {
       display: none;
@@ -1159,16 +1223,9 @@
               <div id="pcAnestesiMiniBody" class="mini-an-chips">
                 <span style="font-size:11.5px;color:#64748b;">Memuat ringkasan...</span>
               </div>
-            </div>
-
-            <div class="card card-blue" id="recentCard" style="margin-top:14px;">
-          <div class="sec-title t-blue">
-            <span>🕒 10 Data Pasien Terbaru</span>
-            <span class="badge-lock" id="recentCountBadge">Memuat...</span>
-          </div>
-          <div id="recentPatientsList" class="recent-wrap">
-            <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
-          </div>
+              <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+                <button type="button" class="btn-action btn-indigo" style="width:100%;font-size:12px;padding:7px 10px;" onclick="switchTab('terbaru')">🕒 Lihat 10 Data Terbaru</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1177,9 +1234,23 @@
 
     <!-- SUB-MENU DATA TINDAKAN -->
     <div id="dataSubNav" class="data-subnav no-print">
+      <button type="button" class="subnav-btn" id="subnav-terbaru" onclick="switchTab('terbaru')">🕒 Data Terbaru</button>
       <button type="button" class="subnav-btn active" id="subnav-lihat" onclick="switchTab('lihat')">📋 Lihat Data</button>
       <button type="button" class="subnav-btn" id="subnav-print" onclick="switchTab('print')">🖨️ Print Bulanan</button>
       <button type="button" class="subnav-btn" id="subnav-tahunan" onclick="switchTab('tahunan')">📊 Laporan Tahunan</button>
+    </div>
+
+    <!-- TAB: DATA TERBARU (10 PASIEN TERBARU) -->
+    <div id="pane-terbaru" class="tab-pane">
+      <div class="card card-blue" id="recentCard" style="margin-top:0;">
+        <div class="sec-title t-blue">
+          <span>🕒 10 Data Pasien Terbaru</span>
+          <span class="badge-lock" id="recentCountBadge">Memuat...</span>
+        </div>
+        <div id="recentPatientsList" class="recent-wrap" style="max-height:none;overflow:visible;">
+          <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
+        </div>
+      </div>
     </div>
 
     <!-- TAB: LIHAT DATA PASIEN PER BULAN -->
@@ -1451,21 +1522,23 @@
     var currentDataSubTab = 'lihat';
 
     function switchTab(tab) {
-      var tabs = ['input', 'lihat', 'print', 'tahunan'];
+      var tabs = ['input', 'terbaru', 'lihat', 'print', 'tahunan'];
       for (var i = 0; i < tabs.length; i++) {
         document.getElementById('pane-' + tabs[i]).classList.toggle('active', tabs[i] === tab);
       }
-      var isDataGroup = (tab === 'lihat' || tab === 'print' || tab === 'tahunan');
+      var isDataGroup = (tab === 'terbaru' || tab === 'lihat' || tab === 'print' || tab === 'tahunan');
       if (isDataGroup) currentDataSubTab = tab;
       document.getElementById('nav-input').classList.toggle('active', tab === 'input');
       document.getElementById('nav-data').classList.toggle('active', isDataGroup);
       var subNav = document.getElementById('dataSubNav');
       if (subNav) subNav.style.display = isDataGroup ? 'flex' : 'none';
-      ['lihat', 'print', 'tahunan'].forEach(function(st) {
+      ['terbaru', 'lihat', 'print', 'tahunan'].forEach(function(st) {
         var btn = document.getElementById('subnav-' + st);
         if (btn) btn.classList.toggle('active', st === tab);
       });
-      if (tab === 'lihat') {
+      if (tab === 'terbaru') {
+        if (allPatientsCache) renderPasienTerbaruInput(allPatientsCache);
+      } else if (tab === 'lihat') {
         document.getElementById('lihatBulan').value = document.getElementById('bulan').value;
         document.getElementById('lihatTahun').value = document.getElementById('tahun').value;
         muatLihatData();
@@ -1982,7 +2055,7 @@
           '<div class="rpt-kop-text">' +
             '<div class="b0">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
             '<div class="b1">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-            '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN — PELAYANAN ANESTESIOLOGI &amp; TERAPI INTENSIF</div>' +
+            '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</div>' +
             '<div class="b3">Instalasi Ruang Operasi • Periode ' + bulanTitle + ' ' + res.tahun + '</div>' +
           '</div>' +
           '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
@@ -1992,18 +2065,26 @@
             '<tr><td class="lbl">Bulan</td><td colspan="2">' + bulanTitle + '</td></tr>' +
             '<tr><td class="lbl">Tahun</td><td colspan="2">' + res.tahun + '</td></tr>' +
             '<tr><td class="lbl">Pembuat Laporan</td><td colspan="2">' + res.pembuat + '</td></tr>' +
-            '<tr><td class="lbl">NIP</td><td colspan="2">' + (res.nip && res.nip !== '-' ? res.nip : '') + '</td></tr>' +
-            '<tr><td class="lbl">Total pasien/bulan</td><td style="text-align:center;font-weight:700;">' + res.stats.total + '</td><td>Pasien</td></tr>' +
+            '<tr><td class="lbl">NIP</td><td colspan="2">' + (res.nip && res.nip !== '-' ? res.nip : '-') + '</td></tr>' +
+            '<tr><td class="lbl">Total Pasien / Bulan</td><td style="text-align:center;font-weight:700;">' + res.stats.total + '</td><td>Pasien</td></tr>' +
           '</table>' +
-          '<table class="rpt-ket-tbl">' +
-            '<thead><tr><th colspan="4">KETERANGAN SKOR INDIKATOR MUTU PELAYANAN ANESTESI</th></tr></thead>' +
-            '<tbody>' +
-              '<tr><td>1. Asesmen Pra-Anestesi</td><td>1 = Ya | 0 = Tidak</td><td>5. Kehadiran Sp.AN &lt; 30 mnt</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-              '<tr><td>2. Monitoring Intraanestesi</td><td>1 = Ya | 0 = Tidak</td><td>6. Intubasi &lt; 3x/pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-              '<tr><td>3. Monitoring Post-Anestesi</td><td>1 = Ya | 0 = Tidak</td><td>7. Insersi Spinal &lt; 3x/pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-              '<tr><td>4. Konversi Tindakan Anestesi</td><td colspan="3">0 = Tidak Konversi (Baik) | 1 = Konversi (Perlu Evaluasi)</td></tr>' +
-            '</tbody>' +
-          '</table>' +
+          '<div class="rpt-ket-box">' +
+            '<div class="rpt-ket-box-hdr">KETERANGAN SKOR &amp; GRAFIK CAPAIAN 7 INDIKATOR MUTU PELAYANAN ANESTESI</div>' +
+            '<div class="rpt-ket-inner">' +
+              '<table class="rpt-ket-tbl" style="font-size:7.6px;">' +
+                '<tbody>' +
+                  '<tr><td>1. Asesmen Pra-Anestesi / Sedasi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td>2. Monitoring Intraanestesi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td>3. Monitoring Post-Anestesi / Sedasi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td>4. Konversi Tindakan Anestesi</td><td>0 = Tidak | 1 = Konversi</td></tr>' +
+                  '<tr><td>5. Kehadiran Sp.AN &lt; 30 Menit</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td>6. Intubasi &lt; 3x / Pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td>7. Insersi Spinal &lt; 3x / Pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                '</tbody>' +
+              '</table>' +
+              '<div class="rpt-ket-chart"><canvas id="chBulanInd"></canvas></div>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
         '<div class="rpt-jenis-box">' +
           '<div class="rpt-jenis-title">GRAFIK DISTRIBUSI BERDASARKAN JENIS TINDAKAN ANESTESI — ' + bulanTitle.toUpperCase() + ' ' + res.tahun + '</div>' +
@@ -2015,12 +2096,12 @@
         '<table class="rpt-tbl">' +
           '<thead>' +
             '<tr>' +
-              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th>' + (showUmurCol ? '<th rowspan="2">Tanggal Lahir / Umur</th>' : '') + '<th rowspan="2">Nomor Rekam medis</th>' +
-              '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
+              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th>' + (showUmurCol ? '<th rowspan="2">Tanggal Lahir / Umur</th>' : '') + '<th rowspan="2">Nomor Rekam Medis</th>' +
+              '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan Operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
               '<th colspan="7">Mutu Pelayanan Anestesi</th>' +
             '</tr>' +
             '<tr>' +
-              '<th>asesmen pra-anestesi/sedasi</th><th>monitoring intraanestesi</th><th>monitoring post-anestesi/sedasi</th><th>konversi tindakan anestesi</th><th>kehadiran Sp.AN &lt; 30 menit saat operasi</th><th>intubasi &lt;3x/pasien</th><th>insersi spinal &lt;3x/pasien</th>' +
+              '<th>Asesmen Pra-Anestesi / Sedasi</th><th>Monitoring Intraanestesi</th><th>Monitoring Post-Anestesi / Sedasi</th><th>Konversi Tindakan Anestesi</th><th>Kehadiran Sp.AN &lt; 30 Menit Saat Operasi</th><th>Intubasi &lt; 3x / Pasien</th><th>Insersi Spinal &lt; 3x / Pasien</th>' +
             '</tr>' +
           '</thead>' +
           '<tbody>' + rowsHtml +
@@ -2111,10 +2192,69 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
+            devicePixelRatio: 2,
             animation: false,
-            layout: { padding: 2 },
+            layout: { padding: { top: 8, bottom: 8, left: 8, right: 10 } },
             plugins: {
-              legend: { position: 'right', labels: { boxWidth: 9, padding: 5, font: { size: 8.5 } } }
+              legend: { position: 'right', labels: { boxWidth: 8, padding: 4, font: { size: 8 } } }
+            }
+          }
+        });
+      }
+
+      if (typeof Chart !== 'undefined' && document.getElementById('chBulanInd')) {
+        if (charts.chBulanInd) charts.chBulanInd.destroy();
+        var bPct = (res.stats && res.stats.pct) ? res.stats.pct : [0,0,0,0,0,0,0];
+        var bIndPlugin = {
+          id: 'bIndPlugin',
+          afterDatasetsDraw: function(chart) {
+            var ctx = chart.ctx;
+            var meta = chart.getDatasetMeta(0);
+            var data = chart.data.datasets[0].data;
+            ctx.save();
+            ctx.font = 'bold 7.5px Segoe UI, Arial, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            meta.data.forEach(function(bar, idx) {
+              var v = data[idx];
+              var txt = (v === null || v === undefined) ? '-' : (v + '%');
+              ctx.fillText(txt, bar.x + 4, bar.y);
+            });
+            ctx.restore();
+          }
+        };
+        charts.chBulanInd = new Chart(document.getElementById('chBulanInd'), {
+          type: 'bar',
+          plugins: [bIndPlugin],
+          data: {
+            labels: [
+              '1. Asesmen Pra-Anestesi',
+              '2. Monitoring Intraanestesi',
+              '3. Monitoring Post-Anestesi',
+              '4. Konversi Anestesi',
+              '5. Kehadiran Sp.AN < 30 Menit',
+              '6. Intubasi < 3x / Pasien',
+              '7. Insersi Spinal < 3x / Pasien'
+            ],
+            datasets: [{
+              label: '%',
+              data: bPct.map(function(v) { return v === null ? 0 : v; }),
+              backgroundColor: ['#0ea5e9','#16a34a','#6366f1','#ef4444','#f59e0b','#ec4899','#8b5cf6'],
+              borderRadius: 3
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            devicePixelRatio: 2,
+            animation: false,
+            layout: { padding: { right: 34, top: 2, bottom: 2 } },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 7 }, callback: function(v) { return v + '%'; } } },
+              y: { ticks: { font: { size: 7.2 } } }
             }
           }
         });
@@ -2254,9 +2394,10 @@
       };
 
       var tblRows = res.bulanan.map(function(b) {
+        var blnNama = b.bulan ? (b.bulan.charAt(0).toUpperCase() + b.bulan.slice(1).toLowerCase()) : '';
         var stShort = b.total === 0 ? '-' : (b.avgKepatuhan >= 90 ? '<span class="cell-ok">Memenuhi</span>' : '<span class="cell-warn">Evaluasi</span>');
         return '<tr>' +
-          '<td><b>' + b.bulan + '</b></td>' +
+          '<td><b>' + blnNama + '</b></td>' +
           '<td class="c">' + b.total + '</td>' +
           fmtCell(b.pct[0], false) +
           fmtCell(b.pct[1], false) +
@@ -2282,63 +2423,59 @@
       document.getElementById('tahunanContent').innerHTML =
         '<div class="annual-sheet">' +
           '<div class="annual-banner">' +
-            '<div class="annual-kop-left">' +
-              '<img class="annual-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.display=\'none\'">' +
-              '<div>' +
-                '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-                '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
-                '<p>Instalasi Ruang Operasi • Rekapitulasi 7 Indikator Mutu Pelayanan Anestesi &amp; Tren Bulanan</p>' +
-              '</div>' +
+            '<img class="annual-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
+            '<div class="annual-kop-center">' +
+              '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
+              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
+              '<p>Instalasi Ruang Operasi • Rekapitulasi 7 Indikator Mutu Pelayanan Anestesi dan Tren Bulanan</p>' +
+              '<div style="margin-top:4px;"><span class="annual-pill ' + statusCls + '">' + statusText + '</span></div>' +
             '</div>' +
-            '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
-              '<div class="annual-pill ' + statusCls + '">' + statusText + '</div>' +
-              '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
-            '</div>' +
+            '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
           '</div>' +
           '<div class="kpi-grid-4">' +
             '<div class="kpi-card" style="border-top-color:#0284c7;">' +
               '<div class="kpi-label">Total Pasien Operasi</div>' +
               '<div class="kpi-val">' + res.totalPasien + ' <span style="font-size:11px;font-weight:600;color:#64748b;">Pasien</span></div>' +
-              '<div class="kpi-sub">Rata-rata ' + avgPasien + ' pasien / bulan aktif</div>' +
+              '<div class="kpi-sub">Rata-Rata ' + avgPasien + ' Pasien / Bulan Aktif</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#10b981;">' +
-              '<div class="kpi-label">Rata-rata Kepatuhan</div>' +
+              '<div class="kpi-label">Rata-Rata Kepatuhan</div>' +
               '<div class="kpi-val">' + fmt(res.avgTahunan) + '</div>' +
               '<div class="kpi-sub">Target ≥ 90% (7 Indikator Mutu)</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#f59e0b;">' +
-              '<div class="kpi-label">Konversi Anestesi</div>' +
+              '<div class="kpi-label">Konversi Tindakan Anestesi</div>' +
               '<div class="kpi-val">' + fmt(p[3]) + '</div>' +
               '<div class="kpi-sub">Target Ideal 0% (Regional → GA)</div>' +
             '</div>' +
             '<div class="kpi-card" style="border-top-color:#6366f1;">' +
               '<div class="kpi-label">Bulan Memenuhi Target</div>' +
               '<div class="kpi-val">' + bulanTarget + ' / ' + bulanAktif + ' <span style="font-size:11px;font-weight:600;color:#64748b;">Bulan</span></div>' +
-              '<div class="kpi-sub">Dari 12 bulan pelaporan</div>' +
+              '<div class="kpi-sub">Dari 12 Bulan Pelaporan</div>' +
             '</div>' +
           '</div>' +
           '<div class="annual-main-split">' +
-            '<div class="annual-right-col">' +
-              '<div class="charts-grid">' +
-                '<div class="chart-box"><h4>📈 Tren Kepatuhan (%) vs 90%</h4><div class="chart-canvas-wrap"><canvas id="chTren"></canvas></div></div>' +
-                '<div class="chart-box"><h4>👥 Pasien per Bulan</h4><div class="chart-canvas-wrap"><canvas id="chPasien"></canvas></div></div>' +
-                '<div class="chart-box"><h4>🎯 Capaian 7 Indikator Mutu (%)</h4><div class="chart-canvas-wrap wrap-ind"><canvas id="chInd"></canvas></div></div>' +
-                '<div class="chart-box"><h4>💉 Jenis Anestesi</h4><div class="chart-canvas-wrap wrap-jenis"><canvas id="chJenis"></canvas></div></div>' +
-              '</div>' +
-            '</div>' +
             '<div class="annual-left-col">' +
               '<table class="rpt-tbl">' +
-                '<thead><tr><th>Bulan</th><th>Pasien</th><th>Asesmen Pra-Anestesi/Sedasi</th><th>Monitoring Intraanestesi</th><th>Monitoring Post-Anestesi/Sedasi</th><th>Konversi Tindakan Anestesi</th><th>Kehadiran Sp.AN &lt;30 Menit</th><th>Intubasi &lt;3x/Pasien</th><th>Insersi Spinal &lt;3x/Pasien</th><th>Rata-rata</th><th>Status</th></tr></thead>' +
+                '<thead><tr><th>Bulan</th><th>Jumlah Pasien</th><th>Asesmen Pra-Anestesi / Sedasi</th><th>Monitoring Intraanestesi</th><th>Monitoring Post-Anestesi / Sedasi</th><th>Konversi Tindakan Anestesi</th><th>Kehadiran Sp.AN &lt; 30 Menit</th><th>Intubasi &lt; 3x / Pasien</th><th>Insersi Spinal &lt; 3x / Pasien</th><th>Rata-Rata</th><th>Status</th></tr></thead>' +
                 '<tbody>' + tblRows + totRow + '</tbody>' +
               '</table>' +
-              '<div class="annual-bottom-grid">' +
-                '<div class="eval-box"><b>💡 Evaluasi &amp; Tindak Lanjut Tahun ' + res.tahun + ':</b><br>' + evalCatatan.join('<br>') + '</div>' +
-                '<div class="annual-ttd-box">' +
-                  '<div><div class="role">Dokter Anestesi</div><div class="space"></div><div class="nm">dr. Ignasius Fernandy T, Sp.An</div><div>NIP. 19830428 201412 1 001</div></div>' +
-                  '<div><div class="role">Ka. Unit Ruang Operasi</div><div class="space"></div><div class="nm">Ardi Dwi Saputra, S.Kep</div><div>NIP. 19930123 202012 1 001</div></div>' +
-                  '<div><div class="role">Ka. Instalasi Ruang Operasi</div><div class="space"></div><div class="nm">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
-                '</div>' +
+            '</div>' +
+            '<div class="annual-right-col">' +
+              '<div class="charts-grid">' +
+                '<div class="chart-box"><h4>📈 Tren Kepatuhan (%) vs Target 90%</h4><div class="chart-canvas-wrap"><canvas id="chTren"></canvas></div></div>' +
+                '<div class="chart-box"><h4>👥 Jumlah Pasien per Bulan</h4><div class="chart-canvas-wrap"><canvas id="chPasien"></canvas></div></div>' +
+                '<div class="chart-box"><h4>🎯 Capaian 7 Indikator Mutu (%)</h4><div class="chart-canvas-wrap wrap-ind"><canvas id="chInd"></canvas></div></div>' +
+                '<div class="chart-box"><h4>💉 Jenis Tindakan Anestesi</h4><div class="chart-canvas-wrap wrap-jenis"><canvas id="chJenis"></canvas></div></div>' +
               '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="annual-bottom-grid">' +
+            '<div class="eval-box"><b>💡 Evaluasi &amp; Tindak Lanjut Tahun ' + res.tahun + ':</b><br>' + evalCatatan.join('<br>') + '</div>' +
+            '<div class="annual-ttd-box">' +
+              '<div><div class="role">Dokter Anestesi</div><div class="space"></div><div class="nm">dr. Ignasius Fernandy T, Sp.An</div><div>NIP. 19830428 201412 1 001</div></div>' +
+              '<div><div class="role">Kepala Unit Ruang Operasi</div><div class="space"></div><div class="nm">Ardi Dwi Saputra, S.Kep</div><div>NIP. 19930123 202012 1 001</div></div>' +
+              '<div><div class="role">Kepala Instalasi Ruang Operasi</div><div class="space"></div><div class="nm">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -2461,13 +2598,13 @@
           plugins: [valueLabelPlugin],
           data: {
             labels: [
-              'Asesmen Pra-Anestesi',
+              'Asesmen Pra-Anestesi/Sedasi',
               'Monitoring Intraanestesi',
-              'Monitoring Post-Anestesi',
-              'Konversi Anestesi (0%)',
-              'Kehadiran Sp.AN <30m',
-              'Intubasi <3x/Pasien',
-              'Insersi Spinal <3x/Pasien'
+              'Monitoring Post-Anestesi/Sedasi',
+              'Konversi Tindakan Anestesi',
+              'Kehadiran Sp.AN < 30 Menit',
+              'Intubasi < 3x / Pasien',
+              'Insersi Spinal < 3x / Pasien'
             ],
             datasets: [{
               label: '%',
@@ -2501,8 +2638,8 @@
             datasets: [{ data: jVals, backgroundColor: ['#0ea5e9','#10b981','#f59e0b','#8b5cf6','#ec4899','#64748b'] }]
           },
           options: {
-            responsive: true, maintainAspectRatio: false, animation: false,
-            layout: { padding: 2 },
+            responsive: true, maintainAspectRatio: false, devicePixelRatio: 2, animation: false,
+            layout: { padding: { top: 6, bottom: 6, left: 6, right: 8 } },
             plugins: {
               valueLabelMode: jKeys.length ? 'doughnutPct' : '',
               legend: { position: 'right', labels: { boxWidth: 8, padding: 4, font: { size: 8 } } }
@@ -3114,6 +3251,7 @@
         }, 180);
       } else if (paneId === 'pane-print') {
         if (charts.chBulanJenis) charts.chBulanJenis.resize();
+        if (charts.chBulanInd) charts.chBulanInd.resize();
         setTimeout(function() {
           window.print();
           setTimeout(restore, 1500);
