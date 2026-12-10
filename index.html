@@ -93,13 +93,147 @@
     .hero {
       background: linear-gradient(135deg, #15803d 0%, #16a34a 58%, #dc2626 100%);
       color: #fff;
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-radius: 14px;
       margin-bottom: 12px;
       box-shadow: 0 6px 18px rgba(21, 128, 61, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .hero-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-    .hero-sub { font-size: 11.5px; opacity: 0.92; margin-top: 3px; }
+    .hero-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: #ffffff;
+      padding: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .hero-title { font-size: 15.5px; font-weight: 800; letter-spacing: 0.2px; }
+    .hero-sub { font-size: 11.5px; opacity: 0.92; margin-top: 2px; }
+
+    .pc-sidebar-brand { display: none; }
+    .pc-only-card { display: none; }
+
+    .pc-grid-jadwal { display: grid; grid-template-columns: 1.2fr 0.7fr 0.9fr; gap: 8px; }
+    .pc-jadwal-pelapor { grid-column: 1 / -1; }
+    .pc-grid-identitas { display: block; }
+    .pc-grid-klinis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pc-klinis-diag { grid-column: 1 / -1; }
+    @media (max-width: 520px) {
+      .pc-grid-jadwal, .pc-grid-klinis { grid-template-columns: 1fr; }
+    }
+
+    @media (min-width: 960px) {
+      body { padding: 12px 18px 18px; }
+      .container {
+        max-width: 1360px;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .nav-tabs {
+        position: sticky;
+        top: 16px;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      }
+      .pc-sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #15803d 0%, #16a34a 58%, #dc2626 100%);
+        color: #ffffff;
+      }
+      .pc-sidebar-brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #ffffff;
+        padding: 2px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      .pc-sidebar-brand b { display: block; font-size: 12.5px; line-height: 1.2; }
+      .pc-sidebar-brand span { display: block; font-size: 10.5px; opacity: 0.9; }
+      .nav-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 9px 11px;
+        border-radius: 11px;
+        font-size: 13px;
+        text-align: left;
+      }
+      .nav-btn .nav-ico {
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+      .nav-btn.active {
+        background: linear-gradient(135deg, #15803d 0%, #16a34a 58%, #dc2626 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      }
+      .nav-btn.active .nav-ico {
+        background: rgba(255, 255, 255, 0.22);
+        transform: none;
+        border: none;
+        box-shadow: none;
+      }
+      .container-narrow { max-width: none; width: 100%; }
+      .input-pc-grid {
+        display: grid;
+        grid-template-columns: 1.18fr 0.92fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .pc-only-card { display: block; }
+      .input-col-side {
+        position: sticky;
+        top: 12px;
+      }
+      .input-col-side #recentCard { margin-top: 0 !important; }
+      #pane-input .hero { padding: 9px 14px; margin-bottom: 8px; gap: 10px; }
+      #pane-input .hero-logo { width: 36px; height: 36px; border-radius: 9px; }
+      #pane-input .hero-title { font-size: 14.5px; }
+      #pane-input .hero-sub { font-size: 10.8px; margin-top: 1px; }
+      #pane-input .input-col-main .card { padding: 9px 12px; margin-bottom: 8px; }
+      #pane-input .input-col-main .sec-title { font-size: 10.8px; margin-bottom: 5px; }
+      #pane-input .input-col-main label { margin-top: 2px; font-size: 11.2px; }
+      #pane-input .input-col-main input[type=text],
+      #pane-input .input-col-main input[type=number],
+      #pane-input .input-col-main select { padding: 6px 9px; margin-top: 3px; font-size: 12.5px; }
+      #pane-input .pc-grid-jadwal { grid-template-columns: 1.05fr 0.62fr 0.68fr 1.65fr; align-items: end; }
+      #pane-input .pc-jadwal-pelapor { grid-column: auto; }
+      #pane-input .pc-grid-identitas { display: grid; grid-template-columns: 0.9fr 1.45fr; gap: 6px 10px; align-items: end; }
+      #pane-input .pc-id-rm { grid-column: 1; grid-row: 1; }
+      #pane-input .pc-id-tgl { grid-column: 2; grid-row: 1; }
+      #pane-input .pc-id-nama { grid-column: 1 / -1; grid-row: 2; }
+      #pane-input .pc-id-nama .nama-header { margin-top: 2px !important; }
+      #pane-input .pc-grid-klinis { grid-template-columns: 1fr 1fr 0.9fr; gap: 8px; align-items: end; }
+      #pane-input .pc-klinis-diag { grid-column: auto; }
+      #pane-input .radio-grid { margin-top: 4px; gap: 8px; }
+      #pane-input .radio-pill { padding: 6px 10px; font-size: 11.8px; }
+      #pane-input .btn-submit { padding: 10px; font-size: 13.5px; margin-top: 2px; }
+      #pane-input #recentCard .recent-wrap { max-height: calc(100vh - 210px); overflow-y: auto; padding-right: 2px; }
+    }
 
     .card {
       background: #ffffff;
@@ -196,19 +330,22 @@
       width: 100%;
       box-sizing: border-box;
       border: 1.5px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 9px 11px;
+      border-left: 4px solid #16a34a;
+      border-radius: 12px;
+      padding: 10px 12px;
       background: #ffffff;
-      transition: border-color .15s, box-shadow .15s;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: transform .15s, border-color .15s, box-shadow .15s;
     }
-    .recent-item:hover { border-color: #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+    .recent-item.warn { border-left-color: #f59e0b; background: #fffdf7; }
+    .recent-item:hover { transform: translateY(-1px); border-color: #cbd5e1; box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08); }
     .recent-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .recent-meta {
       display: flex;
@@ -219,26 +356,39 @@
       color: #475569;
     }
     .recent-no {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: linear-gradient(135deg, #15803d, #16a34a);
+      color: #ffffff;
       font-weight: 800;
-      padding: 1px 6px;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .recent-tgl {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      padding: 2px 7px;
       border-radius: 6px;
     }
     .recent-rm {
       background: #f1f5f9;
       color: #0f172a;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 6px;
+      border: 1px solid #e2e8f0;
     }
-    .recent-nama { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
+    .recent-nama { font-size: 13.5px; font-weight: 800; color: #0f172a; word-break: break-word; }
     .recent-umur { font-size: 11.5px; font-weight: 600; color: #64748b; }
     .recent-klinis {
       font-size: 11.5px;
       color: #334155;
-      margin-top: 3px;
-      line-height: 1.4;
+      margin-top: 5px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      line-height: 1.45;
       word-break: break-word;
     }
     .recent-foot {
@@ -250,6 +400,16 @@
       padding-top: 6px;
       border-top: 1px dashed #e2e8f0;
       flex-wrap: wrap;
+    }
+    .mini-an-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .mini-an-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
     }
     .tgl-umur-row {
       display: grid;
@@ -456,7 +616,7 @@
       border-radius: 8px;
       border: 1px solid #cbd5e1;
     }
-    .rpt-kop-text { flex: 1; text-align: center; padding-right: 48px; }
+    .rpt-kop-text { flex: 1; text-align: center; padding: 0 6px; }
     .rpt-sheet-banner .b0 { font-size: 8.5px; font-weight: 700; color: #334155; letter-spacing: 0.8px; text-transform: uppercase; }
     .rpt-sheet-banner .b1 { font-size: 14px; font-weight: 900; color: #0f3d5e; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 1px; }
     .rpt-sheet-banner .b2 { font-size: 10.5px; font-weight: 800; color: #15803d; text-transform: uppercase; margin-top: 2px; }
@@ -803,6 +963,10 @@
 <body>
   <div class="container">
     <div class="nav-tabs no-print">
+      <div class="pc-sidebar-brand">
+        <img id="sidebarLogoImg" alt="Logo RSUD Sungai Lilin">
+        <div><b>MUTU ANESTESI</b><span>RSUD Sungai Lilin</span></div>
+      </div>
       <button type="button" class="nav-btn active" id="nav-input" title="Input Pasien" onclick="switchTab('input')"><span class="nav-ico">📝</span><span class="nav-lbl">Input Pasien</span></button>
       <button type="button" class="nav-btn" id="nav-lihat" title="Lihat Data" onclick="switchTab('lihat')"><span class="nav-ico">📋</span><span class="nav-lbl">Lihat Data</span></button>
       <button type="button" class="nav-btn" id="nav-print" title="Print Bulanan" onclick="switchTab('print')"><span class="nav-ico">🖨️</span><span class="nav-lbl">Print Bulanan</span></button>
@@ -813,20 +977,25 @@
     <!-- TAB 1: INPUT PASIEN -->
     <div id="pane-input" class="tab-pane active">
       <div class="container-narrow">
-        <div class="hero">
-          <div class="hero-title">🩺 Formulir Input Mutu Anestesi</div>
-          <div class="hero-sub">Instalasi Ruang Operasi RSUD Sungai Lilin • Jadwal &amp; Pelapor Tetap Tersimpan</div>
-        </div>
-        <form id="f" onsubmit="cekSebelumKirim(event)" novalidate>
+        <div class="input-pc-grid">
+          <div class="input-col-main">
+            <div class="hero">
+              <img id="heroLogoImg" class="hero-logo" alt="Logo RSUD Sungai Lilin">
+              <div>
+                <div class="hero-title">🩺 Formulir Input Mutu Anestesi</div>
+                <div class="hero-sub">Instalasi Ruang Operasi RSUD Sungai Lilin • Jadwal &amp; Pelapor Tetap Tersimpan</div>
+              </div>
+            </div>
+            <form id="f" onsubmit="cekSebelumKirim(event)" novalidate>
           <div class="card card-blue">
             <div class="sec-title t-blue">
               <span>📅 Jadwal &amp; Pelapor</span>
               <span class="badge-lock">Tetap tersimpan setelah kirim</span>
             </div>
-            <div class="grid-3">
+            <div class="pc-grid-jadwal">
               <div>
                 <label style="margin-top:0">Bulan (Tab Tujuan)</label>
-                <select id="bulan" onchange="simpanPreferensi()">
+                <select id="bulan" onchange="simpanPreferensi(); if(allPatientsCache) renderMiniAnestesiPC(allPatientsCache);">
                   <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
                   <option>APRIL</option><option>MEI</option><option>JUNI</option>
                   <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
@@ -839,59 +1008,67 @@
               </div>
               <div>
                 <label style="margin-top:0">Tahun</label>
-                <select id="tahun" onchange="simpanPreferensi()">
+                <select id="tahun" onchange="simpanPreferensi(); if(allPatientsCache) renderMiniAnestesiPC(allPatientsCache);">
                   <option value="2025">2025</option>
                   <option value="2026" selected>2026</option>
                   <option value="2027">2027</option>
                   <option value="2028">2028</option>
                 </select>
               </div>
+              <div class="pc-jadwal-pelapor">
+                <label style="margin-top:0">Pembuat Laporan</label>
+                <select id="pembuatLaporan" onchange="simpanPreferensi(); if(allPatientsCache) renderMiniAnestesiPC(allPatientsCache);" required>
+                  <option value="Ratih Halendea, S. Tr. Kes">Ratih Halendea, S. Tr. Kes</option>
+                  <option value="Fasub Hanal, S. Tr. Kes">Fasub Hanal, S. Tr. Kes</option>
+                  <option value="M Alham Husada, S.Tr. Kes">M Alham Husada, S.Tr. Kes</option>
+                  <option value="Dely Kristiana Ayu, S. Tr. Kes">Dely Kristiana Ayu, S. Tr. Kes</option>
+                  <option value="Panji Wicaksono, S. Tr. Kes">Panji Wicaksono, S. Tr. Kes</option>
+                  <option value="Mesi Tri Wahyuni, S. Tr. Kes">Mesi Tri Wahyuni, S. Tr. Kes</option>
+                </select>
+              </div>
             </div>
-            <label>Pembuat Laporan</label>
-            <select id="pembuatLaporan" onchange="simpanPreferensi()" required>
-              <option value="Ratih Halendea, S. Tr. Kes">Ratih Halendea, S. Tr. Kes</option>
-              <option value="Fasub Hanal, S. Tr. Kes">Fasub Hanal, S. Tr. Kes</option>
-              <option value="M Alham Husada, S.Tr. Kes">M Alham Husada, S.Tr. Kes</option>
-              <option value="Dely Kristiana Ayu, S. Tr. Kes">Dely Kristiana Ayu, S. Tr. Kes</option>
-              <option value="Panji Wicaksono, S. Tr. Kes">Panji Wicaksono, S. Tr. Kes</option>
-              <option value="Mesi Tri Wahyuni, S. Tr. Kes">Mesi Tri Wahyuni, S. Tr. Kes</option>
-            </select>
           </div>
 
           <div class="card card-purple">
             <div class="sec-title t-purple">👤 Identitas Pasien</div>
-            <div>
-              <label for="rm" style="margin-top:0">Nomor Rekam Medis</label>
-              <input type="text" id="rm" placeholder="Contoh: 123456" required>
-            </div>
-            <div class="nama-header" style="margin-top:7px;">
-              <label for="nama">Nama Pasien</label>
-              <div class="prefix-group">
-                <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutan('Tn.')">Tn.</button>
-                <button type="button" class="prefix-btn p-ny" data-prefix="Ny." onclick="pilihSebutan('Ny.')">Ny.</button>
-                <button type="button" class="prefix-btn p-an" data-prefix="An." onclick="pilihSebutan('An.')">An.</button>
-                <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutan('Nn.')">Nn.</button>
+            <div class="pc-grid-identitas">
+              <div class="pc-id-rm">
+                <label for="rm" style="margin-top:0">Nomor Rekam Medis</label>
+                <input type="text" id="rm" placeholder="Contoh: 123456" required>
               </div>
-            </div>
-            <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" required>
-            <div>
-              <label for="tglLahirInput">Tanggal Lahir / Umur</label>
-              <div class="tgl-umur-row">
-                <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
-                <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
+              <div class="pc-id-nama">
+                <div class="nama-header" style="margin-top:7px;">
+                  <label for="nama">Nama Pasien</label>
+                  <div class="prefix-group">
+                    <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutan('Tn.')">Tn.</button>
+                    <button type="button" class="prefix-btn p-ny" data-prefix="Ny." onclick="pilihSebutan('Ny.')">Ny.</button>
+                    <button type="button" class="prefix-btn p-an" data-prefix="An." onclick="pilihSebutan('An.')">An.</button>
+                    <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutan('Nn.')">Nn.</button>
+                  </div>
+                </div>
+                <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" required>
               </div>
-              <input type="hidden" id="umur">
+              <div class="pc-id-tgl">
+                <label for="tglLahirInput">Tanggal Lahir / Umur</label>
+                <div class="tgl-umur-row">
+                  <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
+                  <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
+                </div>
+                <input type="hidden" id="umur">
+              </div>
             </div>
           </div>
 
           <div class="card card-emerald">
             <div class="sec-title t-emerald">💉 Data Klinis &amp; Tindakan</div>
-            <label style="margin-top:0">Diagnosa</label>
-            <div class="suggest-wrap">
-              <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onblur="tutupSugestiDelay('diagnosa')" required>
-              <div id="diagnosaSuggestBox" class="suggest-list"></div>
-            </div>
-            <div class="grid">
+            <div class="pc-grid-klinis">
+              <div class="pc-klinis-diag">
+                <label style="margin-top:0">Diagnosa</label>
+                <div class="suggest-wrap">
+                  <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onblur="tutupSugestiDelay('diagnosa')" required>
+                  <div id="diagnosaSuggestBox" class="suggest-list"></div>
+                </div>
+              </div>
               <div>
                 <label>Tindakan Operasi</label>
                 <div class="suggest-wrap">
@@ -936,15 +1113,29 @@
           <button type="submit" id="btn" class="btn-submit">🚀 Kirim Data Pasien</button>
           <div id="msg"></div>
           <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">📲 Kirim Ringkasan ke WhatsApp</a>
-        </form>
+            </form>
+          </div>
 
-        <div class="card card-blue" id="recentCard" style="margin-top:14px;">
+          <div class="input-col-side">
+            <div class="card card-emerald pc-only-card" id="pcAnestesiMiniCard" style="margin-bottom:12px;">
+              <div class="sec-title t-emerald">
+                <span>🍩 Ringkasan Anestesi Bulan Ini</span>
+                <span class="badge-lock" id="pcMiniTotalBadge">0 pasien</span>
+              </div>
+              <div id="pcAnestesiMiniBody" class="mini-an-chips">
+                <span style="font-size:11.5px;color:#64748b;">Memuat ringkasan...</span>
+              </div>
+            </div>
+
+            <div class="card card-blue" id="recentCard" style="margin-top:14px;">
           <div class="sec-title t-blue">
             <span>🕒 10 Data Pasien Terbaru</span>
             <span class="badge-lock" id="recentCountBadge">Memuat...</span>
           </div>
           <div id="recentPatientsList" class="recent-wrap">
             <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
+          </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1139,7 +1330,13 @@
 
     window.addEventListener('DOMContentLoaded', function() {
       muatPreferensi();
-      muatCacheLokal();
+      (function initAppLogos_() {
+      var hImg = document.getElementById('heroLogoImg');
+      var sImg = document.getElementById('sidebarLogoImg');
+      if (hImg) hImg.src = RSUD_LOGO_DATA_URI;
+      if (sImg) sImg.src = RSUD_LOGO_DATA_URI;
+    })();
+    muatCacheLokal();
       setTimeout(function() { muatSemuaPasienBackground(true); }, 150);
       if (!IS_GAS_HOST && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
@@ -1681,11 +1878,29 @@
         });
     }
 
+    function hasValidUmur(val) {
+      var s = String(val || '').trim();
+      return s !== '' && s !== '-' && s !== '0' && s.toLowerCase() !== 'null' && s.toLowerCase() !== 'undefined';
+    }
+
+    function formatUmurPrintCell(val) {
+      var s = String(val || '').trim();
+      if (!hasValidUmur(s)) return '-';
+      var m = s.match(/^(\d{2}-\d{2}-\d{4})\s*\((.+)\)$/);
+      if (m) {
+        return '<div style="line-height:1.25;"><span style="white-space:nowrap;font-weight:600;">' + escapeHtml(m[1]) + '</span><br><span style="font-size:7.5px;color:#475569;">(' + escapeHtml(m[2]) + ')</span></div>';
+      }
+      return escapeHtml(s);
+    }
+
     function renderPratinjauBulan(res) {
       var bulanTitle = res.bulan ? (res.bulan.charAt(0).toUpperCase() + res.bulan.slice(1).toLowerCase()) : '';
+      var totalRows = res.rows ? res.rows.length : 0;
+      var withUmurCount = totalRows > 0 ? res.rows.filter(function(r) { return hasValidUmur(r.umur); }).length : 0;
+      var showUmurCol = totalRows === 0 ? true : (withUmurCount * 2 >= totalRows && withUmurCount > 0);
       var rowsHtml = '';
-      if (res.rows.length === 0) {
-        rowsHtml = '<tr><td colspan="15" class="c" style="padding:14px;color:#64748b;">Belum ada data pasien untuk ' + bulanTitle + ' ' + res.tahun + '.</td></tr>';
+      if (totalRows === 0) {
+        rowsHtml = '<tr><td colspan="' + (showUmurCol ? 15 : 14) + '" class="c" style="padding:14px;color:#64748b;">Belum ada data pasien untuk ' + bulanTitle + ' ' + res.tahun + '.</td></tr>';
       } else {
         rowsHtml = res.rows.map(function(r) {
           var indCells = r.ind.map(function(v) { return '<td class="c">' + (v === null ? '-' : v) + '</td>'; }).join('');
@@ -1693,7 +1908,7 @@
             '<td class="c">' + r.no + '</td>' +
             '<td class="c">' + r.tanggal + '</td>' +
             '<td>' + r.nama + '</td>' +
-            '<td>' + r.umur + '</td>' +
+            (showUmurCol ? '<td>' + formatUmurPrintCell(r.umur) + '</td>' : '') +
             '<td>' + r.rm + '</td>' +
             '<td>' + r.diagnosa + '</td>' +
             '<td>' + r.tindakanOp + '</td>' +
@@ -1710,13 +1925,14 @@
 
       document.getElementById('printPreviewArea').innerHTML = '<div class="zoom-stage"><div class="a4-landscape">' +
         '<div class="rpt-sheet-banner">' +
-          '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+          '<img class="rpt-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
           '<div class="rpt-kop-text">' +
             '<div class="b0">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
             '<div class="b1">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
             '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN — PELAYANAN ANESTESIOLOGI &amp; TERAPI INTENSIF</div>' +
             '<div class="b3">Instalasi Ruang Operasi • Periode ' + bulanTitle + ' ' + res.tahun + '</div>' +
           '</div>' +
+          '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
         '</div>' +
         '<div class="rpt-top-grid">' +
           '<table class="rpt-info-tbl">' +
@@ -1746,7 +1962,7 @@
         '<table class="rpt-tbl">' +
           '<thead>' +
             '<tr>' +
-              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th><th rowspan="2">Umur / Tgl Lahir</th><th rowspan="2">Nomor Rekam medis</th>' +
+              '<th rowspan="2">No</th><th rowspan="2">Tanggal</th><th rowspan="2">Nama Pasien</th>' + (showUmurCol ? '<th rowspan="2">Tanggal Lahir / Umur</th>' : '') + '<th rowspan="2">Nomor Rekam medis</th>' +
               '<th rowspan="2">Diagnosa</th><th rowspan="2">Tindakan operasi</th><th rowspan="2">Tindakan Anestesi</th>' +
               '<th colspan="7">Mutu Pelayanan Anestesi</th>' +
             '</tr>' +
@@ -1755,8 +1971,8 @@
             '</tr>' +
           '</thead>' +
           '<tbody>' + rowsHtml +
-            '<tr class="tot-row"><td colspan="8" class="tot-lbl">TOTAL PENILAIAN</td>' + sumCells + '</tr>' +
-            '<tr class="tot-row"><td colspan="8" class="tot-lbl">PERSENTASE PELAYANAN ANESTESI</td>' + pctCells + '</tr>' +
+            '<tr class="tot-row"><td colspan="' + (showUmurCol ? 8 : 7) + '" class="tot-lbl">TOTAL PENILAIAN</td>' + sumCells + '</tr>' +
+            '<tr class="tot-row"><td colspan="' + (showUmurCol ? 8 : 7) + '" class="tot-lbl">PERSENTASE PELAYANAN ANESTESI</td>' + pctCells + '</tr>' +
           '</tbody>' +
         '</table>' +
         '<div class="ttd-grid-4">' +
@@ -1852,6 +2068,7 @@
       }
     }
 
+    var MUBA_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Lambang_Kabupaten_Musi_Banyuasin.png/250px-Lambang_Kabupaten_Musi_Banyuasin.png';
     var RSUD_LOGO_DATA_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAABuCAIAAABJObGsAAAKxUlEQVR42u2dSXAc1RmA3/96n00zWizLsrEky4ussjHYgLFj4QU7XkKxOKFIqgK3HHJJ4EZVUpVwSqpyyIFKbFA5BAIGgyEsFQM2RYwjLxUwBPBCiGVjgXZZ20zv/f4cDFRSZfVMd0/PCLpfzUn6Z6rn6/9/7197ABFJvMqxaIwgRhmjjFHGK0YZo4xRxijjFaOMUcYo4xWjrMjiZ8+lTGhXPur/57g6opoFH2/nKL9lyR21yTlRR9nTe/ivHz45Mj2AxGemymZW3/iFn3b9UuaV6KI83ntk34nfEUJEXiKEEAI+PkRE6dORM6PTg/NzrRFFadjaoXMHkCBPha/+5lMxOeAIQLW+SPWPnYGpvtH8IAdBbyoSlHhFERLRRWnaBkNGAisTIlOERKRRAgFSjpoIIywtZ+Uoo5SFBE/54DQRWTZRS4FGF2Uu0ZCSahiygKqNiBkpF+loJyWlm3MtDtrBt4oaJdooCSEdc1YFrCEjQSBQm2iIOsobr1tfn2xk6AT5EI7ja5S6qKOsS85ZOmelxawgWilyYmzghBCyZuEGGuBiEFHmFVlQYpSkY+4NLXWLbebz8GHI0ko1ncpZhFIREutbtzHm+NVKllPqq5UTml0oCSE3LexqSDX5O3wQsTbRUEX/fHahrFFquxZv923j9amm6l5/pVGykRE09Jn+27VoZ2O62fFMEwhAUkpFC+X0r39lnjgxs2LmNi7e5UsxkVS7T7SyKBHZ0LA1M0pCyK2tWxrTzY638wcpcGmpJkooAWgua/b0oGHMJJJV6r7b8X1PNo4EecpnqxrqVMHAuYUt9oX/2OfPuyrm5uZsS+k0kaDIywkxYnslnTcPC6p59KiLTEJMbV12V+lpN2QsI2eziYhpJd/eDrJsvH6ITU64iK1rvX1p40rLMUt0KjNSVuDE6qL0WZzCQsF44w3n8z5CvdwMAKfvc5Blu/eC8dZbyj27ZxIUefnOFT/+/egvGDIoWkQEsJg5qY0nRG+Bo2Ebmpm/1o5BBE6sTzWCl5IT+EgUstHRqYceNE+dIoiei6UcB6KIhiGuuammuxskyUX2sZ7f9vQelniplO0yI+dKkfxfXdYtzbT1a6IEgPWtt//gxp8InBCiVuoHDpg9PZDJEL/5WpAk6/3T1nvvievWuYjt6Lz3X1+cNG0dikWEQGBSu+JVLQBgJr1Dgm+cf6mtvmNt6+YQ90r7Yi/hA5etLUt//nn3m7Eg27px8S7TMUsxNAqUo5ynFwUKMywKlBC8PH4h3GMHTYsAIcFKCCBJxj/esT/5xF1s85I756SaylH58eEEQ06pDxOlbbPhIUK5wL4Dxem89tyz7lJ1yYadnfc5zKk8Sg64Oi99cZ5RsokJNjYGHFeG2y6KxmuvWWfPuIutX7R1WeOqEh2jsoW4BHkqZLxUOHygHMepqfJ0OVHKpqe1J/7svleInHT39fdLvFzRyVYklHIiL4eIEien0TDK1TAGkmQcftP66EN3sSVzVqxr22o6BiGVa1SjAALHh4jSGR5CXS9b7x2lqKra038peojtXH5vbbKhYucPEpYQ0ikv2SbvBj44SBgr3yUjyLJ5+EhRxaxPzd22bLftWFARxUTElJQRvQSj3lEOD5fd6WCqqu7ZQ5wix3RX+462+mV2gHK5h6+JmBBTHBVCQ4no9HmMu0vbMc1jx8xjx9zFkmLqnpUPUOAqkDFHgikpwwEXGsovnUpadsVE2y78aR9aRTSuc96a1Qu+Y9lmBSw8l6gHL0eCNyjIGOYLYfR7gyTZ775rHPpb0ejweyt+lJazAZsIS0pPcIIneW8o2dgYy08DDSvLqe7bx6Ym3WXmZ1s2Lt5pOUao5w+A5744j1A0jZhmWFMIomifO6e//HJRwa3L7m6quc7GEM8fjvJ1HqepPGqlphErtC+ASERRe+IJ1t/vLpiRc9uW7XYcOzzF5IBLeiwWeUQ5MoKGGd5sDPC809dX6H68qOStrVvaG5abzAjnnjKJlzNyNkyUQ0Noh+nWIYIs66+8Yn3wvrugIiTuvP4BkUphOEaMYFJMpeVciCiJaZCwF6VYyKt79xR1jFY0rVlz3YYwMkaILCGlRS/lDc8o7YGBCkQaIMnmsWPmkSPFz5+OexQhWXbFRMSkkPa6EVNvN6t/oDJDhIhEfWwvTky4i7XULr554W2mXeaMESKm5IzXFkMP0qjrbHCA0EqUzkEUrbNn1KeeLCq5rWN3Rs4iljPNjgR9dCB54WIYbHwcKjPaigiSrO3f71zsdRdsrlm4vm1riaW00ldWqQ0RJVNVnJ6ujFYSQgjHsbEx9cniirlpyR01Si0rn2IC0FyyIUSUzhdfoKpWbuAaEWTJePVV64MP3AUb082b2ndZTtm8NIEKWbkuRJQ4MUFsu6Kz60BZPq8++iiaRTyeTUvvaEg3laUwiYgiLyWldJgGPjCAjlPhxwCALBvHe8w33yy2tdVtbN9VlnIFEibxio8WQy8oBwcJIqn8A20pFLofY5NFMkYb2rfPTc93mB1cKxNiMiEkwzRwTfPTbxVcMQXRPntO3/9MsRxHtqt9h83sgD4mQ1SElOR9MM0DSuG220CSUNfRssr4Kq7miCBJ6lNPOZcuFctxbG5IN7EgZo5oMXP53FU+RoC8NQVqL7ygv3iQ6HrZogsgTn9/KY4Bqqpy3w/TjzziLrb/vb2vnz0g84qDV9UTvw6fvtwJZ3B/rrqlFOiNC9bdf/PPfOyVnvsr0TCKlga9gLQnH/y5efw4iGJRfSEcl328W1i92kXq0tinvzn8kGFrGxZtv6Vlk/31mY5Xt3lEhv8H9Ku+NQqUEEhLmQW5No766dPz/B735lLP9qTrbHy8pP0XADW1sHdP9g9/dGlJXJBr65i76uSlv8/NLOhsWl3R05FUdaGq4sREicUikCTr5Enz1Cm3EIlya1u2cEAvjv270o5GdVGysTE2NVVyMApoWWp3N+q6i9Dyphsa083j6ihjLEooR0aIlw4kkCTrxAnDNZWZlmpWzV97RR1RrXyUUA4MoGV58lWRgvb006hpLjKdTasRWYVbMqtu4KNeIygQRev908ahQy4yLbVL0nLWsI0IoXTGJ3xdNdX2P+OimLlEQ3PNQtPWIoMSkfVd9pEABVG0z5wx3n57ZseJtNQusZkdFZSoaWx42F8uGQnRn3vWZYK3MdNMKRcZlIUCu3LFXwcSiKJ1+rR5ckYfszbRIHFyZFDqOubzvlNNaFn6SwdnimJlIeG1Fe2bjDKfDzIhcLXB1b5w7YEvDjhPjabfbJROfz8aASYEKMWpKfOda4+WJ6VUQkxGBuXly8QOUOFAJIJgHD2KunFNA6/ww7CqiZINDwX8BBAE+9w55/IlMgtWVbVyaIgABCoWAWCh4P4kjgigtCw2NEQCzkoCEMbMo+9EGiVTVZycDNrWjgg871y6WLRQ/m1GiVNT5Rk7BcCrHfLRRTk9XdG2mW+zgU9OMl0vQzMXIhFEIgjRRel89lk5hi0ATVPs2lDe4t03DCUoypdukA8b/+otqGt03jz5rrtng4FX7UdixLW38J2d9scf+7dxQeBXrEg//DC/aNFsQAlV/H1wNjqqHTzIei948y4ZI6kU39rKtS0SVq6EZJLMjgXxT61/GwLHGGW8YpQxyhhljDJeMcoYZYwyXjHKGGWMMkrrv7LU4bckLDJ1AAAAAElFTkSuQmCC';
     var annualReportCache = {};
 
@@ -2013,14 +2230,17 @@
         '<div class="annual-sheet">' +
           '<div class="annual-banner">' +
             '<div class="annual-kop-left">' +
-              '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+              '<img class="annual-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.display=\'none\'">' +
               '<div>' +
                 '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
                 '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
                 '<p>Instalasi Ruang Operasi • Rekapitulasi 7 Indikator Mutu Pelayanan Anestesi &amp; Tren Bulanan</p>' +
               '</div>' +
             '</div>' +
-            '<div class="annual-pill ' + statusCls + '">' + statusText + '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+              '<div class="annual-pill ' + statusCls + '">' + statusText + '</div>' +
+              '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+            '</div>' +
           '</div>' +
           '<div class="kpi-grid-4">' +
             '<div class="kpi-card" style="border-top-color:#0284c7;">' +
@@ -2281,11 +2501,11 @@
               '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteDariItem(recentRowsCache[' + idx + '])">🗑️ Hapus</button>' +
             '</div>'
           : '<span style="font-size:10.5px;color:#0369a1;">⏳ Sinkron...</span>';
-        return '<div class="recent-item">' +
+        return '<div class="recent-item' + (ok ? '' : ' warn') + '">' +
           '<div class="recent-top">' +
             '<div class="recent-meta">' +
               '<span class="recent-no">#' + (idx + 1) + '</span>' +
-              '<span>' + escapeHtml(r.tanggal || '-') + '</span>' +
+              '<span class="recent-tgl">📅 ' + escapeHtml(r.tanggal || '-') + '</span>' +
               '<span class="recent-rm">RM: ' + escapeHtml(r.rm || '-') + '</span>' +
             '</div>' +
             mutuHtml +
@@ -2299,6 +2519,31 @@
         '</div>';
       }).join('');
       box.innerHTML = '<div class="recent-list">' + cardsHtml + '</div>';
+      renderMiniAnestesiPC(list);
+    }
+
+    function renderMiniAnestesiPC(list) {
+      var body = document.getElementById('pcAnestesiMiniBody');
+      var badge = document.getElementById('pcMiniTotalBadge');
+      if (!body) return;
+      var blnSel = document.getElementById('bulan') ? document.getElementById('bulan').value : '';
+      var thnSel = document.getElementById('tahun') ? document.getElementById('tahun').value : '';
+      var rows = (Array.isArray(list) ? list : []).filter(function(r) {
+        return r.bulan === blnSel && (String(r.tahun) === String(thnSel) || r.tahun === '-');
+      });
+      if (badge) badge.textContent = rows.length + ' pasien (' + blnSel + ')';
+      if (rows.length === 0) {
+        body.innerHTML = '<span style="font-size:11.5px;color:#64748b;">Belum ada pasien di bulan ' + escapeHtml(blnSel) + '.</span>';
+        return;
+      }
+      var counts = {};
+      rows.forEach(function(r) {
+        var an = r.tindakanAnestesi || 'Lainnya';
+        counts[an] = (counts[an] || 0) + 1;
+      });
+      body.innerHTML = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; }).map(function(k) {
+        return '<span class="mini-an-chip">' + escapeHtml(k) + ': <b>' + counts[k] + '</b></span>';
+      }).join('');
     }
 
     function muatCacheLokal() {
