@@ -965,23 +965,59 @@
     .modal-head h3 { margin: 0; font-size: 15px; color: #0f172a; }
     .modal-close { background: #e2e8f0; border: none; border-radius: 8px; width: 28px; height: 28px; font-weight: 800; cursor: pointer; color: #334155; }
 
+    /* Canonical desktop/A4 proportions while preparing print on PC & HP */
+    #pane-print.printing .zoom-stage { width: 1080px !important; height: auto !important; }
+    #pane-print.printing .a4-landscape { transform: none !important; width: 1080px !important; }
+    #pane-tahunan.printing .annual-sheet { width: 1040px !important; }
+    #pane-tahunan.printing .charts-grid { grid-template-columns: 0.95fr 0.9fr 1.35fr 0.95fr !important; gap: 6px !important; }
+
     @media print {
       @page { size: A4 landscape; margin: 7mm; }
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
-      .no-print, .nav-tabs, .toolbar { display: none !important; }
-      .container { max-width: 100% !important; width: 100% !important; }
+      html, body {
+        width: 100% !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-text-size-adjust: 100% !important;
+        text-size-adjust: 100% !important;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+      .no-print, .nav-tabs, .toolbar, .data-subnav, .zoom-bar { display: none !important; }
+      .container, .main-content-col {
+        display: block !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       .paper-wrap { background: #fff !important; padding: 0 !important; overflow: visible !important; }
-      .a4-landscape { width: 100% !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .a4-landscape, #pane-print.printing .a4-landscape {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+      }
+      #pane-print.printing .zoom-stage { width: 100% !important; height: auto !important; }
+      #pane-print.printing .rpt-top-grid { display: grid !important; grid-template-columns: 0.78fr 1.85fr !important; gap: 10px !important; }
+      #pane-print.printing .rpt-ket-inner { display: grid !important; grid-template-columns: 0.96fr 1.24fr !important; gap: 6px !important; }
+      #pane-print.printing .rpt-jenis-inner { display: grid !important; grid-template-columns: 1.25fr 1fr !important; gap: 14px !important; }
+      #pane-print.printing .ttd-grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
       .tab-pane { display: none !important; }
       .tab-pane.printing { display: block !important; }
 
       /* Single-page A4 Landscape Top-Bottom Formal (#2) layout for Annual Report */
       #pane-tahunan.printing .annual-sheet {
+        width: 100% !important;
         box-shadow: none !important;
         padding: 0 !important;
         border-radius: 0 !important;
         page-break-inside: avoid;
       }
+      #pane-tahunan.printing .annual-banner { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; }
+      #pane-tahunan.printing .annual-ttd-box { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
       #pane-tahunan.printing .annual-banner { padding: 5px 10px !important; margin-bottom: 6px !important; }
       #pane-tahunan.printing .annual-kop-logo { width: 38px !important; height: 38px !important; }
       #pane-tahunan.printing .annual-banner .ak0 { font-size: 8px !important; }
@@ -3248,6 +3284,10 @@
         document.title = originalTitle;
         if (paneId === 'pane-tahunan') {
           ['chTren','chPasien','chInd','chJenis'].forEach(function(id) { if (charts[id]) charts[id].resize(); });
+        } else if (paneId === 'pane-print') {
+          terapkanZoom();
+          if (charts.chBulanJenis) charts.chBulanJenis.resize();
+          if (charts.chBulanInd) charts.chBulanInd.resize();
         }
         window.removeEventListener('afterprint', restore);
       };
