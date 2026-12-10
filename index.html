@@ -828,7 +828,10 @@
                   <div id="tindakanOpSuggestBox" class="suggest-list"></div>
                 </div>
               </div>
-              <div><label>Tindakan Anestesi</label><select id="tindakanAnestesi"><option>GA (LMA)</option><option>GA (Intubasi)</option><option>Spinal Anestesi</option><option>TIVA</option><option>Epidural</option><option>TSA</option></select></div>
+              <div>
+                <label>Tindakan Anestesi <span id="anestesiSuggestHint" style="display:none;font-size:10.5px;font-weight:700;color:#047857;margin-left:4px;"></span></label>
+                <select id="tindakanAnestesi" onchange="tandaiAnestesiManual()"><option>GA (LMA)</option><option>GA (Intubasi)</option><option>Spinal Anestesi</option><option>TIVA</option><option>Epidural</option><option>TSA</option></select>
+              </div>
             </div>
           </div>
 
@@ -1347,6 +1350,9 @@
       document.getElementById('diagnosa').value = '';
       document.getElementById('tindakanOp').value = '';
       document.getElementById('tindakanAnestesi').selectedIndex = 0;
+      anestesiManualDiubah = false;
+      var anHint = document.getElementById('anestesiSuggestHint');
+      if (anHint) { anHint.style.display = 'none'; anHint.textContent = ''; }
       document.querySelector('input[name="catatan"][value="Tidak Ada"]').checked = true;
       var chks = ['c1','c2','c3','c4','c5','c6','c7'];
       for (var i = 0; i < chks.length; i++) document.getElementById(chks[i]).checked = false;
@@ -1413,7 +1419,7 @@
           var waBtn = document.getElementById('waBtn');
           waBtn.href = buatLinkWhatsApp(snapshot);
           waBtn.style.display = 'block';
-          tambahKeSugestiLokal(snapshot.diagnosa, snapshot.tindakanOp);
+          tambahKeSugestiLokal(snapshot.diagnosa, snapshot.tindakanOp, snapshot.tindakanAnestesi);
           var tempList = Array.isArray(allPatientsCache) ? allPatientsCache.slice() : [];
           tempList.unshift({
             bulan: snapshot.bulan,
@@ -2164,11 +2170,46 @@
 
     var diagnosaSuggestList = [];
     var tindakanOpSuggestList = [];
+    var tindakanOpAnestesiMap = {};
+    var anestesiManualDiubah = false;
     var suggestTimer = {};
+
+    function tandaiAnestesiManual() {
+      anestesiManualDiubah = true;
+      var hint = document.getElementById('anestesiSuggestHint');
+      if (hint) { hint.style.display = 'none'; hint.textContent = ''; }
+    }
+
+    function terapkanSugestiAnestesi(opVal, forcePick) {
+      if (!forcePick && anestesiManualDiubah) return;
+      var key = String(opVal || '').trim().toLowerCase();
+      if (!key) return;
+      var anSug = tindakanOpAnestesiMap[key];
+      if (!anSug) return;
+      var sel = document.getElementById('tindakanAnestesi');
+      if (!sel) return;
+      var matched = false;
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value.toLowerCase() === anSug.toLowerCase()) {
+          sel.selectedIndex = i;
+          matched = true;
+          break;
+        }
+      }
+      if (matched) {
+        anestesiManualDiubah = false;
+        var hint = document.getElementById('anestesiSuggestHint');
+        if (hint) {
+          hint.textContent = '✨ Otomatis (bisa diubah)';
+          hint.style.display = 'inline';
+        }
+      }
+    }
 
     function bangunDaftarSugesti(list) {
       var diagMap = {};
       var opMap = {};
+      var opAnCounts = {};
       for (var i = 0; i < (list || []).length; i++) {
         var dg = String(list[i].diagnosa || '').trim();
         if (dg && dg !== '-') {
@@ -2177,12 +2218,32 @@
           diagMap[dk].count++;
         }
         var op = String(list[i].tindakanOp || '').trim();
+        var an = String(list[i].tindakanAnestesi || '').trim();
         if (op && op !== '-') {
           var ok = op.toLowerCase();
-          if (!opMap[ok]) opMap[ok] = { text: op, count: 0 };
+          if (!opMap[ok]) opMap[ok] = { text: op, count: 0, topAnestesi: '' };
           opMap[ok].count++;
+          if (an && an !== '-') {
+            if (!opAnCounts[ok]) opAnCounts[ok] = {};
+            opAnCounts[ok][an] = (opAnCounts[ok][an] || 0) + 1;
+          }
         }
       }
+      tindakanOpAnestesiMap = {};
+      Object.keys(opAnCounts).forEach(function(ok) {
+        var bestAn = '';
+        var bestCnt = -1;
+        Object.keys(opAnCounts[ok]).forEach(function(an) {
+          if (opAnCounts[ok][an] > bestCnt) {
+            bestCnt = opAnCounts[ok][an];
+            bestAn = an;
+          }
+        });
+        if (bestAn) {
+          tindakanOpAnestesiMap[ok] = bestAn;
+          if (opMap[ok]) opMap[ok].topAnestesi = bestAn;
+        }
+      });
       var sortFn = function(a, b) {
         if (b.count !== a.count) return b.count - a.count;
         return a.text.localeCompare(b.text);
@@ -2191,18 +2252,26 @@
       tindakanOpSuggestList = Object.keys(opMap).map(function(k) { return opMap[k]; }).sort(sortFn);
     }
 
-    function tambahKeSugestiLokal(diag, op) {
-      var addItem = function(arr, val) {
+    function tambahKeSugestiLokal(diag, op, anestesi) {
+      var addItem = function(arr, val, anVal) {
         var v = String(val || '').trim();
         if (!v || v === '-') return;
         var kl = v.toLowerCase();
         for (var i = 0; i < arr.length; i++) {
-          if (arr[i].text.toLowerCase() === kl) { arr[i].count++; return; }
+          if (arr[i].text.toLowerCase() === kl) {
+            arr[i].count++;
+            if (anVal && !arr[i].topAnestesi) arr[i].topAnestesi = anVal;
+            return;
+          }
         }
-        arr.unshift({ text: v, count: 1 });
+        arr.unshift({ text: v, count: 1, topAnestesi: anVal || '' });
       };
-      addItem(diagnosaSuggestList, diag);
-      addItem(tindakanOpSuggestList, op);
+      addItem(diagnosaSuggestList, diag, '');
+      addItem(tindakanOpSuggestList, op, anestesi);
+      var ok = String(op || '').trim().toLowerCase();
+      if (ok && anestesi && !tindakanOpAnestesiMap[ok]) {
+        tindakanOpAnestesiMap[ok] = anestesi;
+      }
     }
 
     function tampilkanSugesti(fieldId) {
@@ -2210,6 +2279,9 @@
       var box = document.getElementById(fieldId + 'SuggestBox');
       if (!inp || !box) return;
       if (suggestTimer[fieldId]) { clearTimeout(suggestTimer[fieldId]); suggestTimer[fieldId] = null; }
+      if (fieldId === 'tindakanOp') {
+        terapkanSugestiAnestesi(inp.value, false);
+      }
       var source = (fieldId === 'diagnosa') ? diagnosaSuggestList : tindakanOpSuggestList;
       if (!source || source.length === 0) { box.style.display = 'none'; return; }
 
@@ -2234,9 +2306,12 @@
 
       box.innerHTML = matches.map(function(m) {
         var safeVal = m.text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var rightInfo = (fieldId === 'tindakanOp' && m.topAnestesi)
+          ? '<span class="suggest-count" style="background:#ecfdf5;color:#047857;">' + escapeHtml(m.topAnestesi) + ' · ' + m.count + 'x</span>'
+          : '<span class="suggest-count">' + m.count + 'x</span>';
         return '<div class="suggest-item" onmousedown="event.preventDefault(); pilihSugesti(\'' + fieldId + '\', this.getAttribute(\'data-val\'))" ontouchstart="event.preventDefault(); pilihSugesti(\'' + fieldId + '\', this.getAttribute(\'data-val\'))" data-val="' + safeVal + '">' +
           '<span>' + escapeHtml(m.text) + '</span>' +
-          '<span class="suggest-count">' + m.count + 'x</span>' +
+          rightInfo +
         '</div>';
       }).join('');
       box.style.display = 'block';
@@ -2247,6 +2322,9 @@
       var box = document.getElementById(fieldId + 'SuggestBox');
       if (inp) inp.value = val;
       if (box) box.style.display = 'none';
+      if (fieldId === 'tindakanOp') {
+        terapkanSugestiAnestesi(val, true);
+      }
     }
 
     function tutupSugestiDelay(fieldId) {
