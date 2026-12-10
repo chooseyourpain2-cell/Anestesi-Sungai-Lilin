@@ -190,25 +190,67 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
-    .recent-wrap { overflow-x: auto; margin-top: 6px; }
-    .recent-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    .recent-tbl th {
-      background: #f1f5f9;
-      color: #334155;
-      padding: 6px 7px;
-      text-align: left;
+    .recent-wrap { overflow-x: hidden; margin-top: 8px; width: 100%; }
+    .recent-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .recent-item {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 9px 11px;
+      background: #ffffff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .recent-item:hover { border-color: #cbd5e1; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
+    .recent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .recent-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #475569;
+    }
+    .recent-no {
+      background: #e0f2fe;
+      color: #0369a1;
       font-weight: 800;
-      border-bottom: 1.5px solid #cbd5e1;
-      white-space: nowrap;
+      padding: 1px 6px;
+      border-radius: 6px;
     }
-    .recent-tbl td {
-      padding: 6px 7px;
-      border-bottom: 1px solid #f1f5f9;
+    .recent-rm {
+      background: #f1f5f9;
       color: #0f172a;
-      vertical-align: top;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
     }
-    .recent-tbl tr:last-child td { border-bottom: none; }
-    .recent-tbl tr:hover td { background: #f8fafc; }
+    .recent-nama { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
+    .recent-umur { font-size: 11.5px; font-weight: 600; color: #64748b; }
+    .recent-klinis {
+      font-size: 11.5px;
+      color: #334155;
+      margin-top: 3px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .recent-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+      flex-wrap: wrap;
+    }
     .tgl-umur-row {
       display: grid;
       grid-template-columns: 1.45fr 0.85fr;
@@ -393,16 +435,32 @@
       font-size: 10px;
     }
     .rpt-sheet-banner {
-      background: #cde4ff;
-      text-align: center;
-      padding: 6px 8px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+      padding: 8px 12px;
       border: 1px solid #94a3b8;
+      border-bottom: 3px double #0f3d5e;
       margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .rpt-sheet-banner .b1 { font-size: 13px; font-weight: 800; color: #1e6485; text-transform: uppercase; }
-    .rpt-sheet-banner .b2, .rpt-sheet-banner .b3 { font-size: 9.5px; font-weight: 700; color: #171c1f; text-transform: uppercase; margin-top: 1px; }
+    .rpt-kop-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #ffffff;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .rpt-kop-text { flex: 1; text-align: center; padding-right: 48px; }
+    .rpt-sheet-banner .b0 { font-size: 8.5px; font-weight: 700; color: #334155; letter-spacing: 0.8px; text-transform: uppercase; }
+    .rpt-sheet-banner .b1 { font-size: 14px; font-weight: 900; color: #0f3d5e; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 1px; }
+    .rpt-sheet-banner .b2 { font-size: 10.5px; font-weight: 800; color: #15803d; text-transform: uppercase; margin-top: 2px; }
+    .rpt-sheet-banner .b3 { font-size: 8.5px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 1px; }
     .rpt-top-grid {
       display: grid;
       grid-template-columns: 0.95fr 1.65fr;
@@ -545,8 +603,19 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .annual-banner h2 { margin: 0; font-size: 14px; letter-spacing: 0.3px; text-transform: uppercase; }
-    .annual-banner p { margin: 2px 0 0; font-size: 10.5px; opacity: 0.92; }
+    .annual-kop-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .annual-kop-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #ffffff;
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .annual-banner .ak0 { font-size: 9px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; opacity: 0.88; margin-bottom: 1px; }
+    .annual-banner h2 { margin: 0; font-size: 13.5px; letter-spacing: 0.3px; text-transform: uppercase; line-height: 1.25; }
+    .annual-banner p { margin: 2px 0 0; font-size: 10px; opacity: 0.92; }
     .annual-pill {
       padding: 5px 11px;
       border-radius: 999px;
@@ -690,6 +759,8 @@
         page-break-inside: avoid;
       }
       #pane-tahunan.printing .annual-banner { padding: 6px 10px !important; margin-bottom: 7px !important; }
+      #pane-tahunan.printing .annual-kop-logo { width: 38px !important; height: 38px !important; }
+      #pane-tahunan.printing .annual-banner .ak0 { font-size: 8px !important; }
       #pane-tahunan.printing .annual-banner h2 { font-size: 12.5px !important; }
       #pane-tahunan.printing .annual-banner p { font-size: 9px !important; }
       #pane-tahunan.printing .annual-pill { font-size: 9.5px !important; padding: 4px 9px !important; }
@@ -1039,7 +1110,7 @@
       <div class="toolbar no-print">
         <div>
           <label style="margin-top:0">Tahun Laporan Tahunan</label>
-          <select id="tahunLaporan">
+          <select id="tahunLaporan" onchange="muatLaporanTahunan()">
             <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
@@ -1466,6 +1537,7 @@
           });
           renderPasienTerbaruInput(tempList);
           printReportCache = {};
+          annualReportCache = {};
           allPatientsCache = null;
           muatSemuaPasienBackground(true);
           resetIdentitasDanKlinisSaja();
@@ -1478,6 +1550,7 @@
     }
 
     var printReportCache = {};
+          annualReportCache = {};
     var currentZoom = 1;
     var autoFitZoom = true;
 
@@ -1637,9 +1710,13 @@
 
       document.getElementById('printPreviewArea').innerHTML = '<div class="zoom-stage"><div class="a4-landscape">' +
         '<div class="rpt-sheet-banner">' +
-          '<div class="b1">LAPORAN MUTU KESELAMATAN PASIEN</div>' +
-          '<div class="b2">PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</div>' +
-          '<div class="b3">INSTALASI RUANG OPERASI RSUD SUNGAI LILIN</div>' +
+          '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+          '<div class="rpt-kop-text">' +
+            '<div class="b0">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
+            '<div class="b1">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
+            '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN — PELAYANAN ANESTESIOLOGI &amp; TERAPI INTENSIF</div>' +
+            '<div class="b3">Instalasi Ruang Operasi • Periode ' + bulanTitle + ' ' + res.tahun + '</div>' +
+          '</div>' +
         '</div>' +
         '<div class="rpt-top-grid">' +
           '<table class="rpt-info-tbl">' +
@@ -1775,12 +1852,83 @@
       }
     }
 
+    var RSUD_LOGO_DATA_URI = 'data:image/png;base64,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';
+    var annualReportCache = {};
+
+    function buatDataTahunanDariCache(tahun) {
+      if (allPatientsCache === null) return null;
+      var bulanList = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      var bulanan = [];
+      var totalPasien = 0;
+      var totSum = [0, 0, 0, 0, 0, 0, 0];
+      var totCnt = [0, 0, 0, 0, 0, 0, 0];
+      var jenisTotal = {};
+
+      for (var i = 0; i < bulanList.length; i++) {
+        var bln = bulanList[i];
+        var rowsBln = allPatientsCache.filter(function(r) {
+          return r.bulan === bln && (String(r.tahun) === String(tahun) || r.tahun === '-');
+        });
+        var st = hitungStatistikLokal(rowsBln);
+        totalPasien += st.total;
+        for (var j = 0; j < 7; j++) {
+          totSum[j] += st.sum[j];
+          totCnt[j] += st.cnt[j];
+        }
+        Object.keys(st.jenisMap).forEach(function(k) {
+          jenisTotal[k] = (jenisTotal[k] || 0) + st.jenisMap[k];
+        });
+        bulanan.push({
+          bulan: bln,
+          total: st.total,
+          pct: st.pct,
+          avgKepatuhan: st.avgKepatuhan,
+          status: st.status
+        });
+      }
+
+      var pctIndikator = [];
+      for (var k = 0; k < 7; k++) {
+        pctIndikator.push(totCnt[k] > 0 ? Math.round((totSum[k] / totCnt[k]) * 1000) / 10 : null);
+      }
+      var kepIdx = [0, 1, 2, 4, 5, 6];
+      var kepSum = 0;
+      var kepCnt = 0;
+      for (var m = 0; m < kepIdx.length; m++) {
+        if (pctIndikator[kepIdx[m]] !== null) { kepSum += pctIndikator[kepIdx[m]]; kepCnt++; }
+      }
+      var avgTahunan = kepCnt > 0 ? Math.round((kepSum / kepCnt) * 10) / 10 : null;
+      return {
+        tahun: tahun,
+        totalPasien: totalPasien,
+        avgTahunan: avgTahunan,
+        pctIndikator: pctIndikator,
+        totSum: totSum,
+        totCnt: totCnt,
+        bulanan: bulanan,
+        jenisTotal: jenisTotal
+      };
+    }
+
     function muatLaporanTahunan() {
       var tahun = document.getElementById('tahunLaporan').value;
       var box = document.getElementById('tahunanContent');
+      if (annualReportCache[tahun]) {
+        renderLaporanTahunan(annualReportCache[tahun]);
+        return;
+      }
+      var lokal = buatDataTahunanDariCache(tahun);
+      if (lokal) {
+        annualReportCache[tahun] = lokal;
+        renderLaporanTahunan(lokal);
+        return;
+      }
       box.innerHTML = '<div class="card">⏳ Menghitung rekap tahunan ' + tahun + '...</div>';
       callApiGet({ action: 'laporanTahunan', tahun: tahun })
-        .then(function(res) { renderLaporanTahunan(res.data); })
+        .then(function(res) {
+          annualReportCache[tahun] = res.data;
+          renderLaporanTahunan(res.data);
+        })
         .catch(function(err) {
           box.innerHTML = '<div class="card" style="color:#be123c;">Gagal memuat laporan tahunan: ' + err.message + '</div>';
         });
@@ -1864,9 +2012,13 @@
       document.getElementById('tahunanContent').innerHTML =
         '<div class="annual-sheet">' +
           '<div class="annual-banner">' +
-            '<div>' +
-              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
-              '<p>Instalasi Ruang Operasi RSUD Sungai Lilin • Kepatuhan 7 Indikator Mutu &amp; Tren Bulanan</p>' +
+            '<div class="annual-kop-left">' +
+              '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+              '<div>' +
+                '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
+                '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
+                '<p>Instalasi Ruang Operasi • Rekapitulasi 7 Indikator Mutu Pelayanan Anestesi &amp; Tren Bulanan</p>' +
+              '</div>' +
             '</div>' +
             '<div class="annual-pill ' + statusCls + '">' + statusText + '</div>' +
           '</div>' +
@@ -2117,7 +2269,7 @@
       var top10 = arr.slice(0, 10);
       recentRowsCache = top10;
       if (badge) badge.textContent = top10.length + ' terbaru';
-      var rowsHtml = top10.map(function(r, idx) {
+      var cardsHtml = top10.map(function(r, idx) {
         var ind = r.ind || [1,1,1,0,1,1,1];
         var ok = (ind[0]===1 && ind[1]===1 && ind[2]===1 && ind[3]===0 && ind[4]===1 && ind[5]===1 && ind[6]===1);
         var mutuHtml = ok
@@ -2128,23 +2280,25 @@
               '<button type="button" class="btn-sm btn-edit" onclick="bukaEditDariItem(recentRowsCache[' + idx + '])">✏️ Edit</button>' +
               '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteDariItem(recentRowsCache[' + idx + '])">🗑️ Hapus</button>' +
             '</div>'
-          : '<span style="font-size:10.5px;color:#0369a1;white-space:nowrap;">⏳ Sinkron...</span>';
-        return '<tr>' +
-          '<td style="text-align:center;font-weight:700;">' + (idx + 1) + '</td>' +
-          '<td style="white-space:nowrap;">' + escapeHtml(r.tanggal || '-') + '</td>' +
-          '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(r.rm || '-') + '</td>' +
-          '<td><b>' + escapeHtml(r.nama || '-') + '</b><div style="font-size:10.5px;color:#64748b;">' + escapeHtml(r.umur || '-') + '</div></td>' +
-          '<td>' + escapeHtml(r.diagnosa || '-') + '</td>' +
-          '<td>' + escapeHtml(r.tindakanOp || '-') + '<div style="font-size:10.5px;color:#475569;">' + escapeHtml(r.tindakanAnestesi || '-') + '</div></td>' +
-          '<td style="white-space:nowrap;">' + mutuHtml + '</td>' +
-          '<td>' + aksiHtml + '</td>' +
-        '</tr>';
+          : '<span style="font-size:10.5px;color:#0369a1;">⏳ Sinkron...</span>';
+        return '<div class="recent-item">' +
+          '<div class="recent-top">' +
+            '<div class="recent-meta">' +
+              '<span class="recent-no">#' + (idx + 1) + '</span>' +
+              '<span>' + escapeHtml(r.tanggal || '-') + '</span>' +
+              '<span class="recent-rm">RM: ' + escapeHtml(r.rm || '-') + '</span>' +
+            '</div>' +
+            mutuHtml +
+          '</div>' +
+          '<div class="recent-nama">' + escapeHtml(r.nama || '-') + ' <span class="recent-umur">(' + escapeHtml(r.umur || '-') + ')</span></div>' +
+          '<div class="recent-klinis"><b>Dx:</b> ' + escapeHtml(r.diagnosa || '-') + ' &bull; <b>Op:</b> ' + escapeHtml(r.tindakanOp || '-') + ' (' + escapeHtml(r.tindakanAnestesi || '-') + ')</div>' +
+          '<div class="recent-foot">' +
+            '<span style="font-size:10.5px;color:#64748b;">Tab: ' + escapeHtml(r.bulan || '-') + '</span>' +
+            aksiHtml +
+          '</div>' +
+        '</div>';
       }).join('');
-      box.innerHTML =
-        '<table class="recent-tbl">' +
-          '<thead><tr><th>No</th><th>Tanggal</th><th>No. RM</th><th>Nama &amp; Umur</th><th>Diagnosa</th><th>Tindakan &amp; Anestesi</th><th>Mutu</th><th>Aksi</th></tr></thead>' +
-          '<tbody>' + rowsHtml + '</tbody>' +
-        '</table>';
+      box.innerHTML = '<div class="recent-list">' + cardsHtml + '</div>';
     }
 
     function muatCacheLokal() {
@@ -2568,6 +2722,7 @@
       callApiPost(payload)
         .then(function() {
           printReportCache = {};
+          annualReportCache = {};
           allPatientsCache = null;
           tutupEditModal();
           if (document.getElementById('pane-lihat').classList.contains('active')) {
@@ -2615,6 +2770,7 @@
       callApiPost({ action: 'hapusPasien', bulan: pendingDelete.bulan, row: pendingDelete.row })
         .then(function() {
           printReportCache = {};
+          annualReportCache = {};
           allPatientsCache = null;
           tutupDeleteModal();
           if (document.getElementById('pane-lihat').classList.contains('active')) {
