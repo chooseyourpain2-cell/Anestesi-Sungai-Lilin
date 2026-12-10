@@ -1435,22 +1435,248 @@
 
     var voiceRecognition = null;
     var isVoiceRecording = false;
+    var voiceModeActive = false;
     var voiceFinalBuffer = '';
     var voiceLastText = '';
     var voiceChatHistory = [];
+    var voiceSilenceCount = 0;
+    var voiceSilenceTimer = null;
 
-    function bicaraAI(teks) {
+    function setVoiceStatus(text, cls) {
+      var el = document.getElementById('voiceStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'voice-status' + (cls ? (' ' + cls) : '');
+    }
+
+    function updateVoiceBtnUI_() {
+      var btn = document.getElementById('btnVoiceToggle');
+      if (!btn) return;
+      if (voiceModeActive) {
+        btn.classList.add('recording');
+        btn.textContent = '⏹️ Akhiri Obrolan';
+      } else {
+        btn.classList.remove('recording');
+        btn.textContent = '🎤 Mulai Bicara';
+      }
+    }
+
+    var cachedIndonesianVoice = null;
+
+    function pilihSuaraIndonesia_() {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+      var voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return cachedIndonesianVoice;
+      var best = null;
+      for (var i = 0; i < voices.length; i++) {
+        var v = voices[i];
+        var lang = String(v.lang || '').replace('_', '-').toLowerCase();
+        var name = String(v.name || '').toLowerCase();
+        if (lang === 'id-id' || lang.indexOf('id-') === 0 || lang === 'id') {
+          if (name.indexOf('google') !== -1 || name.indexOf('indonesia') !== -1 || name.indexOf('gadis') !== -1 || name.indexOf('ardi') !== -1) {
+            best = v;
+            break;
+          }
+          if (!best) best = v;
+        } else if (!best && name.indexOf('indonesia') !== -1) {
+          best = v;
+        }
+      }
+      if (best) cachedIndonesianVoice = best;
+      return best || cachedIndonesianVoice;
+    }
+
+    if ('speechSynthesis' in window) {
+      pilihSuaraIndonesia_();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = pilihSuaraIndonesia_;
+      }
+    }
+
+    function bukaKunciAudioBrowser_() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        pilihSuaraIndonesia_();
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(' ');
+        u.lang = 'id-ID';
+        if (cachedIndonesianVoice) u.voice = cachedIndonesianVoice;
+        u.volume = 0;
+        u.rate = 2;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function bicaraAI(teks, onSelesai) {
       var chk = document.getElementById('chkAiSpeak');
-      if (chk && !chk.checked) return;
-      if (!('speechSynthesis' in window) || !teks) return;
+      var selesaiDipanggil = false;
+      var panggilSelesai = function() {
+        if (selesaiDipanggil) return;
+        selesaiDipanggil = true;
+        if (typeof onSelesai === 'function') onSelesai();
+      };
+      if ((chk && !chk.checked) || !('speechSynthesis' in window) || !teks) {
+        setTimeout(panggilSelesai, 450);
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
         var utt = new SpeechSynthesisUtterance(String(teks));
         utt.lang = 'id-ID';
-        utt.rate = 1.04;
+        var indoVoice = pilihSuaraIndonesia_();
+        if (indoVoice) utt.voice = indoVoice;
+        utt.rate = 0.98;
         utt.pitch = 1.0;
+        var maxWaitMs = Math.min(16000, Math.max(3500, String(teks).length * 105));
+        var fallbackTimer = setTimeout(panggilSelesai, maxWaitMs);
+        utt.onend = function() { clearTimeout(fallbackTimer); panggilSelesai(); };
+        utt.onerror = function() { clearTimeout(fallbackTimer); panggilSelesai(); };
         window.speechSynthesis.speak(utt);
-      } catch (e) {}
+      } catch (e) {
+        setTimeout(panggilSelesai, 450);
+      }
+    }
+
+    function buatKonfirmasiAkhirSuara_() {
+      var f = ambilSnapshotFormSuara_();
+      var kurang = [];
+      if (!f.rm) kurang.push('Nomor RM');
+      if (!f.nama.replace(/^(tn\.?|ny\.?|an\.?|nn\.?)\s*/i, '').trim()) kurang.push('Nama Pasien');
+      if (!f.umur && !f.tglLahir) kurang.push('Tanggal Lahir atau Umur');
+      if (!f.diagnosa) kurang.push('Diagnosa');
+      if (!f.tindakanOp) kurang.push('Tindakan Operasi');
+      if (kurang.length > 0) {
+        return {
+          lengkap: false,
+          pesan: 'Obrolan dihentikan. Data pasien masih belum lengkap, yang masih kosong yaitu: ' + kurang.join(', ') + '. Silakan lengkapi sebelum mengirim.'
+        };
+      }
+      return {
+        lengkap: true,
+        pesan: 'Data pasien atas nama ' + f.nama + ', nomor RM ' + f.rm + ', tindakan ' + f.tindakanOp + ' dengan ' + f.tindakanAnestesi + ' sudah lengkap. Silakan tekan Kirim Data Pasien untuk menyimpan.'
+      };
+    }
+
+    function stopObrolanAI_(statusMsg, konfirmasiAkhir) {
+      voiceModeActive = false;
+      isVoiceRecording = false;
+      if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+      try { if (voiceRecognition) voiceRecognition.abort(); } catch (e) {}
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      updateVoiceBtnUI_();
+      if (konfirmasiAkhir) {
+        var ringkas = buatKonfirmasiAkhirSuara_();
+        setVoiceStatus(ringkas.lengkap ? '✅ Data Lengkap' : '⚠️ Belum Lengkap', ringkas.lengkap ? 'done' : '');
+        document.getElementById('voiceSummary').innerHTML =
+          '<span style="color:' + (ringkas.lengkap ? '#15803d' : '#b45309') + ';"><b>🤖 Konfirmasi AI:</b> ' + escapeHtml(ringkas.pesan) + '</span>';
+        bicaraAI(ringkas.pesan);
+      } else {
+        setVoiceStatus(statusMsg || 'Siap', '');
+      }
+    }
+
+    function mulaiDengarPutaran_() {
+      if (!voiceModeActive) return;
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+
+      voiceRecognition = new SpeechRec();
+      voiceRecognition.lang = 'id-ID';
+      voiceRecognition.continuous = false;
+      voiceRecognition.interimResults = true;
+      voiceFinalBuffer = '';
+      voiceLastText = '';
+
+      voiceRecognition.onstart = function() {
+        isVoiceRecording = true;
+        updateVoiceBtnUI_();
+        setVoiceStatus('🎙️ Giliran Anda...', 'listening');
+        if (!voiceChatHistory.length) {
+          document.getElementById('voiceSummary').innerHTML = '<span style="color:#0369a1;">Silakan bicara... (AI otomatis menjawab begitu Anda selesai satu kalimat)</span>';
+        }
+      };
+
+      voiceRecognition.onresult = function(event) {
+        var interim = '';
+        voiceFinalBuffer = '';
+        for (var i = 0; i < event.results.length; i++) {
+          var tr = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            voiceFinalBuffer += tr + ' ';
+          } else {
+            interim += tr;
+          }
+        }
+        voiceLastText = (voiceFinalBuffer + interim).trim();
+        if (voiceLastText) {
+          document.getElementById('voiceSummary').innerHTML = '<i>"' + escapeHtml(voiceLastText) + '"</i>';
+        }
+        if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+        voiceSilenceTimer = setTimeout(function() {
+          if (isVoiceRecording && voiceRecognition) {
+            try { voiceRecognition.stop(); } catch (e) {}
+          }
+        }, 1600);
+      };
+
+      voiceRecognition.onerror = function(event) {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          stopObrolanAI_('Izin Ditolak');
+          document.getElementById('voiceSummary').innerHTML = '<span style="color:#b91c1c;font-weight:700;">Izin mikrofon ditolak. Mohon izinkan akses mikrofon di pengaturan browser.</span>';
+        }
+      };
+
+      voiceRecognition.onend = function() {
+        isVoiceRecording = false;
+        if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
+        if (!voiceModeActive) {
+          updateVoiceBtnUI_();
+          return;
+        }
+        var txt = (voiceLastText || voiceFinalBuffer || '').trim();
+        if (!txt) {
+          voiceSilenceCount++;
+          if (voiceSilenceCount >= 2) {
+            stopObrolanAI_('Siap');
+            document.getElementById('voiceSummary').innerHTML = 'Obrolan suara dijeda karena tidak ada suara terdeteksi. Tekan <b>🎤 Mulai Bicara</b> untuk melanjutkan.';
+          } else {
+            setVoiceStatus('🎙️ Mendengarkan...', 'listening');
+            setTimeout(mulaiDengarPutaran_, 300);
+          }
+          return;
+        }
+        voiceSilenceCount = 0;
+        if (/^(?:berhenti|stop|cukup|tutup|selesai\s*ngobrol|akhiri|selesai)$/i.test(txt)) {
+          stopObrolanAI_('Selesai', true);
+          return;
+        }
+        prosesSuaraDenganAI(txt);
+      };
+
+      try {
+        voiceRecognition.start();
+      } catch (e) {
+        stopObrolanAI_('Gagal mulai');
+      }
+    }
+
+    function toggleVoiceInput() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        setVoiceStatus('Tidak Didukung', '');
+        document.getElementById('voiceSummary').innerHTML = '<span style="color:#b91c1c;font-weight:700;">Browser ini tidak mendukung mikrofon. Gunakan Chrome Android atau Chrome/Edge Desktop.</span>';
+        return;
+      }
+      if (voiceModeActive) {
+        stopObrolanAI_('Selesai', true);
+        return;
+      }
+      bukaKunciAudioBrowser_();
+      voiceModeActive = true;
+      voiceSilenceCount = 0;
+      updateVoiceBtnUI_();
+      mulaiDengarPutaran_();
     }
 
     function ambilSnapshotFormSuara_() {
@@ -1528,17 +1754,36 @@
       if (kurang.length > 0) {
         return {
           siap: false,
-          pesan: 'Data yang belum lengkap: ' + kurang.join(', ') + '. Silakan tekan Mulai Bicara lagi untuk melengkapi.'
+          pesan: 'Yang belum ada: ' + kurang.join(', ') + '. Silakan sebutkan.'
         };
       }
       return {
         siap: true,
-        pesan: 'Data pasien ' + f.nama + ' sudah lengkap. Silakan cek sekilas lalu tekan Kirim Data Pasien.'
+        pesan: 'Data ' + f.nama + ' sudah lengkap. Bilang simpan untuk mengirim, atau sebutkan jika ada yang diubah.'
       };
     }
 
+    function lanjutPutaranSetelahBicara_(perintahKirim, reply) {
+      if (perintahKirim) {
+        voiceModeActive = false;
+        updateVoiceBtnUI_();
+        bicaraAI(reply || 'Siap, data sedang dikirim.', function() {
+          document.getElementById('btn').click();
+        });
+        return;
+      }
+      setVoiceStatus('🔊 AI Menjawab...', 'done');
+      bicaraAI(reply, function() {
+        if (voiceModeActive) {
+          setTimeout(mulaiDengarPutaran_, 350);
+        } else {
+          setVoiceStatus('Siap', '');
+        }
+      });
+    }
+
     function prosesSuaraDenganAI(txt) {
-      setVoiceStatus('🤖 AI Menganalisis...', 'listening');
+      setVoiceStatus('🤖 AI Berpikir...', 'listening');
       var formNow = ambilSnapshotFormSuara_();
       var diagTop = diagnosaSuggestList.slice(0, 20).map(function(x) { return x.text; });
       var opTop = tindakanOpSuggestList.slice(0, 20).map(function(x) { return x.text; });
@@ -1556,114 +1801,34 @@
           terapkanFieldDariAI_(r.fields);
           var reply = String(r.balasanSuara || '').trim() || buatBalasanLokal_().pesan;
           voiceChatHistory.push({ user: txt, ai: reply });
-          setVoiceStatus(r.siapKirim ? '✅ Lengkap' : '💬 AI Bertanya', r.siapKirim ? 'done' : '');
           document.getElementById('voiceSummary').innerHTML =
             '<b>Anda:</b> <i>"' + escapeHtml(txt) + '"</i><br>' +
             '<span style="color:#15803d;"><b>🤖 AI:</b> ' + escapeHtml(reply) + '</span>';
-          bicaraAI(reply);
-          if (r.perintahKirim) {
-            setTimeout(function() { document.getElementById('btn').click(); }, 600);
-          }
+          lanjutPutaranSetelahBicara_(Boolean(r.perintahKirim), reply);
         } else {
-          jalankanFallbackLokal_(txt);
+          jalankanFallbackLokal_(txt, res && res.aiError ? res.aiError : '');
         }
       }).catch(function() {
-        jalankanFallbackLokal_(txt);
+        jalankanFallbackLokal_(txt, '');
       });
     }
 
-    function jalankanFallbackLokal_(txt) {
+    function jalankanFallbackLokal_(txt, aiErr) {
       if (/\b(simpan|kirim|submit)\b/i.test(txt) && buatBalasanLokal_().siap) {
-        setVoiceStatus('✅ Mengirim...', 'done');
-        bicaraAI('Siap, data sedang dikirim.');
-        document.getElementById('btn').click();
+        document.getElementById('voiceSummary').innerHTML =
+          '<b>Anda:</b> <i>"' + escapeHtml(txt) + '"</i><br>' +
+          '<span style="color:#15803d;"><b>🤖 Asisten:</b> Siap, data sedang dikirim.</span>';
+        lanjutPutaranSetelahBicara_(true, 'Siap, data sedang dikirim.');
         return;
       }
       analisisSuaraPasien(txt);
       var info = buatBalasanLokal_();
       voiceChatHistory.push({ user: txt, ai: info.pesan });
-      setVoiceStatus(info.siap ? '✅ Lengkap' : '💬 Perlu Dilengkapi', info.siap ? 'done' : '');
+      var errNote = aiErr ? ' <span style="font-size:10px;color:#b45309;">(Mode Lokal: ' + escapeHtml(aiErr) + ')</span>' : '';
       document.getElementById('voiceSummary').innerHTML =
         '<b>Anda:</b> <i>"' + escapeHtml(txt) + '"</i><br>' +
-        '<span style="color:#15803d;"><b>🤖 Asisten:</b> ' + escapeHtml(info.pesan) + '</span>';
-      bicaraAI(info.pesan);
-    }
-
-    function setVoiceStatus(text, cls) {
-      var el = document.getElementById('voiceStatus');
-      if (!el) return;
-      el.textContent = text;
-      el.className = 'voice-status' + (cls ? (' ' + cls) : '');
-    }
-
-    function toggleVoiceInput() {
-      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        setVoiceStatus('Tidak Didukung', '');
-        document.getElementById('voiceSummary').innerHTML = '<span style="color:#b91c1c;font-weight:700;">Browser ini tidak mendukung mikrofon. Gunakan Chrome Android atau Chrome/Edge Desktop.</span>';
-        return;
-      }
-      if (isVoiceRecording && voiceRecognition) {
-        voiceRecognition.stop();
-        return;
-      }
-      voiceRecognition = new SpeechRec();
-      voiceRecognition.lang = 'id-ID';
-      voiceRecognition.continuous = true;
-      voiceRecognition.interimResults = true;
-      voiceFinalBuffer = '';
-      voiceLastText = '';
-
-      voiceRecognition.onstart = function() {
-        isVoiceRecording = true;
-        var btn = document.getElementById('btnVoiceToggle');
-        btn.classList.add('recording');
-        btn.textContent = '⏹️ Selesai Bicara';
-        setVoiceStatus('🎙️ Mendengarkan...', 'listening');
-        document.getElementById('voiceSummary').innerHTML = '<span style="color:#0369a1;">Silakan berbicara... (tekan <b>Selesai Bicara</b> jika sudah)</span>';
-      };
-
-      voiceRecognition.onresult = function(event) {
-        var interim = '';
-        for (var i = event.resultIndex; i < event.results.length; i++) {
-          var tr = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            voiceFinalBuffer += tr + ' ';
-          } else {
-            interim += tr;
-          }
-        }
-        voiceLastText = (voiceFinalBuffer + interim).trim();
-        if (voiceLastText) {
-          document.getElementById('voiceSummary').innerHTML = '<i>"' + escapeHtml(voiceLastText) + '"</i>';
-        }
-      };
-
-      voiceRecognition.onerror = function(event) {
-        setVoiceStatus('Gagal: ' + (event.error || 'mikrofon'), '');
-        if (event.error === 'not-allowed') {
-          document.getElementById('voiceSummary').innerHTML = '<span style="color:#b91c1c;font-weight:700;">Izin mikrofon ditolak. Mohon izinkan akses mikrofon di pengaturan browser.</span>';
-        }
-      };
-
-      voiceRecognition.onend = function() {
-        isVoiceRecording = false;
-        var btn = document.getElementById('btnVoiceToggle');
-        btn.classList.remove('recording');
-        btn.textContent = '🎤 Mulai Bicara';
-        var txt = (voiceLastText || voiceFinalBuffer || '').trim();
-        if (txt) {
-          prosesSuaraDenganAI(txt);
-        } else {
-          setVoiceStatus('Siap', '');
-        }
-      };
-
-      try {
-        voiceRecognition.start();
-      } catch (e) {
-        setVoiceStatus('Gagal mulai', '');
-      }
+        '<span style="color:#15803d;"><b>🤖 Asisten:</b> ' + escapeHtml(info.pesan) + '</span>' + errNote;
+      lanjutPutaranSetelahBicara_(false, info.pesan);
     }
 
     function toTitleCaseId(str) {
@@ -1687,9 +1852,7 @@
       var text = konversiKataAngka_(String(rawText || '').replace(/\s+/g, ' ').trim());
       if (!text) return;
       var rem = text;
-      var terisi = [];
 
-      // 1. Ekstrak Tanggal Lahir (DD Bulan YYYY, DD-MM-YYYY, atau Umur)
       var bulanMap = {
         'januari': 1, 'jan': 1, 'februari': 2, 'pebruari': 2, 'feb': 2,
         'maret': 3, 'mar': 3, 'april': 4, 'apr': 4, 'mei': 5,
@@ -1712,7 +1875,6 @@
           tglEl.value = ('0' + ddW).slice(-2) + '-' + ('0' + mmW).slice(-2) + '-' + yyW;
           formatDanHitungUmur(tglEl);
           dobSet = true;
-          terisi.push('Tgl Lahir & Umur');
           rem = rem.replace(mDob[0], ' , ');
         }
       }
@@ -1727,7 +1889,6 @@
             tglEl2.value = ('0' + ddN).slice(-2) + '-' + ('0' + mmN).slice(-2) + '-' + yyN;
             formatDanHitungUmur(tglEl2);
             dobSet = true;
-            terisi.push('Tgl Lahir & Umur');
             rem = rem.replace(mNum[0], ' , ');
           }
         }
@@ -1742,12 +1903,10 @@
           uInp.value = mAge[1] + ' ' + uShort;
           uInp.className = 'umur-kolom filled';
           syncUmurGabungan();
-          terisi.push('Umur');
           rem = rem.replace(mAge[0], ' , ');
         }
       }
 
-      // 2. Ekstrak No. RM
       var rmFound = false;
       var mRm = rem.match(/(?:no\.?\s*rekam\s*medi[sk]|nomor\s*rekam\s*medi[sk]|rekam\s*medi[sk]|no\.?\s*rm|nomor\s*rm|no\.?\s*mr|nomor\s*mr|\brm\b|\bmr\b)\s*(?:nya\s*|adalah\s*|:?\s*)([\d][\d\s\-\.]{1,14}\d|\d{3,10})/i);
       if (mRm) {
@@ -1755,7 +1914,6 @@
         if (rmDigits) {
           document.getElementById('rm').value = rmDigits;
           rmFound = true;
-          terisi.push('No. RM');
           rem = rem.replace(mRm[0], ' , ');
         }
       }
@@ -1764,12 +1922,10 @@
         if (mDigits) {
           document.getElementById('rm').value = mDigits[1];
           rmFound = true;
-          terisi.push('No. RM');
           rem = rem.replace(mDigits[0], ' , ');
         }
       }
 
-      // 3. Ekstrak Tindakan Anestesi (termasuk variasi pengucapan Indonesia)
       var anestesiDitemukan = false;
       var anPatterns = [
         { re: /(?:anestesi\s*|bius\s*)?(?:ga\s*\(?\s*lma\s*\)?|\bl\.?\s*m\.?\s*a\.?\b|\bel\s*ema\b)/i, val: 'GA (LMA)' },
@@ -1788,13 +1944,11 @@
           document.getElementById('tindakanAnestesi').value = anPatterns[ai].val;
           tandaiAnestesiManual();
           anestesiDitemukan = true;
-          terisi.push('Anestesi');
           rem = rem.replace(mAn[0], ' , ');
           break;
         }
       }
 
-      // 4. Ekstrak Indikator Mutu
       var mutuChecks = [
         { id: 'c1', re: /(?:asesmen|pra[\s\-]*anestesi)[^,\.]*(?:tidak|belum|gagal)/i },
         { id: 'c2', re: /(?:monitoring\s*)?intra[^,\.]*(?:tidak|belum|gagal)/i },
@@ -1819,18 +1973,15 @@
       if (adaMasalahMutu) {
         document.querySelector('input[name="catatan"][value="Ada"]').checked = true;
         toggleChecklist();
-        terisi.push('Mutu (Ada Catatan)');
       } else {
         var mAman = rem.match(/(?:mutu\s*)?(?:aman|bagus|baik|lancar|normal|tidak\s*ada\s*(?:masalah|catatan|kendala)|sesuai\s*target|target\s*ok|\bok\b|\boke\b|lengkap)/i);
         if (mAman) {
           document.querySelector('input[name="catatan"][value="Tidak Ada"]').checked = true;
           toggleChecklist();
-          terisi.push('Mutu (Aman)');
           rem = rem.replace(mAman[0], ' , ');
         }
       }
 
-      // 5. Ekstrak Nama Pasien & Sebutan (termasuk Bapak/Pak/Ibu/Bu/Adik)
       var stopNama = '(?=\\s*(?:,|\\.|\\bno\.?\\s*rm\\b|\\brm\\b|\\bno\.?\\s*mr\\b|\\bmr\\b|\\bnama\\b|\\btanggal\\b|\\btgl\\b|\\blahir\\b|\\bumur\\b|\\busia\\b|\\bdiagnosa\\b|\\bdiagnosis\\b|\\bdx\\b|\\boperasi\\b|\\btindakan\\b|\\banestesi\\b|\\bbius\\b|\\bmutu\\b|\\baman\\b|\\bnormal\\b|\\blancar\\b|$))';
       var sebutanList = 'tuan|tn\\.?|bapak|pak|nyonya|ny\\.?|ibu|bu|anak|an\\.?|adik|nona|nn\\.?|mbak';
       var reNamaExplicit = new RegExp('(?:(?:nama\\s*(?:pasien)?\\s*(?:nya\\s*)?|pasien\\s*(?:atas\\s*nama\\s*)?)(?:\\b(' + sebutanList + ')\\s+)?|\\b(' + sebutanList + ')\\s+)([a-zA-Z\x27\\s]{2,45})' + stopNama, 'i');
@@ -1848,12 +1999,10 @@
         if (namaBersih) {
           document.getElementById('nama').value = prefFixed ? (prefFixed + ' ' + namaBersih) : namaBersih;
           syncTombolSebutan();
-          terisi.push('Nama Pasien');
           rem = rem.replace(mNama[0], ' , ');
         }
       }
 
-      // 6. Ekstrak Diagnosa & Tindakan Operasi
       var diagFound = false;
       var opFound = false;
       var stopKlinis = '(?=\\s*(?:,|\\.|\\bdiagnosa\\b|\\bdiagnosis\\b|\\bdx\\b|\\btindakan\\b|\\boperasi\\b|\\bprosedur\\b|\\banestesi\\b|\\bbius\\b|\\bnama\\b|\\bpasien\\b|\\brm\\b|\\blahir\\b|\\bumur\\b|\\busia\\b|\\bmutu\\b|\\baman\\b|\\bnormal\\b|\\blancar\\b|$))';
@@ -1864,7 +2013,6 @@
       if (mDiag && mDiag[1].trim()) {
         document.getElementById('diagnosa').value = mDiag[1].trim();
         diagFound = true;
-        terisi.push('Diagnosa');
         rem = rem.replace(mDiag[0], ' , ');
       }
       var mOp = rem.match(reOp);
@@ -1872,7 +2020,6 @@
         var opTxt = mOp[1].trim();
         document.getElementById('tindakanOp').value = opTxt;
         opFound = true;
-        terisi.push('Tindakan Op');
         rem = rem.replace(mOp[0], ' , ');
         if (!anestesiDitemukan) terapkanSugestiAnestesi(opTxt, true);
       }
@@ -1885,7 +2032,6 @@
           if (candOp.length >= 3 && remLower.indexOf(candOp.toLowerCase()) !== -1) {
             document.getElementById('tindakanOp').value = candOp;
             opFound = true;
-            terisi.push('Tindakan Op');
             if (!anestesiDitemukan) terapkanSugestiAnestesi(candOp, true);
             break;
           }
@@ -1898,18 +2044,9 @@
           if (candDg.length >= 3 && remLower.indexOf(candDg.toLowerCase()) !== -1) {
             document.getElementById('diagnosa').value = candDg;
             diagFound = true;
-            terisi.push('Diagnosa');
             break;
           }
         }
-      }
-
-      if (terisi.length > 0) {
-        setVoiceStatus('✅ Terisi: ' + terisi.length + ' bagian', 'done');
-        document.getElementById('voiceSummary').innerHTML = '<b>Terdengar:</b> <i>"' + escapeHtml(text) + '"</i><br><span style="color:#15803d;"><b>Terisi otomatis:</b> ' + escapeHtml(terisi.join(', ')) + '.</span>';
-      } else {
-        setVoiceStatus('Perlu diperjelas', '');
-        document.getElementById('voiceSummary').innerHTML = '<b>Terdengar:</b> <i>"' + escapeHtml(text) + '"</i><br><span style="color:#b45309;font-weight:700;">Belum ada pola yang cocok. Coba sebutkan kata penanda seperti "RM ...", "Nama ...", "Lahir ...", "Diagnosa ...", "Operasi ...".</span>';
       }
     }
 
