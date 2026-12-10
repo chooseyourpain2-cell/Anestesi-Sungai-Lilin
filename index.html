@@ -2145,13 +2145,13 @@
     }
 
     function formatUmurPrintCell(val) {
-      var s = String(val || '').trim();
-      if (!hasValidUmur(s)) return '-';
-      var m = s.match(/^(\d{2}-\d{2}-\d{4})\s*\((.+)\)$/);
+      var formatted = formatTglLahirUmurTabel(val);
+      if (!formatted || formatted === '-') return '-';
+      var m = formatted.match(/^(\d{2}\/\d{2}\/\d{4})\s*\((.+)\)$/);
       if (m) {
         return '<div style="line-height:1.25;"><span style="white-space:nowrap;font-weight:600;">' + escapeHtml(m[1]) + '</span><br><span style="font-size:7.5px;color:#475569;">(' + escapeHtml(m[2]) + ')</span></div>';
       }
-      return escapeHtml(s);
+      return escapeHtml(formatted);
     }
 
     function renderPratinjauBulan(res) {
@@ -2839,7 +2839,7 @@
             '</div>' +
             mutuHtml +
           '</div>' +
-          '<div class="recent-nama">' + escapeHtml(r.nama || '-') + ' <span class="recent-umur">(' + escapeHtml(r.umur || '-') + ')</span></div>' +
+          '<div class="recent-nama">' + escapeHtml(r.nama || '-') + ' <span class="recent-umur">[' + escapeHtml(formatTglLahirUmurTabel(r.umur)) + ']</span></div>' +
           '<div class="recent-klinis"><b>Dx:</b> ' + escapeHtml(r.diagnosa || '-') + ' &bull; <b>Op:</b> ' + escapeHtml(r.tindakanOp || '-') + ' (' + escapeHtml(r.tindakanAnestesi || '-') + ')</div>' +
           '<div class="recent-foot">' +
             '<span style="font-size:10.5px;color:#64748b;">Tab: ' + escapeHtml(r.bulan || '-') + '</span>' +
@@ -3211,7 +3211,7 @@
       if (!s || s === '-') return '-';
       var umurMatch = s.match(/\(([^)]+)\)\s*$/);
       var umurPart = umurMatch ? umurMatch[1].trim() : '';
-      if (/GMT|Western Indonesia|Coordinated Universal/i.test(umurPart)) umurPart = '';
+      if (/GMT|UTC|WIB|WITA|WIT|Indonesia|Standard Time|Daylight Time|Coordinated Universal/i.test(umurPart)) umurPart = '';
       var clean = s.replace(/\([^)]*\)\s*$/, '').trim();
 
       // Match DD-MM-YYYY or DD/MM/YYYY with optional time
