@@ -232,7 +232,7 @@
       #pane-input .radio-grid { margin-top: 4px; gap: 8px; }
       #pane-input .radio-pill { padding: 6px 10px; font-size: 11.8px; }
       #pane-input .btn-submit { padding: 10px; font-size: 13.5px; margin-top: 2px; }
-      #pane-input #recentCard .recent-wrap { max-height: calc(100vh - 210px); overflow-y: auto; padding-right: 2px; }
+      #pane-input #pcRecentCard .recent-wrap { max-height: calc(100vh - 235px); overflow-y: auto; padding-right: 2px; }
     }
 
     .card {
@@ -925,15 +925,58 @@
     .cell-ok { color: #047857; font-weight: 700; }
 
     .data-table-wrap {
-      overflow-x: auto;
+      overflow-x: hidden;
+      width: 100%;
       background: #fff;
       border-radius: 12px;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
     }
-    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 780px; }
-    table.data-tbl th, table.data-tbl td { border-bottom: 1px solid #e2e8f0; padding: 8px 9px; text-align: left; vertical-align: middle; }
-    table.data-tbl th { background: #1e6485; color: #fff; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: auto; }
+    table.data-tbl th, table.data-tbl td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 6px;
+      text-align: left;
+      vertical-align: middle;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    table.data-tbl th { background: #1e6485; color: #fff; font-weight: 700; font-size: 11px; line-height: 1.25; }
     table.data-tbl tr:hover td { background: #f8fafc; }
+    @media (max-width: 859px) {
+      .data-table-wrap { background: transparent; box-shadow: none; }
+      table.data-tbl, table.data-tbl tbody, table.data-tbl tr, table.data-tbl td { display: block; width: 100%; box-sizing: border-box; }
+      table.data-tbl thead { display: none; }
+      table.data-tbl tr {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-left: 4px solid #16a34a;
+        border-radius: 12px;
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+      table.data-tbl tr:hover td { background: transparent; }
+      table.data-tbl td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 4px 0;
+        border-bottom: 1px dashed #f1f5f9;
+        text-align: right;
+        font-size: 12px;
+      }
+      table.data-tbl td:last-child { border-bottom: none; padding-top: 7px; justify-content: flex-end; }
+      table.data-tbl td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #475569;
+        font-size: 11px;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      table.data-tbl td:last-child::before { display: none; }
+    }
     .badge-ok { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 11px; white-space: nowrap; }
     .badge-warn { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 11px; white-space: nowrap; }
     .btn-sm { padding: 5px 9px; border: none; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: #fff; white-space: nowrap; }
@@ -1263,7 +1306,7 @@
           </div>
 
           <div class="input-col-side">
-            <div class="card card-emerald pc-only-card" id="pcAnestesiMiniCard" style="margin-bottom:12px;">
+            <div class="card card-emerald pc-only-card" id="pcAnestesiMiniCard" style="margin-bottom:10px;">
               <div class="sec-title t-emerald">
                 <span>🍩 Ringkasan Anestesi Bulan Ini</span>
                 <span class="badge-lock" id="pcMiniTotalBadge">0 pasien</span>
@@ -1271,8 +1314,15 @@
               <div id="pcAnestesiMiniBody" class="mini-an-chips">
                 <span style="font-size:11.5px;color:#64748b;">Memuat ringkasan...</span>
               </div>
-              <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
-                <button type="button" class="btn-action btn-indigo" style="width:100%;font-size:12px;padding:7px 10px;" onclick="switchTab('terbaru')">🕒 Lihat 10 Data Terbaru</button>
+            </div>
+
+            <div class="card card-blue pc-only-card" id="pcRecentCard" style="margin-top:0;">
+              <div class="sec-title t-blue">
+                <span>🕒 10 Data Pasien Terbaru</span>
+                <span class="badge-lock" id="pcRecentCountBadge">Memuat...</span>
+              </div>
+              <div id="pcRecentPatientsList" class="recent-wrap">
+                <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
               </div>
             </div>
           </div>
@@ -1282,31 +1332,22 @@
 
     <!-- SUB-MENU DATA TINDAKAN -->
     <div id="dataSubNav" class="data-subnav no-print">
-      <button type="button" class="subnav-btn" id="subnav-terbaru" onclick="switchTab('terbaru')">🕒 Data Terbaru</button>
-      <button type="button" class="subnav-btn active" id="subnav-lihat" onclick="switchTab('lihat')">📋 Lihat Data</button>
-      <button type="button" class="subnav-btn" id="subnav-print" onclick="switchTab('print')">🖨️ Print Bulanan</button>
+      <button type="button" class="subnav-btn active" id="subnav-lihat" onclick="switchTab('lihat')">📋 Laporan Bulanan</button>
       <button type="button" class="subnav-btn" id="subnav-tahunan" onclick="switchTab('tahunan')">📊 Laporan Tahunan</button>
     </div>
 
-    <!-- TAB: DATA TERBARU (10 PASIEN TERBARU) -->
-    <div id="pane-terbaru" class="tab-pane">
-      <div class="card card-blue" id="recentCard" style="margin-top:0;">
-        <div class="sec-title t-blue">
-          <span>🕒 10 Data Pasien Terbaru</span>
-          <span class="badge-lock" id="recentCountBadge">Memuat...</span>
-        </div>
-        <div id="recentPatientsList" class="recent-wrap" style="max-height:none;overflow:visible;">
-          <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB: LIHAT DATA PASIEN PER BULAN -->
+    <!-- TAB: LAPORAN BULANAN (10 DATA TERBARU, LIHAT DATA & PRINT BULANAN) -->
     <div id="pane-lihat" class="tab-pane">
+      <div id="bulananModeBar" class="data-subnav no-print" style="display:flex;margin-bottom:10px;padding:6px 8px;">
+        <button type="button" class="subnav-btn active" id="btnModeData" onclick="setBulananMode('data')">📋 Data &amp; Edit Pasien</button>
+        <button type="button" class="subnav-btn" id="btnModePrint" onclick="setBulananMode('print')">🖨️ Pratinjau &amp; Print A4 Bulanan</button>
+      </div>
+
       <div class="toolbar no-print">
         <div>
           <label style="margin-top:0">Bulan</label>
-          <select id="lihatBulan" onchange="muatLihatData()">
+          <select id="lihatBulan" onchange="onBulanLaporanChange()">
+            <option value="__TERBARU__" selected>🕒 10 Data Terbaru</option>
             <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
             <option>APRIL</option><option>MEI</option><option>JUNI</option>
             <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
@@ -1315,143 +1356,58 @@
         </div>
         <div>
           <label style="margin-top:0">Tahun</label>
-          <select id="lihatTahun" onchange="muatLihatData()">
+          <select id="lihatTahun" onchange="onTahunLaporanChange()">
             <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
           </select>
         </div>
-        <div style="flex:1.8; min-width:220px;">
+        <div id="cariWrap" style="flex:1.8; min-width:220px;">
           <label style="margin-top:0">Cari Nama Pasien / No. RM (Semua Bulan &amp; Tahun)</label>
           <input type="text" id="cariPasien" list="pasienSuggest" placeholder="Ketik nama pasien / No. RM (pencarian instan semua bulan &amp; tahun)..." oninput="onCariPasienInput()">
           <datalist id="pasienSuggest"></datalist>
         </div>
-        <div style="flex:0 0 auto;">
+        <div id="btnRefreshWrap" style="flex:0 0 auto;">
           <button type="button" class="btn-action btn-indigo" onclick="muatLihatData(true)">🔄 Refresh</button>
         </div>
-      </div>
-      <div id="lihatStatus" style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;"></div>
-      <div id="lihatTableArea" class="data-table-wrap">
-        <div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Pilih Bulan &amp; Tahun untuk melihat data pasien.</div>
-      </div>
-    </div>
-
-    <!-- MODAL EDIT PASIEN -->
-    <div id="editModal" class="modal-backdrop">
-      <div class="modal-box">
-        <div class="modal-head">
-          <h3>✏️ Edit Data Pasien</h3>
-          <button type="button" class="modal-close" onclick="tutupEditModal()">✕</button>
-        </div>
-        <form id="editForm" onsubmit="simpanEditPasien(event)">
-          <input type="hidden" id="editRow">
-          <input type="hidden" id="editBulan">
-          <div class="grid">
-            <div>
-              <label style="margin-top:0">Tanggal Operasi</label>
-              <input type="date" id="editTanggal" required style="width:100%;padding:8px 10px;margin-top:4px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;">
-            </div>
-            <div>
-              <label style="margin-top:0">Nomor Rekam Medis</label>
-              <input type="text" id="editRm" required>
-            </div>
-          </div>
-          <div class="nama-header" style="margin-top:8px;">
-            <label for="editNama">Nama Pasien</label>
-            <div class="prefix-group">
-              <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutanEdit('Tn.')">Tn.</button>
-              <button type="button" class="prefix-btn p-ny" data-prefix="Ny." onclick="pilihSebutanEdit('Ny.')">Ny.</button>
-              <button type="button" class="prefix-btn p-an" data-prefix="An." onclick="pilihSebutanEdit('An.')">An.</button>
-              <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutanEdit('Nn.')">Nn.</button>
-            </div>
-          </div>
-          <input type="text" id="editNama" required>
-          <div class="grid">
-            <div><label>Umur / Tanggal Lahir</label><input type="text" id="editUmur" required></div>
-            <div><label>Tindakan Anestesi</label>
-              <select id="editAnestesi">
-                <option>GA (LMA)</option><option>GA (Intubasi)</option><option>Spinal Anestesi</option>
-                <option>TIVA</option><option>Epidural</option><option>TSA</option>
-              </select>
-            </div>
-          </div>
-          <label>Diagnosa</label>
-          <input type="text" id="editDiagnosa" required>
-          <label>Tindakan Operasi</label>
-          <input type="text" id="editOp" required>
-          <div style="margin-top:10px;padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;">
-            <div style="font-size:11.5px;font-weight:800;color:#b45309;margin-bottom:4px;">Skor Indikator Mutu (centang jika terpenuhi / 1):</div>
-            <label class="chk"><input type="checkbox" id="ei1"> 1. Asesmen Pra-Anestesi/Sedasi (1 = Ya)</label>
-            <label class="chk"><input type="checkbox" id="ei2"> 2. Monitoring Intraanestesi (1 = Ya)</label>
-            <label class="chk"><input type="checkbox" id="ei3"> 3. Monitoring Post-Anestesi/Sedasi (1 = Ya)</label>
-            <label class="chk"><input type="checkbox" id="ei4"> 4. Terjadi Konversi Tindakan Anestesi (1 = Ya, 0 = Tidak)</label>
-            <label class="chk"><input type="checkbox" id="ei5"> 5. Kehadiran Sp.AN &lt; 30 Menit (1 = Ya)</label>
-            <label class="chk"><input type="checkbox" id="ei6"> 6. Intubasi &lt; 3x/pasien (1 = Ya)</label>
-            <label class="chk"><input type="checkbox" id="ei7"> 7. Insersi Spinal &lt; 3x/pasien (1 = Ya)</label>
-          </div>
-          <div id="editMsg" style="margin-top:8px;font-size:12px;font-weight:700;color:#be123c;"></div>
-          <div class="dup-actions" style="margin-top:12px;">
-            <button type="button" class="btn-sec" onclick="tutupEditModal()">Batal</button>
-            <button type="submit" id="btnSimpanEdit" class="btn-action btn-indigo" style="flex:1;">💾 Simpan Perubahan</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL KONFIRMASI HAPUS -->
-    <div id="deleteModal" class="modal-backdrop">
-      <div class="modal-box" style="max-width:420px;">
-        <div class="modal-head">
-          <h3>🗑️ Hapus Data Pasien</h3>
-          <button type="button" class="modal-close" onclick="tutupDeleteModal()">✕</button>
-        </div>
-        <div id="deleteDetail" style="font-size:13px;color:#334155;line-height:1.5;"></div>
-        <div id="deleteMsg" style="margin-top:8px;font-size:12px;font-weight:700;color:#be123c;"></div>
-        <div class="dup-actions" style="margin-top:14px;">
-          <button type="button" class="btn-sec" onclick="tutupDeleteModal()">Batal</button>
-          <button type="button" id="btnKonfirmHapus" class="btn-warn" onclick="eksekusiHapus()">Ya, Hapus Data</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: PRINT LAPORAN BULANAN (A4 LANDSCAPE) -->
-    <div id="pane-print" class="tab-pane">
-      <div class="toolbar no-print">
-        <div>
-          <label style="margin-top:0">Bulan Laporan</label>
-          <select id="printBulan" onchange="muatPratinjauBulan()">
-            <option>JANUARI</option><option>FEBRUARI</option><option>MARET</option>
-            <option>APRIL</option><option>MEI</option><option>JUNI</option>
-            <option>JULI</option><option>AGUSTUS</option><option>SEPTEMBER</option>
-            <option>OKTOBER</option><option>NOVEMBER</option><option>DESEMBER</option>
-          </select>
-        </div>
-        <div>
-          <label style="margin-top:0">Tahun Laporan</label>
-          <select id="printTahun" onchange="muatPratinjauBulan()">
-            <option value="2025">2025</option>
-            <option value="2026" selected>2026</option>
-            <option value="2027">2027</option>
-            <option value="2028">2028</option>
-          </select>
-        </div>
-        <div style="flex:0 0 auto;">
+        <div id="btnPrintBulananWrap" style="flex:0 0 auto; display:none;">
           <button type="button" class="btn-action btn-print" onclick="cetakLaporan('pane-print')">🖨️ Print / Simpan PDF (A4 Landscape)</button>
         </div>
       </div>
-      <div class="zoom-bar no-print">
-        <span>🔍 Pratinjau Kertas A4 Landscape</span>
-        <div class="zoom-btns">
-          <button type="button" class="zoom-btn" onclick="ubahZoom(-0.15)">➖ Zoom Out</button>
-          <span class="zoom-badge" id="zoomPctLabel">Pas Layar (100%)</span>
-          <button type="button" class="zoom-btn" onclick="ubahZoom(0.15)">➕ Zoom In</button>
-          <button type="button" class="zoom-btn" onclick="resetZoomFit()">🖥️ Pas Layar</button>
+
+      <div id="bulananDataSection" class="no-print">
+        <div id="lihatStatus" style="font-size:12.5px;font-weight:700;color:#334155;margin-bottom:8px;"></div>
+        <div class="card card-blue" id="recentCard" style="margin-top:0;">
+          <div class="sec-title t-blue">
+            <span>🕒 10 Data Pasien Terbaru</span>
+            <span class="badge-lock" id="recentCountBadge">Memuat...</span>
+          </div>
+          <div id="recentPatientsList" class="recent-wrap" style="max-height:none;overflow:visible;">
+            <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
+          </div>
+        </div>
+        <div id="lihatTableArea" class="data-table-wrap" style="display:none;">
+          <div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Pilih Bulan &amp; Tahun untuk melihat data pasien.</div>
         </div>
       </div>
-      <div id="printPreviewArea" class="paper-wrap">
-        <div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;">
-          Pilih Bulan &amp; Tahun lalu klik "Tampilkan Pratinjau" untuk melihat dokumen A4 Landscape.
+
+      <div id="pane-print" style="display:none;">
+        <input type="hidden" id="printBulan">
+        <input type="hidden" id="printTahun">
+        <div class="zoom-bar no-print">
+          <span>🔍 Pratinjau Kertas A4 Landscape</span>
+          <div class="zoom-btns">
+            <button type="button" class="zoom-btn" onclick="ubahZoom(-0.15)">➖ Zoom Out</button>
+            <span class="zoom-badge" id="zoomPctLabel">Pas Layar (100%)</span>
+            <button type="button" class="zoom-btn" onclick="ubahZoom(0.15)">➕ Zoom In</button>
+            <button type="button" class="zoom-btn" onclick="resetZoomFit()">🖥️ Pas Layar</button>
+          </div>
+        </div>
+        <div id="printPreviewArea" class="paper-wrap">
+          <div class="a4-landscape" style="display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;">
+            Pilih Bulan &amp; Tahun untuk melihat pratinjau dokumen A4 Landscape.
+          </div>
         </div>
       </div>
     </div>
@@ -1568,32 +1524,87 @@
     var pendingDelete = null;
 
     var currentDataSubTab = 'lihat';
+    var bulananMode = 'data';
+
+    function bukaDataTerbaru() {
+      document.getElementById('lihatBulan').value = '__TERBARU__';
+      setBulananMode('data');
+      switchTab('lihat');
+    }
+
+    function setBulananMode(mode) {
+      bulananMode = mode;
+      var isPrint = (mode === 'print');
+      var bData = document.getElementById('btnModeData');
+      var bPrint = document.getElementById('btnModePrint');
+      if (bData) bData.classList.toggle('active', !isPrint);
+      if (bPrint) bPrint.classList.toggle('active', isPrint);
+
+      document.getElementById('bulananDataSection').style.display = isPrint ? 'none' : 'block';
+      document.getElementById('pane-print').style.display = isPrint ? 'block' : 'none';
+      document.getElementById('cariWrap').style.display = isPrint ? 'none' : '';
+      document.getElementById('btnRefreshWrap').style.display = isPrint ? 'none' : '';
+      document.getElementById('btnPrintBulananWrap').style.display = isPrint ? '' : 'none';
+
+      if (isPrint) {
+        var blnEl = document.getElementById('lihatBulan');
+        if (blnEl.value === '__TERBARU__') {
+          blnEl.value = document.getElementById('bulan').value || 'JANUARI';
+        }
+        document.getElementById('printBulan').value = blnEl.value;
+        document.getElementById('printTahun').value = document.getElementById('lihatTahun').value;
+        muatPratinjauBulan();
+      } else {
+        muatLihatData();
+      }
+    }
+
+    function onBulanLaporanChange() {
+      if (bulananMode === 'print') {
+        var blnEl = document.getElementById('lihatBulan');
+        if (blnEl.value === '__TERBARU__') {
+          setBulananMode('data');
+          return;
+        }
+        document.getElementById('printBulan').value = blnEl.value;
+        document.getElementById('printTahun').value = document.getElementById('lihatTahun').value;
+        muatPratinjauBulan();
+      } else {
+        muatLihatData();
+      }
+    }
+
+    function onTahunLaporanChange() {
+      if (bulananMode === 'print') {
+        document.getElementById('printBulan').value = document.getElementById('lihatBulan').value;
+        document.getElementById('printTahun').value = document.getElementById('lihatTahun').value;
+        muatPratinjauBulan();
+      } else {
+        muatLihatData();
+      }
+    }
 
     function switchTab(tab) {
-      var tabs = ['input', 'terbaru', 'lihat', 'print', 'tahunan'];
+      if (tab === 'print') {
+        tab = 'lihat';
+        bulananMode = 'print';
+      }
+      var tabs = ['input', 'lihat', 'tahunan'];
       for (var i = 0; i < tabs.length; i++) {
         document.getElementById('pane-' + tabs[i]).classList.toggle('active', tabs[i] === tab);
       }
-      var isDataGroup = (tab === 'terbaru' || tab === 'lihat' || tab === 'print' || tab === 'tahunan');
+      var isDataGroup = (tab === 'lihat' || tab === 'tahunan');
       if (isDataGroup) currentDataSubTab = tab;
       document.getElementById('nav-input').classList.toggle('active', tab === 'input');
       document.getElementById('nav-data').classList.toggle('active', isDataGroup);
       var subNav = document.getElementById('dataSubNav');
       if (subNav) subNav.style.display = isDataGroup ? 'flex' : 'none';
-      ['terbaru', 'lihat', 'print', 'tahunan'].forEach(function(st) {
+      ['lihat', 'tahunan'].forEach(function(st) {
         var btn = document.getElementById('subnav-' + st);
         if (btn) btn.classList.toggle('active', st === tab);
       });
-      if (tab === 'terbaru') {
-        if (allPatientsCache) renderPasienTerbaruInput(allPatientsCache);
-      } else if (tab === 'lihat') {
-        document.getElementById('lihatBulan').value = document.getElementById('bulan').value;
-        document.getElementById('lihatTahun').value = document.getElementById('tahun').value;
-        muatLihatData();
-      } else if (tab === 'print') {
-        document.getElementById('printBulan').value = document.getElementById('bulan').value;
-        document.getElementById('printTahun').value = document.getElementById('tahun').value;
-        muatPratinjauBulan();
+      if (tab === 'lihat') {
+        setBulananMode(bulananMode);
       } else if (tab === 'tahunan') {
         document.getElementById('tahunLaporan').value = document.getElementById('tahun').value;
         muatLaporanTahunan();
@@ -2013,7 +2024,7 @@
     }
 
     window.addEventListener('resize', function() {
-      if (autoFitZoom && document.getElementById('pane-print').classList.contains('active')) {
+      if (autoFitZoom && bulananMode === 'print' && document.getElementById('pane-lihat').classList.contains('active')) {
         terapkanZoom();
       }
     });
@@ -2704,12 +2715,18 @@
     function renderPasienTerbaruInput(list) {
       var box = document.getElementById('recentPatientsList');
       var badge = document.getElementById('recentCountBadge');
-      if (!box) return;
+      var pcBox = document.getElementById('pcRecentPatientsList');
+      var pcBadge = document.getElementById('pcRecentCountBadge');
+      if (!box && !pcBox) return;
       var arr = Array.isArray(list) ? list.slice() : [];
       if (arr.length === 0) {
         recentRowsCache = [];
         if (badge) badge.textContent = '0 data';
-        box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 0;">Belum ada data pasien tersimpan.</div>';
+        if (pcBadge) pcBadge.textContent = '0 data';
+        var emptyHtml = '<div style="font-size:12px;color:#64748b;padding:8px 0;">Belum ada data pasien tersimpan.</div>';
+        if (box) box.innerHTML = emptyHtml;
+        if (pcBox) pcBox.innerHTML = emptyHtml;
+        renderMiniAnestesiPC(list);
         return;
       }
       arr.sort(function(a, b) {
@@ -2724,6 +2741,7 @@
       var top10 = arr.slice(0, 10);
       recentRowsCache = top10;
       if (badge) badge.textContent = top10.length + ' terbaru';
+      if (pcBadge) pcBadge.textContent = top10.length + ' terbaru';
       var cardsHtml = top10.map(function(r, idx) {
         var ind = r.ind || [1,1,1,0,1,1,1];
         var ok = (ind[0]===1 && ind[1]===1 && ind[2]===1 && ind[3]===0 && ind[4]===1 && ind[5]===1 && ind[6]===1);
@@ -2753,7 +2771,9 @@
           '</div>' +
         '</div>';
       }).join('');
-      box.innerHTML = '<div class="recent-list">' + cardsHtml + '</div>';
+      var listHtml = '<div class="recent-list">' + cardsHtml + '</div>';
+      if (box) box.innerHTML = listHtml;
+      if (pcBox) pcBox.innerHTML = listHtml;
       renderMiniAnestesiPC(list);
     }
 
@@ -2817,7 +2837,7 @@
             if (q) {
               onCariPasienInput();
             } else {
-              tampilkanBulanDariCache();
+              muatLihatData();
             }
           }
         })
@@ -3029,10 +3049,25 @@
       lihatBulanCache = bulan;
       var q = (document.getElementById('cariPasien').value || '').trim();
       if (q) {
+        document.getElementById('recentCard').style.display = 'none';
+        document.getElementById('lihatTableArea').style.display = 'block';
         onCariPasienInput();
         if (forceServer) muatSemuaPasienBackground(true);
         return;
       }
+      if (bulan === '__TERBARU__') {
+        document.getElementById('recentCard').style.display = 'block';
+        document.getElementById('lihatTableArea').style.display = 'none';
+        document.getElementById('lihatStatus').innerText = '🕒 Menampilkan 10 data pasien terbaru dari semua bulan & tahun.';
+        if (allPatientsCache !== null && !forceServer) {
+          renderPasienTerbaruInput(allPatientsCache);
+        } else {
+          muatSemuaPasienBackground(true);
+        }
+        return;
+      }
+      document.getElementById('recentCard').style.display = 'none';
+      document.getElementById('lihatTableArea').style.display = 'block';
       if (!forceServer && tampilkanBulanDariCache()) {
         return;
       }
@@ -3058,12 +3093,11 @@
     function onCariPasienInput() {
       var q = (document.getElementById('cariPasien').value || '').toLowerCase().trim();
       if (!q) {
-        if (!tampilkanBulanDariCache()) {
-          lihatRowsCache = monthRowsCache;
-          renderTabelLihat(lihatRowsCache, false);
-        }
+        muatLihatData();
         return;
       }
+      document.getElementById('recentCard').style.display = 'none';
+      document.getElementById('lihatTableArea').style.display = 'block';
       var source = (allPatientsCache !== null) ? allPatientsCache : monthRowsCache;
       var isGlobal = (allPatientsCache !== null);
       var filtered = source.filter(function(r) {
@@ -3080,6 +3114,43 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatTglLahirUmurTabel(val) {
+      var s = String(val || '').trim();
+      if (!s || s === '-') return '-';
+      var namaBln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      var m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s*\(([^)]+)\))?$/);
+      if (m) {
+        var dd = ('0' + m[1]).slice(-2);
+        var mmIdx = parseInt(m[2], 10) - 1;
+        var yyyy = m[3];
+        var blnStr = (mmIdx >= 0 && mmIdx < 12) ? namaBln[mmIdx] : m[2];
+        var umurPart = m[4] ? m[4].trim() : '';
+        if (!umurPart) {
+          var lahir = new Date(parseInt(yyyy, 10), mmIdx, parseInt(m[1], 10));
+          var now = new Date();
+          if (!isNaN(lahir.getTime()) && lahir <= now) {
+            var th = now.getFullYear() - lahir.getFullYear();
+            var bln = now.getMonth() - lahir.getMonth();
+            var hr = now.getDate() - lahir.getDate();
+            if (hr < 0) bln--;
+            if (bln < 0) { th--; bln += 12; }
+            if (th > 0) umurPart = th + ' th';
+            else if (bln > 0) umurPart = bln + ' bln';
+            else umurPart = Math.max(0, Math.floor((now - lahir) / 86400000)) + ' hr';
+          }
+        }
+        return dd + ' ' + blnStr + ' ' + yyyy + (umurPart ? ' (' + umurPart + ')' : '');
+      }
+      var mIso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:\s*\(([^)]+)\))?$/);
+      if (mIso) {
+        var dd2 = ('0' + mIso[3]).slice(-2);
+        var mmIdx2 = parseInt(mIso[2], 10) - 1;
+        var blnStr2 = (mmIdx2 >= 0 && mmIdx2 < 12) ? namaBln[mmIdx2] : mIso[2];
+        return dd2 + ' ' + blnStr2 + ' ' + mIso[1] + (mIso[4] ? ' (' + mIso[4].trim() + ')' : '');
+      }
+      return s;
     }
 
     function renderTabelLihat(rows, globalMode) {
@@ -3099,19 +3170,19 @@
         var ind = r.ind || [];
         var adaMasalah = (ind[0] === 0 || ind[1] === 0 || ind[2] === 0 || ind[3] === 1 || ind[4] === 0 || ind[5] === 0 || ind[6] === 0);
         var badge = adaMasalah ? '<span class="badge-warn">⚠️ Catatan</span>' : '<span class="badge-ok">✅ Target</span>';
-        var blnCell = globalMode ? ('<td><span style="font-size:11px;font-weight:700;color:#0369a1;">' + escapeHtml(r.bulan) + ' ' + escapeHtml(r.tahun) + '</span></td>') : '';
+        var blnCell = globalMode ? ('<td data-label="Bulan / Tahun"><span style="font-size:11px;font-weight:700;color:#0369a1;">' + escapeHtml(r.bulan) + ' ' + escapeHtml(r.tahun) + '</span></td>') : '';
         return '<tr>' +
-          '<td>' + (idx + 1) + '</td>' +
+          '<td data-label="No">' + (idx + 1) + '</td>' +
           blnCell +
-          '<td>' + escapeHtml(r.tanggal) + '</td>' +
-          '<td><b>' + escapeHtml(r.nama) + '</b></td>' +
-          '<td>' + escapeHtml(r.umur) + '</td>' +
-          '<td>' + escapeHtml(r.rm) + '</td>' +
-          '<td>' + escapeHtml(r.diagnosa) + '</td>' +
-          '<td>' + escapeHtml(r.tindakanOp) + '</td>' +
-          '<td>' + escapeHtml(r.tindakanAnestesi) + '</td>' +
-          '<td>' + badge + '</td>' +
-          '<td><div class="act-group">' +
+          '<td data-label="Tanggal">' + escapeHtml(r.tanggal) + '</td>' +
+          '<td data-label="Nama Pasien"><b>' + escapeHtml(r.nama) + '</b></td>' +
+          '<td data-label="Tanggal Lahir / Umur">' + escapeHtml(formatTglLahirUmurTabel(r.umur)) + '</td>' +
+          '<td data-label="No. RM">' + escapeHtml(r.rm) + '</td>' +
+          '<td data-label="Diagnosa">' + escapeHtml(r.diagnosa) + '</td>' +
+          '<td data-label="Tindakan Operasi">' + escapeHtml(r.tindakanOp) + '</td>' +
+          '<td data-label="Tindakan Anestesi">' + escapeHtml(r.tindakanAnestesi) + '</td>' +
+          '<td data-label="Mutu">' + badge + '</td>' +
+          '<td data-label="Aksi"><div class="act-group">' +
             '<button type="button" class="btn-sm btn-edit" onclick="bukaEditModal(' + idx + ')">✏️ Edit</button>' +
             '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteModal(' + idx + ')">🗑️ Hapus</button>' +
           '</div></td>' +
@@ -3120,7 +3191,7 @@
       var blnHeader = globalMode ? '<th>Bulan / Tahun</th>' : '';
       document.getElementById('lihatTableArea').innerHTML =
         '<table class="data-tbl">' +
-          '<thead><tr><th>No</th>' + blnHeader + '<th>Tanggal</th><th>Nama Pasien</th><th>Umur/Tgl Lahir</th><th>No. RM</th><th>Diagnosa</th><th>Tindakan Operasi</th><th>Tindakan Anestesi</th><th>Mutu</th><th>Aksi</th></tr></thead>' +
+          '<thead><tr><th>No</th>' + blnHeader + '<th>Tanggal</th><th>Nama Pasien</th><th>Tanggal Lahir / Umur</th><th>No. RM</th><th>Diagnosa</th><th>Tindakan Operasi</th><th>Tindakan Anestesi</th><th>Mutu</th><th>Aksi</th></tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table>';
     }
@@ -3279,8 +3350,16 @@
         document.title = 'Laporan Mutu Anestesi Tahun ' + thnTahunan;
       }
       pane.classList.add('printing');
+      if (paneId === 'pane-print') {
+        var lp = document.getElementById('pane-lihat');
+        if (lp) lp.classList.add('printing');
+      }
       var restore = function() {
         pane.classList.remove('printing');
+        if (paneId === 'pane-print') {
+          var lp = document.getElementById('pane-lihat');
+          if (lp) lp.classList.remove('printing');
+        }
         document.title = originalTitle;
         if (paneId === 'pane-tahunan') {
           ['chTren','chPasien','chInd','chJenis'].forEach(function(id) { if (charts[id]) charts[id].resize(); });
