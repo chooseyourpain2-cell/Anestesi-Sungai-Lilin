@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -353,6 +354,55 @@
       print-color-adjust: exact;
     }
     table.rpt-tbl tr.tot-row td.tot-lbl { text-align: left; padding-left: 6px; }
+    .rpt-jenis-box {
+      margin-top: 0;
+      margin-bottom: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 8px 12px;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .rpt-jenis-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #1e6485;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+    .rpt-jenis-inner {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .rpt-jenis-canvas {
+      position: relative;
+      height: 120px;
+      width: 100%;
+    }
+    table.rpt-jenis-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5px;
+      background: #ffffff;
+    }
+    table.rpt-jenis-tbl th, table.rpt-jenis-tbl td {
+      border: 1px solid #94a3b8;
+      padding: 3px 6px;
+    }
+    table.rpt-jenis-tbl th {
+      background: #1e6485;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .ttd-grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1215,6 +1265,13 @@
             '</tbody>' +
           '</table>' +
         '</div>' +
+        '<div class="rpt-jenis-box">' +
+          '<div class="rpt-jenis-title">GRAFIK DISTRIBUSI BERDASARKAN JENIS TINDAKAN ANESTESI — ' + bulanTitle.toUpperCase() + ' ' + res.tahun + '</div>' +
+          '<div class="rpt-jenis-inner">' +
+            '<div class="rpt-jenis-canvas"><canvas id="chBulanJenis"></canvas></div>' +
+            '<div id="tblBulanJenis"></div>' +
+          '</div>' +
+        '</div>' +
         '<table class="rpt-tbl">' +
           '<thead>' +
             '<tr>' +
@@ -1238,6 +1295,89 @@
           '<div class="ttd-box-4"><div class="ttd-role">Kepala Instalasi Ruang Operasi</div><div class="ttd-space"></div><div class="ttd-name">dr. Zulfikar Anwar, SpB</div><div>NIP. 19720101 200604 1 016</div></div>' +
         '</div>' +
       '</div>';
+
+      var jMap = (res.stats && res.stats.jenisMap) ? res.stats.jenisMap : {};
+      var jKeys = Object.keys(jMap);
+      var jVals = jKeys.length ? jKeys.map(function(k) { return jMap[k]; }) : [1];
+      var jSum = jKeys.length ? jVals.reduce(function(a, b) { return a + Number(b || 0); }, 0) : 0;
+      var jColors = ['#0ea5e9','#16a34a','#f59e0b','#8b5cf6','#ec4899','#64748b','#dc2626'];
+
+      var tblJenisEl = document.getElementById('tblBulanJenis');
+      if (tblJenisEl) {
+        if (jKeys.length === 0) {
+          tblJenisEl.innerHTML = '<div style="font-size:9px;color:#64748b;text-align:center;">Belum ada data tindakan anestesi bulan ini.</div>';
+        } else {
+          var jRows = jKeys.map(function(k, idx) {
+            var v = jVals[idx];
+            var pct = jSum > 0 ? (Math.round((v / jSum) * 1000) / 10) : 0;
+            return '<tr>' +
+              '<td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + jColors[idx % jColors.length] + ';margin-right:5px;"></span>' + escapeHtml(k) + '</td>' +
+              '<td class="c">' + v + '</td>' +
+              '<td class="c"><b>' + pct + '%</b></td>' +
+            '</tr>';
+          }).join('');
+          tblJenisEl.innerHTML =
+            '<table class="rpt-jenis-tbl">' +
+              '<thead><tr><th>Jenis Tindakan Anestesi</th><th>Jumlah</th><th>Persentase</th></tr></thead>' +
+              '<tbody>' + jRows +
+                '<tr style="background:#ebedf3;font-weight:800;"><td>TOTAL PASIEN</td><td class="c">' + jSum + '</td><td class="c">100%</td></tr>' +
+              '</tbody>' +
+            '</table>';
+        }
+      }
+
+      if (typeof Chart !== 'undefined' && document.getElementById('chBulanJenis')) {
+        if (charts.chBulanJenis) charts.chBulanJenis.destroy();
+        var jLabels = jKeys.length ? jKeys.map(function(k, idx) {
+          var v = jVals[idx];
+          var pct = jSum > 0 ? (Math.round((v / jSum) * 1000) / 10) : 0;
+          return k + ': ' + v + ' (' + pct + '%)';
+        }) : ['Belum Ada Data'];
+
+        var bulanDoughnutPlugin = {
+          id: 'bulanDoughnutPlugin',
+          afterDatasetsDraw: function(chart) {
+            if (!jKeys.length) return;
+            var ctx = chart.ctx;
+            var meta = chart.getDatasetMeta(0);
+            var data = chart.data.datasets[0].data;
+            ctx.save();
+            ctx.font = 'bold 8.5px Segoe UI, Arial, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            meta.data.forEach(function(arc, idx) {
+              var val = Number(data[idx] || 0);
+              if (jSum > 0 && val > 0) {
+                var pct = Math.round((val / jSum) * 1000) / 10;
+                if (pct >= 6) {
+                  var pos = arc.tooltipPosition();
+                  ctx.fillText(pct + '%', pos.x, pos.y);
+                }
+              }
+            });
+            ctx.restore();
+          }
+        };
+
+        charts.chBulanJenis = new Chart(document.getElementById('chBulanJenis'), {
+          type: 'doughnut',
+          plugins: [bulanDoughnutPlugin],
+          data: {
+            labels: jLabels,
+            datasets: [{ data: jVals, backgroundColor: jColors }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            layout: { padding: 2 },
+            plugins: {
+              legend: { position: 'right', labels: { boxWidth: 9, padding: 5, font: { size: 8.5 } } }
+            }
+          }
+        });
+      }
     }
 
     function muatLaporanTahunan() {
@@ -1878,6 +2018,12 @@
           window.print();
           setTimeout(restore, 1500);
         }, 180);
+      } else if (paneId === 'pane-print') {
+        if (charts.chBulanJenis) charts.chBulanJenis.resize();
+        setTimeout(function() {
+          window.print();
+          setTimeout(restore, 1500);
+        }, 150);
       } else {
         window.print();
         setTimeout(restore, 1500);
