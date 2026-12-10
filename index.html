@@ -651,21 +651,30 @@
     }
     .rpt-ket-inner {
       display: grid;
-      grid-template-columns: 1.08fr 1.12fr;
+      grid-template-columns: 0.96fr 1.24fr;
       gap: 6px;
-      padding: 4px 6px;
+      padding: 5px 6px;
       align-items: center;
       flex: 1;
     }
+    .rpt-ket-tbl td.ket-desc {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+    .rpt-ket-tbl td.ket-val {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 600;
+    }
     .rpt-ket-chart {
       position: relative;
-      height: 112px;
+      height: 132px;
       width: 100%;
       overflow: hidden;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 4px;
-      padding: 2px 4px;
+      padding: 3px 5px;
     }
     .rpt-ket-chart canvas {
       max-width: 100% !important;
@@ -791,7 +800,7 @@
       text-align: center;
     }
     .ttd-box-4 .ttd-role { font-weight: 700; }
-    .ttd-box-4 .ttd-space { height: 42px; }
+    .ttd-box-4 .ttd-space { height: 64px; }
     .ttd-box-4 .ttd-name { font-weight: 700; }
 
     .annual-sheet {
@@ -907,7 +916,7 @@
       print-color-adjust: exact;
     }
     .annual-ttd-box .role { font-weight: 700; }
-    .annual-ttd-box .space { height: 34px; }
+    .annual-ttd-box .space { height: 56px; }
     .annual-ttd-box .nm { font-weight: 700; }
     .cell-warn { color: #be123c; font-weight: 800; }
     .cell-ok { color: #047857; font-weight: 700; }
@@ -955,7 +964,7 @@
 
     @media print {
       @page { size: A4 landscape; margin: 7mm; }
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
       .no-print, .nav-tabs, .toolbar { display: none !important; }
       .container { max-width: 100% !important; width: 100% !important; }
       .paper-wrap { background: #fff !important; padding: 0 !important; overflow: visible !important; }
@@ -1020,7 +1029,7 @@
       }
       #pane-tahunan.printing .eval-box { padding: 5px 8px !important; font-size: 8.2px !important; line-height: 1.3 !important; }
       #pane-tahunan.printing .annual-ttd-box { padding: 5px 8px !important; font-size: 8.2px !important; }
-      #pane-tahunan.printing .annual-ttd-box .space { height: 24px !important; }
+      #pane-tahunan.printing .annual-ttd-box .space { height: 48px !important; }
     }
     .data-subnav {
       display: none;
@@ -2071,15 +2080,15 @@
           '<div class="rpt-ket-box">' +
             '<div class="rpt-ket-box-hdr">KETERANGAN SKOR &amp; GRAFIK CAPAIAN 7 INDIKATOR MUTU PELAYANAN ANESTESI</div>' +
             '<div class="rpt-ket-inner">' +
-              '<table class="rpt-ket-tbl" style="font-size:7.6px;">' +
+              '<table class="rpt-ket-tbl" style="font-size:7.4px;">' +
                 '<tbody>' +
-                  '<tr><td>1. Asesmen Pra-Anestesi / Sedasi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-                  '<tr><td>2. Monitoring Intraanestesi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-                  '<tr><td>3. Monitoring Post-Anestesi / Sedasi</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-                  '<tr><td>4. Konversi Tindakan Anestesi</td><td>0 = Tidak | 1 = Konversi</td></tr>' +
-                  '<tr><td>5. Kehadiran Sp.AN &lt; 30 Menit</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-                  '<tr><td>6. Intubasi &lt; 3x / Pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
-                  '<tr><td>7. Insersi Spinal &lt; 3x / Pasien</td><td>1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">1. Asesmen Pra-Anestesi / Sedasi</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">2. Monitoring Intraanestesi</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">3. Monitoring Post-Anestesi / Sedasi</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">4. Konversi Tindakan Anestesi</td><td class="ket-val">0 = Tidak | 1 = Konversi</td></tr>' +
+                  '<tr><td class="ket-desc">5. Kehadiran Sp.AN &lt; 30 Menit Saat Operasi</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">6. Intubasi &lt; 3x / Pasien</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
+                  '<tr><td class="ket-desc">7. Insersi Spinal &lt; 3x / Pasien</td><td class="ket-val">1 = Ya | 0 = Tidak</td></tr>' +
                 '</tbody>' +
               '</table>' +
               '<div class="rpt-ket-chart"><canvas id="chBulanInd"></canvas></div>' +
@@ -2192,7 +2201,7 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            devicePixelRatio: 2,
+            devicePixelRatio: 3,
             animation: false,
             layout: { padding: { top: 8, bottom: 8, left: 8, right: 10 } },
             plugins: {
@@ -2229,11 +2238,11 @@
           plugins: [bIndPlugin],
           data: {
             labels: [
-              '1. Asesmen Pra-Anestesi',
+              '1. Asesmen Pra-Anestesi / Sedasi',
               '2. Monitoring Intraanestesi',
-              '3. Monitoring Post-Anestesi',
-              '4. Konversi Anestesi',
-              '5. Kehadiran Sp.AN < 30 Menit',
+              '3. Monitoring Post-Anestesi / Sedasi',
+              '4. Konversi Tindakan Anestesi',
+              '5. Kehadiran Sp.AN < 30 Menit Saat Operasi',
               '6. Intubasi < 3x / Pasien',
               '7. Insersi Spinal < 3x / Pasien'
             ],
@@ -2248,13 +2257,13 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            devicePixelRatio: 2,
+            devicePixelRatio: 3,
             animation: false,
-            layout: { padding: { right: 34, top: 2, bottom: 2 } },
+            layout: { padding: { right: 36, top: 2, bottom: 2 } },
             plugins: { legend: { display: false } },
             scales: {
-              x: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 7 }, callback: function(v) { return v + '%'; } } },
-              y: { ticks: { font: { size: 7.2 } } }
+              x: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 6.8 }, callback: function(v) { return v + '%'; } } },
+              y: { ticks: { font: { size: 6.8 } } }
             }
           }
         });
@@ -2573,7 +2582,7 @@
             ]
           },
           options: {
-            responsive: true, maintainAspectRatio: false, animation: false,
+            responsive: true, maintainAspectRatio: false, devicePixelRatio: 3, animation: false,
             layout: { padding: { top: 12, right: 6 } },
             plugins: { valueLabelMode: 'linePct', legend: { display: true, labels: { boxWidth: 10, font: { size: 8.5 } } } },
             scales: { x: { ticks: { font: { size: 7.5 } } }, y: { min: 0, max: 118, ticks: { stepSize: 25, font: { size: 7.5 }, callback: function(v){ return v <= 100 ? v + '%' : ''; } } } }
@@ -2586,7 +2595,7 @@
           plugins: [valueLabelPlugin],
           data: { labels: labelsBln, datasets: [{ label: 'Pasien', data: res.bulanan.map(function(b){ return b.total; }), backgroundColor: '#0ea5e9', borderRadius: 3 }] },
           options: {
-            responsive: true, maintainAspectRatio: false, animation: false,
+            responsive: true, maintainAspectRatio: false, devicePixelRatio: 3, animation: false,
             layout: { padding: { top: 20, right: 6 } },
             plugins: { valueLabelMode: 'barCountPct', legend: { display: false } },
             scales: { x: { ticks: { font: { size: 7.5 } } }, y: { beginAtZero: true, suggestedMax: Math.ceil(maxPasien * 1.38), ticks: { font: { size: 7.5 } } } }
@@ -2614,7 +2623,7 @@
             }]
           },
           options: {
-            indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false, devicePixelRatio: 3, animation: false,
             layout: { padding: { right: 78 } },
             plugins: { valueLabelMode: 'hbarInd', legend: { display: false } },
             scales: { x: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 7.5 } } }, y: { ticks: { font: { size: 7.5 } } } }
@@ -2638,7 +2647,7 @@
             datasets: [{ data: jVals, backgroundColor: ['#0ea5e9','#10b981','#f59e0b','#8b5cf6','#ec4899','#64748b'] }]
           },
           options: {
-            responsive: true, maintainAspectRatio: false, devicePixelRatio: 2, animation: false,
+            responsive: true, maintainAspectRatio: false, devicePixelRatio: 3, animation: false,
             layout: { padding: { top: 6, bottom: 6, left: 6, right: 8 } },
             plugins: {
               valueLabelMode: jKeys.length ? 'doughnutPct' : '',
