@@ -190,6 +190,25 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
+    .recent-wrap { overflow-x: auto; margin-top: 6px; }
+    .recent-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .recent-tbl th {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 6px 7px;
+      text-align: left;
+      font-weight: 800;
+      border-bottom: 1.5px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .recent-tbl td {
+      padding: 6px 7px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0f172a;
+      vertical-align: top;
+    }
+    .recent-tbl tr:last-child td { border-bottom: none; }
+    .recent-tbl tr:hover td { background: #f8fafc; }
     .tgl-umur-row {
       display: grid;
       grid-template-columns: 1.45fr 0.85fr;
@@ -770,7 +789,11 @@
 
           <div class="card card-purple">
             <div class="sec-title t-purple">👤 Identitas Pasien</div>
-            <div class="nama-header">
+            <div>
+              <label for="rm" style="margin-top:0">Nomor Rekam Medis</label>
+              <input type="text" id="rm" placeholder="Contoh: 123456" required>
+            </div>
+            <div class="nama-header" style="margin-top:7px;">
               <label for="nama">Nama Pasien</label>
               <div class="prefix-group">
                 <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutan('Tn.')">Tn.</button>
@@ -780,16 +803,13 @@
               </div>
             </div>
             <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" required>
-            <div class="grid">
-              <div>
-                <label for="tglLahirInput">Tanggal Lahir &amp; Umur</label>
-                <div class="tgl-umur-row">
-                  <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
-                  <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
-                </div>
-                <input type="hidden" id="umur">
+            <div>
+              <label for="tglLahirInput">Tanggal Lahir / Umur</label>
+              <div class="tgl-umur-row">
+                <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
+                <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
               </div>
-              <div><label>Nomor Rekam Medis</label><input type="text" id="rm" placeholder="Contoh: 123456" required></div>
+              <input type="hidden" id="umur">
             </div>
           </div>
 
@@ -843,6 +863,16 @@
           <div id="msg"></div>
           <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">📲 Kirim Ringkasan ke WhatsApp</a>
         </form>
+
+        <div class="card card-blue" id="recentCard" style="margin-top:14px;">
+          <div class="sec-title t-blue">
+            <span>🕒 10 Data Pasien Terbaru</span>
+            <span class="badge-lock" id="recentCountBadge">Memuat...</span>
+          </div>
+          <div id="recentPatientsList" class="recent-wrap">
+            <div style="font-size:12px;color:#64748b;padding:8px 0;">Memuat data pasien terbaru...</div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1337,9 +1367,9 @@
       if (!pendingData.tanggal) { kurang.push('Tanggal (1-31)'); focusId = focusId || 'tglHari'; }
       if (!pendingData.tahun) { kurang.push('Tahun'); focusId = focusId || 'tahun'; }
       if (!pendingData.pembuatLaporan) { kurang.push('Pembuat Laporan'); focusId = focusId || 'pembuatLaporan'; }
+      if (!pendingData.rm) { kurang.push('Nomor Rekam Medis'); focusId = focusId || 'rm'; }
       if (!namaTanpaSebutan) { kurang.push('Nama Pasien'); focusId = focusId || 'nama'; }
       if (!pendingData.umur) { kurang.push('Tanggal Lahir (DD-MM-YYYY) / Umur'); focusId = focusId || 'tglLahirInput'; }
-      if (!pendingData.rm) { kurang.push('Nomor Rekam Medis'); focusId = focusId || 'rm'; }
       if (!pendingData.diagnosa) { kurang.push('Diagnosa'); focusId = focusId || 'diagnosa'; }
       if (!pendingData.tindakanOp) { kurang.push('Tindakan Operasi'); focusId = focusId || 'tindakanOp'; }
       if (!pendingData.tindakanAnestesi) { kurang.push('Tindakan Anestesi'); focusId = focusId || 'tindakanAnestesi'; }
@@ -1384,6 +1414,22 @@
           waBtn.href = buatLinkWhatsApp(snapshot);
           waBtn.style.display = 'block';
           tambahKeSugestiLokal(snapshot.diagnosa, snapshot.tindakanOp);
+          var tempList = Array.isArray(allPatientsCache) ? allPatientsCache.slice() : [];
+          tempList.unshift({
+            bulan: snapshot.bulan,
+            tahun: snapshot.tahun,
+            tanggalISO: snapshot.tanggal,
+            tanggal: (function(iso){ var p = String(iso||'').split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : iso; })(snapshot.tanggal),
+            nama: snapshot.nama,
+            umur: snapshot.umur,
+            rm: snapshot.rm,
+            diagnosa: snapshot.diagnosa,
+            tindakanOp: snapshot.tindakanOp,
+            tindakanAnestesi: snapshot.tindakanAnestesi,
+            ind: [snapshot.ind1, snapshot.ind2, snapshot.ind3, snapshot.ind4, snapshot.ind5, snapshot.ind6, snapshot.ind7],
+            rowIndex: 999999
+          });
+          renderPasienTerbaruInput(tempList);
           printReportCache = {};
           allPatientsCache = null;
           muatSemuaPasienBackground(true);
@@ -2010,6 +2056,52 @@
     var allPatientsLoading = false;
     var monthRowsCache = [];
 
+    var BULAN_ORDER = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+
+    function renderPasienTerbaruInput(list) {
+      var box = document.getElementById('recentPatientsList');
+      var badge = document.getElementById('recentCountBadge');
+      if (!box) return;
+      var arr = Array.isArray(list) ? list.slice() : [];
+      if (arr.length === 0) {
+        if (badge) badge.textContent = '0 data';
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 0;">Belum ada data pasien tersimpan.</div>';
+        return;
+      }
+      arr.sort(function(a, b) {
+        var da = String(a.tanggalISO || '');
+        var db = String(b.tanggalISO || '');
+        if (da !== db) return db.localeCompare(da);
+        var ma = BULAN_ORDER.indexOf(String(a.bulan || '').toUpperCase());
+        var mb = BULAN_ORDER.indexOf(String(b.bulan || '').toUpperCase());
+        if (ma !== mb) return mb - ma;
+        return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0);
+      });
+      var top10 = arr.slice(0, 10);
+      if (badge) badge.textContent = top10.length + ' terbaru';
+      var rowsHtml = top10.map(function(r, idx) {
+        var ind = r.ind || [1,1,1,0,1,1,1];
+        var ok = (ind[0]===1 && ind[1]===1 && ind[2]===1 && ind[3]===0 && ind[4]===1 && ind[5]===1 && ind[6]===1);
+        var mutuHtml = ok
+          ? '<span class="badge-ok">✅ OK</span>'
+          : '<span class="badge-warn">⚠️ Catatan</span>';
+        return '<tr>' +
+          '<td style="text-align:center;font-weight:700;">' + (idx + 1) + '</td>' +
+          '<td style="white-space:nowrap;">' + escapeHtml(r.tanggal || '-') + '</td>' +
+          '<td style="white-space:nowrap;font-weight:700;">' + escapeHtml(r.rm || '-') + '</td>' +
+          '<td><b>' + escapeHtml(r.nama || '-') + '</b><div style="font-size:10.5px;color:#64748b;">' + escapeHtml(r.umur || '-') + '</div></td>' +
+          '<td>' + escapeHtml(r.diagnosa || '-') + '</td>' +
+          '<td>' + escapeHtml(r.tindakanOp || '-') + '<div style="font-size:10.5px;color:#475569;">' + escapeHtml(r.tindakanAnestesi || '-') + '</div></td>' +
+          '<td style="white-space:nowrap;">' + mutuHtml + '</td>' +
+        '</tr>';
+      }).join('');
+      box.innerHTML =
+        '<table class="recent-tbl">' +
+          '<thead><tr><th>No</th><th>Tanggal</th><th>No. RM</th><th>Nama &amp; Umur</th><th>Diagnosa</th><th>Tindakan &amp; Anestesi</th><th>Mutu</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>';
+    }
+
     function muatCacheLokal() {
       try {
         var raw = localStorage.getItem('mutu_anestesi_all_cache');
@@ -2018,6 +2110,7 @@
           if (Array.isArray(parsed)) {
             allPatientsCache = parsed;
             isiDatalistPasien(allPatientsCache);
+            renderPasienTerbaruInput(allPatientsCache);
           }
         }
       } catch (e) {}
@@ -2039,6 +2132,7 @@
           allPatientsLoading = false;
           simpanCacheLokal(allPatientsCache);
           isiDatalistPasien(allPatientsCache);
+          renderPasienTerbaruInput(allPatientsCache);
           if (document.getElementById('pane-lihat').classList.contains('active')) {
             var q = (document.getElementById('cariPasien').value || '').trim();
             if (q) {
