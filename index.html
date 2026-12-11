@@ -210,6 +210,26 @@
         top: 16px;
       }
       .input-col-side #recentCard { margin-top: 0 !important; }
+      #pane-input .hero { padding: 7px 14px; margin-bottom: 8px; }
+      #pane-input .hero-logo { width: 32px; height: 32px; }
+      #pane-input .hero-title { font-size: 14px; }
+      #pane-input .hero-sub { font-size: 11px; }
+      #pane-input .input-col-main .card { padding: 8px 12px; margin-bottom: 7px; }
+      #pane-input .input-col-main .sec-title { margin-bottom: 4px; font-size: 11px; }
+      #pane-input .input-col-main label { margin-top: 3px; font-size: 11px; }
+      #pane-input .input-col-main input[type=text],
+      #pane-input .input-col-main input[type=number],
+      #pane-input .input-col-main select { padding: 5.5px 8px; margin-top: 2px; font-size: 12.5px; }
+      #pane-input .pc-grid-jadwal { grid-template-columns: 1fr 0.6fr 0.7fr 1.6fr; gap: 8px; }
+      #pane-input .pc-jadwal-pelapor { grid-column: auto; }
+      #pane-input .pc-grid-identitas { display: grid; grid-template-columns: 0.75fr 1.25fr 0.75fr; gap: 8px; align-items: end; }
+      #pane-input .pc-id-nama { grid-column: 1 / -1; order: 4; }
+      #pane-input .pc-grid-klinis { grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 8px; }
+      #pane-input .pc-klinis-diag { grid-column: auto; }
+      #pane-input .btn-submit { padding: 9px 14px; margin-top: 2px; font-size: 13.5px; }
+      #pane-input .chk { font-size: 11.5px; margin-top: 3px; }
+      #pane-input .radio-row { margin-top: 2px; margin-bottom: 4px; }
+      #pcRecentPatientsList.recent-wrap { max-height: calc(100vh - 210px); overflow-y: auto; }
     }
 
     .card {
@@ -598,12 +618,94 @@
     .rpt-sheet-banner .b1 { font-size: 14px; font-weight: 900; color: #0f3d5e; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 1px; }
     .rpt-sheet-banner .b2 { font-size: 10.5px; font-weight: 800; color: #15803d; text-transform: uppercase; margin-top: 2px; }
     .rpt-sheet-banner .b3 { font-size: 8.5px; font-weight: 700; color: #1e293b; text-transform: uppercase; margin-top: 1px; }
+    .kop-resmi {
+      background: #ffffff;
+      padding: 4px 6px 7px;
+      border-bottom: 4px double #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .kop-resmi .kop-logo {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .kop-resmi .kop-tengah {
+      flex: 1;
+      text-align: center;
+      line-height: 1.22;
+      color: #0f172a;
+    }
+    .kop-resmi .kop-pemkab {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+    .kop-resmi .kop-rsud {
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    .kop-resmi .kop-alamat {
+      font-size: 8px;
+      font-weight: 500;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+    .kop-resmi .kop-kontak {
+      font-size: 7.6px;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 1px;
+    }
+    .rpt-judul-wrap {
+      text-align: center;
+      margin: 4px 0 8px;
+      line-height: 1.3;
+    }
+    .rpt-judul-main {
+      font-size: 11px;
+      font-weight: 900;
+      color: #000000;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .rpt-judul-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 1px;
+    }
+    .rpt-judul-periode {
+      font-size: 11px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 3px;
+    }
+    .rpt-ket-pembuat {
+      background: #eef6fc;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 3px 8px;
+      font-size: 8px;
+      color: #0f172a;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .rpt-top-grid {
-      display: grid;
-      grid-template-columns: 0.78fr 1.85fr;
-      gap: 10px;
+      display: block;
       margin-bottom: 8px;
-      align-items: stretch;
     }
     .rpt-ket-box {
       border: 1px solid #cbd5e1;
@@ -1024,7 +1126,7 @@
         transform: none !important;
       }
       #pane-print.printing .zoom-stage { width: 100% !important; height: auto !important; }
-      #pane-print.printing .rpt-top-grid { display: grid !important; grid-template-columns: 0.78fr 1.85fr !important; gap: 10px !important; }
+      #pane-print.printing .rpt-top-grid { display: block !important; }
       #pane-print.printing .rpt-ket-inner { display: grid !important; grid-template-columns: 0.96fr 1.24fr !important; gap: 6px !important; }
       #pane-print.printing .rpt-jenis-inner { display: grid !important; grid-template-columns: 1.25fr 1fr !important; gap: 14px !important; }
       #pane-print.printing .ttd-grid-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; }
@@ -1205,8 +1307,23 @@
                 <label for="rm" style="margin-top:0">Nomor Rekam Medis</label>
                 <input type="text" id="rm" placeholder="Contoh: 123456" required>
               </div>
+              <div class="pc-id-tgl">
+                <label for="tglLahirInput" style="margin-top:0">Tanggal Lahir / Umur</label>
+                <div class="tgl-umur-row">
+                  <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
+                  <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
+                </div>
+                <input type="hidden" id="umur">
+              </div>
+              <div>
+                <label for="sifatOperasi" style="margin-top:0">Sifat Operasi</label>
+                <select id="sifatOperasi" onchange="simpanPreferensi()">
+                  <option value="Elektif">Elektif</option>
+                  <option value="Cito">Cito</option>
+                </select>
+              </div>
               <div class="pc-id-nama">
-                <div class="nama-header" style="margin-top:7px;">
+                <div class="nama-header" style="margin-top:4px;">
                   <label for="nama">Nama Pasien</label>
                   <div class="prefix-group">
                     <button type="button" class="prefix-btn p-tn" data-prefix="Tn." onclick="pilihSebutan('Tn.')">Tn.</button>
@@ -1215,31 +1332,7 @@
                     <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutan('Nn.')">Nn.</button>
                   </div>
                 </div>
-                <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" required>
-              </div>
-              <div class="pc-id-tgl">
-                <label for="tglLahirInput">Tanggal Lahir / Umur</label>
-                <div class="tgl-umur-row">
-                  <input type="text" id="tglLahirInput" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="formatDanHitungUmur(this)" autocomplete="bday">
-                  <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
-                </div>
-                <input type="hidden" id="umur">
-              </div>
-            </div>
-            <div class="grid" style="margin-top:6px;">
-              <div>
-                <label for="jk" style="margin-top:0">Jenis Kelamin</label>
-                <select id="jk" onchange="simpanPreferensi()">
-                  <option value="L">Laki-laki (L)</option>
-                  <option value="P">Perempuan (P)</option>
-                </select>
-              </div>
-              <div>
-                <label for="sifatOperasi" style="margin-top:0">Sifat Operasi</label>
-                <select id="sifatOperasi" onchange="simpanPreferensi()">
-                  <option value="Elektif">Elektif</option>
-                  <option value="Cito">Cito</option>
-                </select>
+                <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" onblur="formatInputOtomatis(this, 'nama')" required>
               </div>
             </div>
           </div>
@@ -1250,61 +1343,23 @@
               <div class="pc-klinis-diag">
                 <label style="margin-top:0">Diagnosa</label>
                 <div class="suggest-wrap">
-                  <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onblur="tutupSugestiDelay('diagnosa')" required>
+                  <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onblur="tutupSugestiDelay('diagnosa'); formatInputOtomatis(this, 'medis')" required>
                   <div id="diagnosaSuggestBox" class="suggest-list"></div>
                 </div>
               </div>
               <div>
-                <label>Tindakan Operasi</label>
+                <label style="margin-top:0">Tindakan Operasi</label>
                 <div class="suggest-wrap">
-                  <input type="text" id="tindakanOp" placeholder="Jenis tindakan operasi" autocomplete="off" oninput="tampilkanSugesti('tindakanOp')" onfocus="tampilkanSugesti('tindakanOp')" onblur="tutupSugestiDelay('tindakanOp')" required>
+                  <input type="text" id="tindakanOp" placeholder="Jenis tindakan operasi" autocomplete="off" oninput="tampilkanSugesti('tindakanOp')" onfocus="tampilkanSugesti('tindakanOp')" onblur="tutupSugestiDelay('tindakanOp'); formatInputOtomatis(this, 'medis')" required>
                   <div id="tindakanOpSuggestBox" class="suggest-list"></div>
                 </div>
               </div>
               <div>
-                <label>Tindakan Anestesi <span id="anestesiSuggestHint" style="display:none;font-size:10.5px;font-weight:700;color:#047857;margin-left:4px;"></span></label>
+                <label style="margin-top:0">Tindakan Anestesi <span id="anestesiSuggestHint" style="display:none;font-size:10.5px;font-weight:700;color:#047857;margin-left:4px;"></span></label>
                 <select id="tindakanAnestesi" onchange="tandaiAnestesiManual(); onTindakanAnestesiChange();"><option>GA (LMA)</option><option>GA (Intubasi)</option><option>Spinal Anestesi</option><option>TIVA</option><option>Epidural</option><option>TSA</option><option>Lokal</option></select>
               </div>
             </div>
-            <div id="lokalHint" style="display:none;margin-top:7px;padding:7px 10px;border-radius:8px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11.5px;font-weight:700;">
-              ℹ️ Tindakan <b>Lokal</b>: otomatis hanya masuk ke <b>Laporan Mutu Pelayanan Bedah</b> (dikecualikan dari Laporan Anestesi).
-            </div>
-            <div class="grid-3" style="margin-top:7px;">
-              <div>
-                <label style="margin-top:0">DPJP Bedah</label>
-                <select id="dpjpBedah" onchange="simpanPreferensi()">
-                  <option value="dr. Zulfikar Anwar, SpB">dr. Zulfikar Anwar, SpB (Bedah Umum)</option>
-                  <option value="dr. Andri Adinata, SpB">dr. Andri Adinata, SpB (Bedah Umum)</option>
-                  <option value="dr. Oyon Istanbul, SpB-Onk">dr. Oyon Istanbul, SpB-Onk (Bedah Onkologi)</option>
-                  <option value="dr. Nico Pulendra, SpOG">dr. Nico Pulendra, SpOG (Obgyn)</option>
-                  <option value="dr. Fahmi Kurniawan, SpOG">dr. Fahmi Kurniawan, SpOG (Obgyn)</option>
-                  <option value="dr. Asoly, SpOG">dr. Asoly, SpOG (Obgyn)</option>
-                  <option value="dr. Yulia, SpTHT">dr. Yulia, SpTHT (THT)</option>
-                  <option value="dr. Anchi, SpM">dr. Anchi, SpM (Mata)</option>
-                  <option value="dr. Damai, SpKK">dr. Damai, SpKK (Kulit &amp; Kelamin)</option>
-                </select>
-              </div>
-              <div>
-                <label style="margin-top:0">Asisten Bedah</label>
-                <input type="text" id="asistenBedah" list="perawatIbsList" placeholder="Nama asisten..." value="-" oninput="simpanPreferensi()">
-              </div>
-              <div>
-                <label style="margin-top:0">Perawat Instrumen</label>
-                <input type="text" id="instrumentBedah" list="perawatIbsList" placeholder="Nama instrumen..." value="-" oninput="simpanPreferensi()">
-              </div>
-            </div>
-            <datalist id="perawatIbsList">
-              <option value="Ardi Dwi Saputra, S.Kep">
-              <option value="Lili Susiati, S.Kep., Ners">
-              <option value="Antika Andriani, Am.Keb">
-              <option value="Budi Utomo, A.Md.Kep">
-              <option value="Ricky Ariando, S.Kep">
-              <option value="Rut Rindang Kasih, S.Tr.Keb">
-              <option value="Agung Mukti Akhara, A.Md.Kep">
-              <option value="Destri Karolina, Am.Kep">
-              <option value="Novan Irawan, Am.Kep">
-              <option value="Gilang Saputra, S.Kep., Ners">
-            </datalist>
+            <div id="lokalHint" style="display:none;"></div>
           </div>
 
           <div class="card card-amber">
@@ -1951,19 +2006,75 @@
       hiddenUmur.value = formatted + ' (' + ageText + ')';
     }
 
+    function formatKapitalOtomatis_(str, mode) {
+      var s = String(str || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      var akronimMedis = {
+        'DM':1,'HT':1,'TB':1,'HIV':1,'HBV':1,'HCV':1,'CKD':1,'CHF':1,'ACS':1,'STEMI':1,'NSTEMI':1,
+        'ISK':1,'BPH':1,'HIL':1,'HID':1,'HIS':1,'FAM':1,'STT':1,'KLL':1,'ORIF':1,'OREF':1,'TURP':1,
+        'SC':1,'GA':1,'LMA':1,'ETT':1,'TIVA':1,'IV':1,'USG':1,'CT':1,'MRI':1,'ICU':1,'NICU':1,'IGD':1,
+        'IBS':1,'PPOK':1,'COPD':1,'GERD':1,'APP':1,'CA':1,'OBG':1,'THT':1,'BNO':1,'IVP':1,'EKG':1,
+        'I':1,'II':1,'III':1,'V':1,'VI':1,'VII':1,'VIII':1,'IX':1,'X':1
+      };
+      var kataKecilNama = { 'bin':1, 'binti':1, 'bt':1 };
+      var kataKecilMedis = { 'dan':1, 'di':1, 'ke':1, 'dari':1, 'pada':1, 'dengan':1, 'atau':1, 'et':1 };
+      var words = s.split(' ');
+      return words.map(function(w, idx) {
+        if (!w) return '';
+        var low = w.toLowerCase();
+        if (mode === 'nama') {
+          if (idx === 0 && /^(tn|ny|an|nn|by)\.?$/i.test(w)) {
+            return low.charAt(0).toUpperCase() + low.charAt(1) + '.';
+          }
+          if (idx > 0 && kataKecilNama[low]) return low;
+          return w.split(/([-/()])/).map(function(part) {
+            if (!part || /^[-/()]$/.test(part)) return part;
+            var pLow = part.toLowerCase();
+            return pLow.charAt(0).toUpperCase() + pLow.slice(1);
+          }).join('');
+        }
+        if (idx > 0 && kataKecilMedis[low]) return low;
+        return w.split(/([-/()])/).map(function(part) {
+          if (!part || /^[-/()]$/.test(part)) return part;
+          var pUp = part.toUpperCase();
+          if (akronimMedis[pUp]) return pUp;
+          var pLow = part.toLowerCase();
+          return pLow.charAt(0).toUpperCase() + pLow.slice(1);
+        }).join('');
+      }).join(' ');
+    }
+
+    function formatInputOtomatis(el, mode) {
+      if (!el) return;
+      var formatted = formatKapitalOtomatis_(el.value, mode);
+      if (formatted && el.value !== formatted) {
+        el.value = formatted;
+      }
+      if (mode === 'nama' && typeof syncTombolSebutan === 'function') syncTombolSebutan();
+    }
+
     function kumpulkanData() {
       var ada = document.querySelector('input[name="catatan"]:checked').value === 'Ada';
+      var namaEl = document.getElementById('nama');
+      var diagEl = document.getElementById('diagnosa');
+      var opEl = document.getElementById('tindakanOp');
+      var namaVal = formatKapitalOtomatis_(namaEl.value, 'nama');
+      var diagVal = formatKapitalOtomatis_(diagEl.value, 'medis');
+      var opVal = formatKapitalOtomatis_(opEl.value, 'medis');
+      namaEl.value = namaVal;
+      diagEl.value = diagVal;
+      opEl.value = opVal;
       return {
         bulan: document.getElementById('bulan').value,
         tglHari: document.getElementById('tglHari').value,
         tahun: document.getElementById('tahun').value,
         tanggal: buatTanggalISO(),
         pembuatLaporan: document.getElementById('pembuatLaporan').value,
-        nama: document.getElementById('nama').value.trim(),
+        nama: namaVal,
         umur: document.getElementById('umur').value.trim(),
         rm: document.getElementById('rm').value.trim(),
-        diagnosa: document.getElementById('diagnosa').value.trim(),
-        tindakanOp: document.getElementById('tindakanOp').value.trim(),
+        diagnosa: diagVal,
+        tindakanOp: opVal,
         tindakanAnestesi: document.getElementById('tindakanAnestesi').value,
         ind1: ada && document.getElementById('c1').checked ? 0 : 1,
         ind2: ada && document.getElementById('c2').checked ? 0 : 1,
@@ -2066,8 +2177,10 @@
           waBtn.href = buatLinkWhatsApp(snapshot);
           waBtn.style.display = 'block';
           tambahKeSugestiLokal(snapshot.diagnosa, snapshot.tindakanOp, snapshot.tindakanAnestesi);
+          window._localInputSeq = (window._localInputSeq || 0) + 1;
           var tempList = Array.isArray(allPatientsCache) ? allPatientsCache.slice() : [];
           tempList.unshift({
+            localSeq: Date.now() + window._localInputSeq,
             bulan: snapshot.bulan,
             tahun: snapshot.tahun,
             tanggalISO: snapshot.tanggal,
@@ -2271,6 +2384,25 @@
       return escapeHtml(formatted);
     }
 
+    function renderKopDanJudulHtml_(judulLaporan, periodeText, extraHtml) {
+      return '<div class="kop-resmi">' +
+          '<img class="kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
+          '<div class="kop-tengah">' +
+            '<div class="kop-pemkab">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
+            '<div class="kop-rsud">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
+            '<div class="kop-alamat">Jl. Palembang – Jambi Km. 117, Kel. Lilin Jaya, Kec. Sungai Lilin, Kab. Musi Banyuasin 30755</div>' +
+            '<div class="kop-kontak">Telp. 0811-7878-505 • E-mail: rsudsungaililinmuba@gmail.com / sungaililinhospital@gmail.com</div>' +
+          '</div>' +
+          '<img class="kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
+        '</div>' +
+        '<div class="rpt-judul-wrap">' +
+          '<div class="rpt-judul-main">' + escapeHtml(judulLaporan) + '</div>' +
+          '<div class="rpt-judul-sub">Instalasi Ruang Operasi</div>' +
+          '<div class="rpt-judul-periode">' + escapeHtml(periodeText) + '</div>' +
+          (extraHtml || '') +
+        '</div>';
+    }
+
     function renderPratinjauBulan(res) {
       var bulanTitle = res.bulan ? (res.bulan.charAt(0).toUpperCase() + res.bulan.slice(1).toLowerCase()) : '';
       var totalRows = res.rows ? res.rows.length : 0;
@@ -2302,26 +2434,11 @@
       var nipText = (res.nip && res.nip !== '-') ? ('NIP. ' + res.nip) : '';
 
       document.getElementById('printPreviewArea').innerHTML = '<div class="zoom-stage"><div class="a4-landscape">' +
-        '<div class="rpt-sheet-banner">' +
-          '<img class="rpt-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
-          '<div class="rpt-kop-text">' +
-            '<div class="b0">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
-            '<div class="b1">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-            '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN PELAYANAN ANESTESIOLOGI DAN TERAPI INTENSIF</div>' +
-            '<div class="b3">Instalasi Ruang Operasi • Periode ' + bulanTitle + ' ' + res.tahun + '</div>' +
-          '</div>' +
-          '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
-        '</div>' +
+        renderKopDanJudulHtml_('Laporan Pelayanan Anestesi dan Mutu Keselamatan Pasien', 'Periode ' + bulanTitle + ' ' + res.tahun) +
         '<div class="rpt-top-grid">' +
-          '<table class="rpt-info-tbl">' +
-            '<tr><td class="lbl">Bulan</td><td colspan="2">' + bulanTitle + '</td></tr>' +
-            '<tr><td class="lbl">Tahun</td><td colspan="2">' + res.tahun + '</td></tr>' +
-            '<tr><td class="lbl">Pembuat Laporan</td><td colspan="2">' + res.pembuat + '</td></tr>' +
-            '<tr><td class="lbl">NIP</td><td colspan="2">' + (res.nip && res.nip !== '-' ? res.nip : '-') + '</td></tr>' +
-            '<tr><td class="lbl">Total Pasien / Bulan</td><td style="text-align:center;font-weight:700;">' + res.stats.total + '</td><td>Pasien</td></tr>' +
-          '</table>' +
           '<div class="rpt-ket-box">' +
             '<div class="rpt-ket-box-hdr">KETERANGAN SKOR &amp; GRAFIK CAPAIAN 7 INDIKATOR MUTU PELAYANAN ANESTESI</div>' +
+            '<div class="rpt-ket-pembuat"><span>Pembuat Laporan: <b>' + escapeHtml(res.pembuat || '-') + '</b></span></div>' +
             '<div class="rpt-ket-inner">' +
               '<table class="rpt-ket-tbl" style="font-size:7.4px;">' +
                 '<tbody>' +
@@ -2678,16 +2795,7 @@
 
       document.getElementById('tahunanContent').innerHTML =
         '<div class="annual-sheet">' +
-          '<div class="annual-banner">' +
-            '<img class="annual-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
-            '<div class="annual-kop-center">' +
-              '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN ANESTESIOLOGI — TAHUN ' + res.tahun + '</h2>' +
-              '<p>Instalasi Ruang Operasi • Rekapitulasi 7 Indikator Mutu Pelayanan Anestesi dan Tren Bulanan</p>' +
-              '<div style="margin-top:4px;"><span class="annual-pill ' + statusCls + '">' + statusText + '</span></div>' +
-            '</div>' +
-            '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
-          '</div>' +
+          renderKopDanJudulHtml_('Laporan Pelayanan Anestesi dan Mutu Keselamatan Pasien', 'Periode Tahun ' + res.tahun, '<div style="margin-top:4px;"><span class="annual-pill ' + statusCls + '">' + statusText + '</span></div>') +
           '<div class="kpi-grid-4">' +
             '<div class="kpi-card" style="border-top-color:#0284c7;">' +
               '<div class="kpi-label">Total Pasien Operasi</div>' +
@@ -2941,13 +3049,19 @@
         return;
       }
       arr.sort(function(a, b) {
-        var da = String(a.tanggalISO || '');
-        var db = String(b.tanggalISO || '');
-        if (da !== db) return db.localeCompare(da);
+        var seqA = Number(a.localSeq) || 0;
+        var seqB = Number(b.localSeq) || 0;
+        if (seqA !== seqB) return seqB - seqA;
+        var ya = Number(a.tahun) || 0;
+        var yb = Number(b.tahun) || 0;
+        if (ya !== yb) return yb - ya;
         var ma = BULAN_ORDER.indexOf(String(a.bulan || '').toUpperCase());
         var mb = BULAN_ORDER.indexOf(String(b.bulan || '').toUpperCase());
         if (ma !== mb) return mb - ma;
-        return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0);
+        var ra = Number(a.row) || Number(a.rowIndex) || 0;
+        var rb = Number(b.row) || Number(b.rowIndex) || 0;
+        if (ra !== rb) return rb - ra;
+        return String(b.tanggalISO || '').localeCompare(String(a.tanggalISO || ''));
       });
       var top10 = arr.slice(0, 10);
       recentRowsCache = top10;
@@ -3980,26 +4094,11 @@
       var nipText = (res.nip && res.nip !== '-') ? ('NIP. ' + res.nip) : '';
 
       area.innerHTML = '<div class="zoom-stage"><div class="a4-landscape">' +
-        '<div class="rpt-sheet-banner">' +
-          '<img class="rpt-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
-          '<div class="rpt-kop-text">' +
-            '<div class="b0">PEMERINTAH KABUPATEN MUSI BANYUASIN</div>' +
-            '<div class="b1">RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-            '<div class="b2">LAPORAN MUTU KESELAMATAN PASIEN PELAYANAN BEDAH</div>' +
-            '<div class="b3">Instalasi Ruang Operasi • Periode ' + escapeHtml(bulanTitle) + ' ' + escapeHtml(res.tahun) + '</div>' +
-          '</div>' +
-          '<img class="rpt-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
-        '</div>' +
+        renderKopDanJudulHtml_('Laporan Pelayanan Bedah dan Mutu Keselamatan Pasien', 'Periode ' + bulanTitle + ' ' + res.tahun) +
         '<div class="rpt-top-grid">' +
-          '<table class="rpt-info-tbl">' +
-            '<tr><td class="lbl">Bulan</td><td colspan="2">' + escapeHtml(bulanTitle) + '</td></tr>' +
-            '<tr><td class="lbl">Tahun</td><td colspan="2">' + escapeHtml(res.tahun) + '</td></tr>' +
-            '<tr><td class="lbl">Pembuat Laporan</td><td colspan="2">' + escapeHtml(res.pembuat || '-') + '</td></tr>' +
-            '<tr><td class="lbl">NIP</td><td colspan="2">' + escapeHtml(res.nip && res.nip !== '-' ? res.nip : '-') + '</td></tr>' +
-            '<tr><td class="lbl">Total Pasien / Bulan</td><td style="text-align:center;font-weight:700;">' + st.total + '</td><td>Pasien</td></tr>' +
-          '</table>' +
           '<div class="rpt-ket-box">' +
             '<div class="rpt-ket-box-hdr">KETERANGAN SKOR &amp; GRAFIK CAPAIAN 5 INDIKATOR MUTU PELAYANAN BEDAH</div>' +
+            '<div class="rpt-ket-pembuat"><span>Pembuat Laporan: <b>' + escapeHtml(res.pembuat || '-') + '</b></span></div>' +
             '<div class="rpt-ket-inner">' +
               '<table class="rpt-ket-tbl" style="font-size:7.4px;">' +
                 '<tbody>' +
@@ -4276,16 +4375,7 @@
 
       document.getElementById('tahunanContent').innerHTML =
         '<div class="annual-sheet">' +
-          '<div class="annual-banner">' +
-            '<img class="annual-kop-logo" src="' + MUBA_LOGO_URL + '" alt="Logo Kabupaten Musi Banyuasin" onerror="this.style.visibility=\'hidden\'">' +
-            '<div class="annual-kop-center">' +
-              '<div class="ak0">PEMERINTAH KABUPATEN MUSI BANYUASIN • RUMAH SAKIT UMUM DAERAH SUNGAI LILIN</div>' +
-              '<h2>LAPORAN TAHUNAN MUTU KESELAMATAN PASIEN PELAYANAN BEDAH — TAHUN ' + escapeHtml(res.tahun) + '</h2>' +
-              '<p>Instalasi Ruang Operasi • Rekapitulasi 5 Indikator Mutu Pelayanan Bedah dan Tren Bulanan</p>' +
-              '<div style="margin-top:4px;"><span class="annual-pill ' + statusCls + '">' + statusText + '</span></div>' +
-            '</div>' +
-            '<img class="annual-kop-logo" src="' + RSUD_LOGO_DATA_URI + '" alt="Logo RSUD Sungai Lilin">' +
-          '</div>' +
+          renderKopDanJudulHtml_('Laporan Pelayanan Bedah dan Mutu Keselamatan Pasien', 'Periode Tahun ' + res.tahun, '<div style="margin-top:4px;"><span class="annual-pill ' + statusCls + '">' + statusText + '</span></div>') +
           '<div class="kpi-grid-4">' +
             '<div class="kpi-card" style="border-top-color:#0284c7;">' +
               '<div class="kpi-label">Total Pasien Operasi</div>' +
