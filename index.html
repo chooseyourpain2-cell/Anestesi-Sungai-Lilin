@@ -222,7 +222,7 @@
       #pane-input .input-col-main select { padding: 5.5px 8px; margin-top: 2px; font-size: 12.5px; }
       #pane-input .pc-grid-jadwal { grid-template-columns: 1fr 0.6fr 0.7fr 1.6fr; gap: 8px; }
       #pane-input .pc-jadwal-pelapor { grid-column: auto; }
-      #pane-input .pc-grid-identitas { display: grid; grid-template-columns: 0.75fr 1.25fr 0.75fr; gap: 8px; align-items: end; }
+      #pane-input .pc-grid-identitas { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 8px; align-items: end; }
       #pane-input .pc-id-nama { grid-column: 1 / -1; order: 4; }
       #pane-input .pc-grid-klinis { grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 8px; }
       #pane-input .pc-klinis-diag { grid-column: auto; }
@@ -1314,13 +1314,6 @@
                   <input type="text" id="umurOtomatis" class="umur-kolom" placeholder="Umur" oninput="syncUmurGabungan()" required>
                 </div>
                 <input type="hidden" id="umur">
-              </div>
-              <div>
-                <label for="sifatOperasi" style="margin-top:0">Sifat Operasi</label>
-                <select id="sifatOperasi" onchange="simpanPreferensi()">
-                  <option value="Elektif">Elektif</option>
-                  <option value="Cito">Cito</option>
-                </select>
               </div>
               <div class="pc-id-nama">
                 <div class="nama-header" style="margin-top:4px;">
