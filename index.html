@@ -3297,12 +3297,20 @@
 
         if (/^(nama|pasien|nama pasien|px)$/.test(key)) {
           parsed.nama = val; usedSegments[idx] = true;
-        } else if (/^(rm|no\.?\s*rm|nomor\s*rm|rekam\s*medis|no\.?\s*rekam\s*medis|mr)$/.test(key)) {
-          var rmM = val.match(/\d{4,10}/);
-          parsed.rm = rmM ? rmM[0] : val; usedSegments[idx] = true;
+        } else if (/^(rm|no\.?\s*rm|nomor\s*rm|rekam\s*medis|no\.?\s*rekam\s*medis|mr|cm|no\.?\s*cm)$/.test(key)) {
+          var rmDigits = val.replace(/[.\s-]/g, '').match(/\d{4,10}/);
+          parsed.rm = rmDigits ? rmDigits[0] : val; usedSegments[idx] = true;
         } else if (/^(tgl\.?\s*lahir|tanggal\s*lahir|lahir|dob|ttl)$/.test(key)) {
           var dM = val.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-          if (dM) parsed.tglLahir = ('0' + dM[1]).slice(-2) + '-' + ('0' + dM[2]).slice(-2) + '-' + dM[3];
+          if (dM) {
+            parsed.tglLahir = ('0' + dM[1]).slice(-2) + '-' + ('0' + dM[2]).slice(-2) + '-' + dM[3];
+          } else {
+            var dTxt = val.match(/(\d{1,2})\s+(jan|januari|feb|februari|peb|mar|maret|apr|april|mei|jun|juni|jul|juli|agu|agt|agustus|sep|sept|september|okt|oktober|nov|nop|november|des|desember)\s+(\d{4})/i);
+            if (dTxt) {
+              var bI = bulanNames.indexOf(bulanAlias[dTxt[2].toLowerCase()] || '');
+              if (bI !== -1) parsed.tglLahir = ('0' + dTxt[1]).slice(-2) + '-' + ('0' + (bI + 1)).slice(-2) + '-' + dTxt[3];
+            }
+          }
           var uM = val.match(/(\d{1,3})\s*(th|thn|tahun|bln|bulan|hr|hari)/i);
           if (uM) parsed.umur = uM[1] + ' ' + (/bln|bulan/i.test(uM[2]) ? 'bln' : (/hr|hari/i.test(uM[2]) ? 'hr' : 'th'));
           usedSegments[idx] = true;
@@ -3513,7 +3521,7 @@
       }
 
       var aiTimeout = new Promise(function(_, reject) {
-        setTimeout(function() { reject(new Error('AI timeout')); }, 6000);
+        setTimeout(function() { reject(new Error('AI timeout')); }, 12000);
       });
 
       Promise.race([
