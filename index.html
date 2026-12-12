@@ -473,6 +473,55 @@
       font-size: 10.5px;
       white-space: nowrap;
     }
+    .batch-form-card.is-dup {
+      border-color: #f43f5e;
+      background: #fffafb;
+    }
+    .batch-dup-box {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #881337;
+    }
+    .batch-dup-title {
+      font-weight: 800;
+      color: #be123c;
+      margin-bottom: 4px;
+    }
+    .batch-dup-list {
+      color: #1e293b;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .batch-dup-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-dup-force {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-dup-skip {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .batch-chk-box {
       display: none;
       margin-top: 6px;
@@ -2495,14 +2544,16 @@
 
     function hapusItemBatch(idx) {
       batchQueueItems.splice(idx, 1);
-      if (batchQueueItems.length <= 1) {
-        if (batchQueueItems.length === 1) {
-          var sisa = batchQueueItems[0];
-          tutupBatchPanel();
-          terapkanHasilAnalisa_(sisa, '', '✏️ Sisa 1 laporan:');
-        } else {
-          tutupBatchPanel();
-        }
+      if (batchQueueItems.length === 0) {
+        tutupBatchPanel();
+        var stEl = document.getElementById('rawParseStatus');
+        if (stEl) { stEl.style.color = '#475569'; stEl.textContent = 'Semua kartu konfirmasi selesai diproses.'; }
+        return;
+      }
+      if (batchQueueItems.length === 1 && batchQueueItems[0]._status !== 'dup' && batchQueueItems[0]._status !== 'error') {
+        var sisa = batchQueueItems[0];
+        tutupBatchPanel();
+        terapkanHasilAnalisa_(sisa, '', '✏️ Sisa 1 laporan:');
         return;
       }
       renderBatchAntrean_(batchQueueItems, '');
@@ -2630,11 +2681,39 @@
         }).join('');
 
         var pelaporShort = String(it.pembuatLaporan || '').split(',')[0];
-        return '<div class="batch-form-card">' +
+        var isDupCard = (it._status === 'dup' && Array.isArray(it._dupMatches) && it._dupMatches.length > 0);
+        var isErrCard = (it._status === 'error' && it._errorMsg);
+        var dupBoxHtml = '';
+        if (isDupCard) {
+          var dupLines = it._dupMatches.map(function(g) {
+            return '• Baris ' + escapeHtml(g.baris) + ': <b>' + escapeHtml(g.nama || '-') + '</b> (RM: ' + escapeHtml(g.rm || '-') + ', Tgl Lahir/Umur: ' + escapeHtml(g.umur || '-') + ') — Cocok: <i>' + escapeHtml(g.alasan || '-') + '</i>';
+          }).join('<br>');
+          dupBoxHtml =
+            '<div class="batch-dup-box">' +
+              '<div class="batch-dup-title">⚠️ Terdeteksi Data Ganda di Tab ' + escapeHtml(it.bulan) + '</div>' +
+              '<div class="batch-dup-list">' + dupLines + '</div>' +
+              '<div style="font-size:10.5px;color:#64748b;margin-bottom:6px;">Silakan periksa/edit data di kartu ini, lalu pilih apakah tetap di-upload atau tidak:</div>' +
+              '<div class="batch-dup-actions">' +
+                '<button type="button" class="btn-dup-force" onclick="kirimSatuBatchItem(' + idx + ', true)">✅ Tetap Upload</button>' +
+                '<button type="button" class="btn-dup-skip" onclick="hapusItemBatch(' + idx + ')">✖ Jangan Upload</button>' +
+              '</div>' +
+            '</div>';
+        } else if (isErrCard) {
+          dupBoxHtml =
+            '<div class="batch-dup-box">' +
+              '<div class="batch-dup-title">⚠️ Gagal Upload: ' + escapeHtml(it._errorMsg) + '</div>' +
+              '<div class="batch-dup-actions">' +
+                '<button type="button" class="btn-dup-force" style="background:#0284c7;" onclick="kirimSatuBatchItem(' + idx + ', false)">🔄 Coba Upload Ulang</button>' +
+                '<button type="button" class="btn-dup-skip" onclick="hapusItemBatch(' + idx + ')">✖ Hapus Kartu</button>' +
+              '</div>' +
+            '</div>';
+        }
+        return '<div class="batch-form-card' + (isDupCard ? ' is-dup' : '') + '">' +
           '<div class="batch-form-card-head">' +
             '<label><input type="checkbox" ' + (it._checked ? 'checked' : '') + ' onchange="batchQueueItems[' + idx + ']._checked=this.checked"> Konfirmasi Kirim Pasien #' + (idx + 1) + '</label>' +
-            '<button type="button" class="btn-batch-close" onclick="hapusItemBatch(' + idx + ')">✖ Hapus</button>' +
+            '<button type="button" class="btn-batch-close" onclick="hapusItemBatch(' + idx + ')">✖ Jangan Upload</button>' +
           '</div>' +
+          dupBoxHtml +
 
           '<div class="batch-mini-bar" onclick="var el=document.getElementById(\'bJadwal_' + idx + '\');el.style.display=el.style.display===\'none\'?\'grid\':\'none\';">' +
             '<span id="bJadwalSummary_' + idx + '">📅 <b>' + escapeHtml(it.tglHari) + ' ' + escapeHtml(it.bulan) + ' ' + escapeHtml(it.tahun) + '</b> • ' + escapeHtml(pelaporShort) + '</span>' +
@@ -2771,6 +2850,85 @@
       };
     }
 
+    function validasiPayloadBatch_(p) {
+      var kurang = [];
+      var namaTanpaSebutan = String(p.nama || '').replace(/^(tn\.?|ny\.?|an\.?|nn\.?|by\.?)\s*/i, '').trim();
+      if (!p.rm) kurang.push('RM');
+      if (!namaTanpaSebutan) kurang.push('Nama');
+      if (!p.umur) kurang.push('Tgl Lahir/Umur');
+      if (!p.diagnosa) kurang.push('Diagnosa');
+      if (!p.tindakanOp) kurang.push('Tindakan Op');
+      return kurang;
+    }
+
+    async function kirimSatuBatchItem(idx, forceUpload) {
+      var it = batchQueueItems[idx];
+      if (!it) return;
+      var payload = bangunkanPayloadDariItem_(it);
+      var kurang = validasiPayloadBatch_(payload);
+      if (kurang.length) {
+        alert('Pasien #' + (idx + 1) + ' belum lengkap. Mohon isi: ' + kurang.join(', '));
+        return;
+      }
+      var stEl = document.getElementById('rawParseStatus');
+      if (stEl) {
+        stEl.style.color = '#0369a1';
+        stEl.textContent = '🚀 Mengupload ' + (payload.nama || 'pasien') + '...';
+      }
+      try {
+        if (navigator.onLine) {
+          var res = await callApiPost({ action: 'simpan', data: payload, force: Boolean(forceUpload) });
+          if (res && res.duplicate) {
+            it._status = 'dup';
+            it._dupMatches = res.matches || [];
+            renderBatchAntrean_(batchQueueItems, '');
+            if (stEl) {
+              stEl.style.color = '#be123c';
+              stEl.textContent = '⚠️ ' + payload.nama + ' terdeteksi data ganda. Pilih Tetap Upload atau Jangan Upload pada kartunya.';
+            }
+            return;
+          }
+        } else {
+          simpanKeAntreanOffline(payload);
+        }
+
+        if (typeof tambahKeSugestiLokal === 'function') {
+          tambahKeSugestiLokal(payload.diagnosa, payload.tindakanOp, payload.tindakanAnestesi);
+        }
+        printReportCache = {};
+        annualReportCache = {};
+        printBedahCache = {};
+        annualBedahCache = {};
+        allPatientsCache = null;
+
+        batchQueueItems.splice(idx, 1);
+        if (batchQueueItems.length === 0) {
+          tutupBatchPanel();
+          if (stEl) {
+            stEl.style.color = '#15803d';
+            stEl.textContent = '✅ ' + payload.nama + ' berhasil di-upload! Semua antrean selesai.';
+          }
+        } else {
+          renderBatchAntrean_(batchQueueItems, '');
+          if (stEl) {
+            stEl.style.color = '#15803d';
+            stEl.textContent = '✅ ' + payload.nama + ' berhasil di-upload. Sisa ' + batchQueueItems.length + ' kartu menunggu konfirmasi.';
+          }
+        }
+        if (typeof muatSemuaPasienBackground === 'function') {
+          muatSemuaPasienBackground(true);
+        }
+      } catch (err) {
+        it._status = 'error';
+        it._errorMsg = (err && err.message) ? err.message : 'Gagal mengirim';
+        renderBatchAntrean_(batchQueueItems, '');
+        if (stEl) {
+          stEl.style.color = '#be123c';
+          stEl.textContent = '❌ Gagal upload ' + payload.nama + ': ' + it._errorMsg;
+        }
+      }
+    }
+
     async function kirimBatchLaporan() {
       var terpilih = [];
       batchQueueItems.forEach(function(it, idx) {
@@ -2784,13 +2942,7 @@
       var masalahValidasi = [];
       terpilih.forEach(function(entry) {
         var p = bangunkanPayloadDariItem_(entry.item);
-        var kurang = [];
-        var namaTanpaSebutan = p.nama.replace(/^(tn\.?|ny\.?|an\.?|nn\.?|by\.?)\s*/i, '').trim();
-        if (!p.rm) kurang.push('RM');
-        if (!namaTanpaSebutan) kurang.push('Nama');
-        if (!p.umur) kurang.push('Tgl Lahir/Umur');
-        if (!p.diagnosa) kurang.push('Diagnosa');
-        if (!p.tindakanOp) kurang.push('Tindakan Op');
+        var kurang = validasiPayloadBatch_(p);
         if (kurang.length) masalahValidasi.push('Pasien #' + entry.no + ' (' + (p.nama || 'tanpa nama') + '): belum isi ' + kurang.join(', '));
       });
       if (masalahValidasi.length) {
@@ -2803,7 +2955,7 @@
       if (btn) { btn.disabled = true; }
 
       var sukses = 0;
-      var dilewati = 0;
+      var jumlahGanda = 0;
       var gagal = [];
       for (var i = 0; i < terpilih.length; i++) {
         var entry = terpilih[i];
@@ -2817,52 +2969,61 @@
           if (navigator.onLine) {
             var res = await callApiPost({ action: 'simpan', data: payload, force: false });
             if (res && res.duplicate) {
-              var lanjut = confirm('⚠️ Pasien #' + entry.no + ' (' + payload.nama + ', RM ' + payload.rm + ') terdeteksi mirip data yang sudah ada di tab ' + payload.bulan + '. Tetap simpan?');
-              if (lanjut) {
-                await callApiPost({ action: 'simpan', data: payload, force: true });
-                sukses++;
-              } else {
-                dilewati++;
-              }
+              entry.item._status = 'dup';
+              entry.item._dupMatches = res.matches || [];
+              jumlahGanda++;
             } else {
+              entry.item._sent = true;
               sukses++;
+              if (typeof tambahKeSugestiLokal === 'function') {
+                tambahKeSugestiLokal(payload.diagnosa, payload.tindakanOp, payload.tindakanAnestesi);
+              }
             }
           } else {
             simpanKeAntreanOffline(payload);
+            entry.item._sent = true;
             sukses++;
           }
         } catch (err) {
-          gagal.push('Pasien #' + entry.no + ': ' + (err && err.message ? err.message : 'Gagal'));
+          entry.item._status = 'error';
+          entry.item._errorMsg = (err && err.message) ? err.message : 'Gagal';
+          gagal.push('Pasien #' + entry.no + ': ' + entry.item._errorMsg);
         }
       }
 
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = '🚀 Kirim Semua Terpilih (' + terpilih.length + ')';
-      }
-      if (stEl) {
-        if (gagal.length === 0) {
-          stEl.style.color = '#15803d';
-          stEl.textContent = '✅ Selesai: ' + sukses + ' pasien terkirim' + (dilewati ? (', ' + dilewati + ' dilewati (ganda)') : '') + '!';
-          tutupBatchPanel();
-        } else {
-          stEl.style.color = '#b45309';
-          stEl.textContent = '⚠️ Terkirim ' + sukses + '/' + terpilih.length + '. Gagal: ' + gagal.join('; ');
-        }
-      }
+      // Hapus pasien yang sudah berhasil terkirim dari antrean; sisakan yang ganda/gagal/belum dicentang
+      batchQueueItems = batchQueueItems.filter(function(it) { return !it._sent; });
+
       if (sukses > 0) {
-        terpilih.forEach(function(entry) {
-          var p = bangunkanPayloadDariItem_(entry.item);
-          if (typeof tambahKeSugestiLokal === 'function') {
-            tambahKeSugestiLokal(p.diagnosa, p.tindakanOp, p.tindakanAnestesi);
-          }
-        });
         printReportCache = {};
         annualReportCache = {};
         printBedahCache = {};
         annualBedahCache = {};
         allPatientsCache = null;
       }
+
+      if (batchQueueItems.length === 0) {
+        tutupBatchPanel();
+        if (stEl) {
+          stEl.style.color = '#15803d';
+          stEl.textContent = '✅ Selesai: semua ' + sukses + ' pasien berhasil di-upload ke Spreadsheet!';
+        }
+      } else {
+        renderBatchAntrean_(batchQueueItems, '');
+        if (stEl) {
+          if (jumlahGanda > 0) {
+            stEl.style.color = '#be123c';
+            stEl.textContent = '⚠️ ' + (sukses ? (sukses + ' terkirim, ') : '') + jumlahGanda + ' pasien terdeteksi data ganda. Periksa/edit kartu bertanda merah lalu pilih Tetap Upload atau Jangan Upload.';
+          } else if (gagal.length > 0) {
+            stEl.style.color = '#b45309';
+            stEl.textContent = '⚠️ Terkirim ' + sukses + '/' + terpilih.length + '. Gagal: ' + gagal.join('; ');
+          } else {
+            stEl.style.color = '#15803d';
+            stEl.textContent = '✅ ' + sukses + ' pasien terkirim. Sisa ' + batchQueueItems.length + ' kartu belum dicentang.';
+          }
+        }
+      }
+
       if (typeof muatSemuaPasienBackground === 'function') {
         muatSemuaPasienBackground(true);
       }
