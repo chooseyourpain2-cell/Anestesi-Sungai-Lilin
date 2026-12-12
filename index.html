@@ -2671,78 +2671,514 @@
       }
     }
 
+    function terapkanHasilAnalisa_(parsed, raw, modeLabel) {
+      var stEl = document.getElementById('rawParseStatus');
+      var filled = [];
+      var bulanNames = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      var p = parsed || {};
+
+      var tglOpObj = p.tglOp || null;
+      if (!tglOpObj && p.tanggalOp) {
+        var opM = String(p.tanggalOp).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (opM) tglOpObj = { dd: parseInt(opM[1], 10), mm: parseInt(opM[2], 10), yyyy: parseInt(opM[3], 10) };
+      }
+
+      if (tglOpObj) {
+        var bName = bulanNames[tglOpObj.mm - 1];
+        if (bName) { document.getElementById('bulan').value = bName; filled.push('Bulan'); }
+        document.getElementById('tglHari').value = tglOpObj.dd; filled.push('Tanggal');
+        var thnEl = document.getElementById('tahun');
+        if ([].slice.call(thnEl.options).some(function(o){ return o.value === String(tglOpObj.yyyy); })) {
+          thnEl.value = String(tglOpObj.yyyy);
+        }
+        simpanPreferensi();
+      }
+      if (p.pembuat) {
+        var pmEl = document.getElementById('pembuatLaporan');
+        var pmLow = String(p.pembuat).toLowerCase();
+        for (var pi = 0; pi < pmEl.options.length; pi++) {
+          if (pmEl.options[pi].value.toLowerCase().indexOf(pmLow) !== -1) {
+            pmEl.selectedIndex = pi;
+            simpanPreferensi();
+            filled.push('Pelapor');
+            break;
+          }
+        }
+      }
+      if (p.rm) {
+        var rmClean = String(p.rm).replace(/\D/g, '') || String(p.rm).trim();
+        document.getElementById('rm').value = rmClean;
+        filled.push('No. RM');
+      }
+      if (p.nama) {
+        document.getElementById('nama').value = formatKapitalOtomatis_(p.nama, 'nama');
+        if (typeof syncTombolSebutan === 'function') syncTombolSebutan();
+        filled.push('Nama');
+      }
+      if (p.tglLahir) {
+        var dM = String(p.tglLahir).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        var tglLahirVal = dM ? (('0' + dM[1]).slice(-2) + '-' + ('0' + dM[2]).slice(-2) + '-' + dM[3]) : String(p.tglLahir).trim();
+        var tglLahirEl = document.getElementById('tglLahirInput');
+        tglLahirEl.value = tglLahirVal;
+        formatDanHitungUmur(tglLahirEl);
+        filled.push('Tgl Lahir/Umur');
+      } else if (p.umur) {
+        document.getElementById('tglLahirInput').value = '';
+        var uEl = document.getElementById('umurOtomatis');
+        uEl.value = String(p.umur).trim();
+        uEl.className = 'umur-kolom filled';
+        syncUmurGabungan();
+        filled.push('Umur');
+      }
+      if (p.diagnosa) {
+        document.getElementById('diagnosa').value = formatKapitalOtomatis_(p.diagnosa, 'medis');
+        filled.push('Diagnosa');
+      }
+      if (p.tindakanOp) {
+        document.getElementById('tindakanOp').value = formatKapitalOtomatis_(p.tindakanOp, 'medis');
+        filled.push('Tindakan Op');
+      }
+      if (p.tindakanAnestesi) {
+        var anEl = document.getElementById('tindakanAnestesi');
+        var hasOpt = [].slice.call(anEl.options).some(function(o){ return o.value === p.tindakanAnestesi; });
+        if (hasOpt) {
+          anEl.value = p.tindakanAnestesi;
+          if (typeof onTindakanAnestesiChange === 'function') onTindakanAnestesiChange();
+          filled.push('Anestesi');
+        }
+      } else if (p.tindakanOp && typeof cekAutoAnestesiDariOp === 'function') {
+        cekAutoAnestesiDariOp(p.tindakanOp);
+      }
+
+      var allCodes = ['c1','c2','c3','c4','c5','c6','c7','b1','b2','b3','b4','b5'];
+      var adaMasalah = false;
+      if (Array.isArray(p.masalahMutu)) {
+        var issueSet = {};
+        p.masalahMutu.forEach(function(code) { issueSet[String(code).toLowerCase()] = true; });
+        allCodes.forEach(function(code) {
+          var chk = document.getElementById(code);
+          if (chk) {
+            var hit = !!issueSet[code];
+            chk.checked = hit;
+            if (hit) adaMasalah = true;
+          }
+        });
+      } else {
+        var lowRaw = String(raw || '').toLowerCase();
+        var issueChecks = [
+          ['c1', /pra[-\s]?anestesi.*(tidak|belum|kurang)/i],
+          ['c2', /intra[-\s]?anestesi.*(tidak|belum|kurang)/i],
+          ['c3', /post[-\s]?anestesi.*(tidak|belum|kurang)/i],
+          ['c4', /konversi/i],
+          ['c5', /(sp\.?an|dokter anestesi).*(terlambat|>\s*30|tidak hadir)/i],
+          ['c6', /intubasi.*(3x|>=\s*3|>\s*2|ulang)/i],
+          ['c7', /(spinal|insersi).*(3x|>=\s*3|>\s*2|ulang)/i],
+          ['b1', /pra[-\s]?bedah.*(tidak|belum|kurang)/i],
+          ['b2', /penandaan.*(tidak|belum)/i],
+          ['b3', /(ssc|safety checklist).*(tidak|belum)/i],
+          ['b4', /diskrepensi/i],
+          ['b5', /dpjp.*(terlambat|>\s*30|tidak hadir)/i]
+        ];
+        issueChecks.forEach(function(pair) {
+          var chk = document.getElementById(pair[0]);
+          if (chk) {
+            var hit = pair[1].test(lowRaw);
+            chk.checked = hit;
+            if (hit) adaMasalah = true;
+          }
+        });
+      }
+      var radTarget = document.querySelector('input[name="catatan"][value="' + (adaMasalah ? 'Ada' : 'Tidak Ada') + '"]');
+      if (radTarget) {
+        radTarget.checked = true;
+        toggleChecklist();
+      }
+      if (adaMasalah) filled.push('Catatan Mutu');
+
+      if (stEl) {
+        if (filled.length) {
+          stEl.style.color = '#15803d';
+          stEl.textContent = (modeLabel ? modeLabel + ' ' : '✅ ') + 'Terisi otomatis: ' + filled.join(', ') + ' (kolom dibersihkan).';
+        } else {
+          stEl.style.color = '#b45309';
+          stEl.textContent = '⚠️ Pola data belum dikenali. Coba pisahkan dengan koma, garis miring (/), atau baris baru.';
+        }
+      }
+      return filled.length > 0;
+    }
+
+    function bersihkanHeaderWA_(ln) {
+      return String(ln || '')
+        .replace(/^\[\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s+\d{1,2}[.:]\d{2}(?:[.:]\d{2})?\]\s*[^:]{1,45}:\s*/i, '')
+        .replace(/^\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}[.:]\d{2}\s*-\s*[^:]{1,45}:\s*/i, '')
+        .trim();
+    }
+
+    function analisaSatuBlokLokal_(raw) {
+      var usedSegments = {};
+      var bulanNames = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      var bulanAlias = {
+        'jan':'JANUARI','januari':'JANUARI','feb':'FEBRUARI','februari':'FEBRUARI','peb':'FEBRUARI',
+        'mar':'MARET','maret':'MARET','apr':'APRIL','april':'APRIL','mei':'MEI','jun':'JUNI','juni':'JUNI',
+        'jul':'JULI','juli':'JULI','agu':'AGUSTUS','agt':'AGUSTUS','agustus':'AGUSTUS','sep':'SEPTEMBER','sept':'SEPTEMBER','september':'SEPTEMBER',
+        'okt':'OKTOBER','oktober':'OKTOBER','nov':'NOVEMBER','nop':'NOVEMBER','november':'NOVEMBER','des':'DESEMBER','desember':'DESEMBER'
+      };
+
+      var rawLines = String(raw || '').split(/\r?\n|\|/).map(function(s) { return bersihkanHeaderWA_(s); }).filter(Boolean);
+
+      // Gabungkan sub-baris bullet (- / *) ke dalam seksi aktif agar terapi/lab tidak bocor ke diagnosa
+      var lines = [];
+      var curSection = '';
+      var diagBullets = [];
+      var opBullets = [];
+      rawLines.forEach(function(ln) {
+        var low = ln.toLowerCase();
+        var isBullet = /^[-*•]\s+/.test(ln);
+        var mSec = ln.match(/^([A-Za-z0-9.\s\/]{1,32})\s*[:=]\s*(.*)$/);
+        if (!isBullet && mSec) {
+          var k = mSec[1].toLowerCase().replace(/\s+/g, ' ').trim();
+          var v = mSec[2].trim();
+          if (/^(therapi|terapi|obat|medication|tx)$/.test(k)) { curSection = 'terapi'; return; }
+          if (/^(pemeriksaan fisik|fisik|vital sign|ttv|pemeriksaan penunjang|penunjang|lab|laboratorium|riw|riwayat)$/.test(k)) { curSection = 'noise'; return; }
+          if (/^(dx|dx\/|diag|diagnosa|diagnosis|d\/g|dg|d\/k|dk|diagnosa kerja|diagnosa pre op|diagnosa pre-op|kesan|assessment|a)$/.test(k)) {
+            curSection = 'diagnosa';
+            if (v) diagBullets.push(v);
+            return;
+          }
+          if (/^(op|tindakan\s*op|tindakan\s*operasi|operasi|tindakan|tindakan\s*bedah|rencana|rencana\s*op|rencana\s*tindakan|plan|p|pro)$/.test(k)) {
+            curSection = 'op';
+            if (v) opBullets.push(v);
+            return;
+          }
+          curSection = '';
+          lines.push(ln);
+          return;
+        }
+        if (/^(pemeriksaan\s+(fisik|penunjang)|penunjang|laboratorium|therapi|terapi|riwayat|vital\s*sign|ttv)\b/i.test(low)) {
+          curSection = 'noise';
+          return;
+        }
+        if (isBullet) {
+          var itemTxt = ln.replace(/^[-*•]\s+/, '').trim();
+          if (curSection === 'terapi' || curSection === 'noise') return;
+          if (curSection === 'diagnosa') { diagBullets.push(itemTxt); return; }
+          if (curSection === 'op') { opBullets.push(itemTxt); return; }
+          if (/\b(po\.?|inj\.?|ivfd|nebu|tab|caps|syr|sucral|ketos|mp\b|rl\b|nacl|tpm|mg\b|gram\b|\dx\d|cdth)\b/i.test(itemTxt)) return;
+        } else {
+          curSection = '';
+        }
+        lines.push(ln);
+      });
+
+      var segments = [];
+      lines.forEach(function(ln) {
+        var hasLabel = /^[A-Za-z0-9.\s\/]{1,28}\s*[:=]/.test(ln);
+        if (!hasLabel && ln.indexOf('/') !== -1 && !/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(ln)) {
+          ln.split('/').forEach(function(p) { if (p.trim()) segments.push(p.trim()); });
+        } else if (!hasLabel && ln.indexOf(';') !== -1) {
+          ln.split(';').forEach(function(p) { if (p.trim()) segments.push(p.trim()); });
+        } else if (!hasLabel && ln.indexOf(',') !== -1 && !/^(tn|ny|an|nn|by)\.?/i.test(ln) && ln.split(',').length >= 3) {
+          ln.split(',').forEach(function(p) { if (p.trim()) segments.push(p.trim()); });
+        } else {
+          segments.push(ln);
+        }
+      });
+
+      var perbaikiTypoMedis = function(txt) {
+        return String(txt || '')
+          .replace(/\bdebridenent\b/gi, 'Debridement')
+          .replace(/\bdebridemen\b/gi, 'Debridement')
+          .replace(/\bheriorafi\b/gi, 'Herniorrhaphy')
+          .replace(/\bapendektomi\b/gi, 'Appendectomy')
+          .replace(/\s+/g, ' ').trim();
+      };
+
+      var bersihkanTindakan = function(txt) {
+        return perbaikiTypoMedis(String(txt || '')
+          .replace(/^(rencana\s+tindakan|rencana\s+op|rencana\s+operasi|rencana|pro|program|dilakukan|untuk)\s*[:\-]?\s*/i, '')
+          .trim());
+      };
+
+      var parsed = {
+        nama: '', rm: '', tglLahir: '', umur: '',
+        diagnosa: diagBullets.length ? perbaikiTypoMedis(diagBullets.join(' + ')) : '',
+        tindakanOp: opBullets.length ? bersihkanTindakan(opBullets.join(' + ')) : '',
+        tindakanAnestesi: '', tglOp: null, pembuat: ''
+      };
+
+      var isNoiseLine = function(txt) {
+        var s = String(txt || '').trim();
+        var low = s.toLowerCase();
+        if (!s) return true;
+        if (/^(selamat\s+(pagi|siang|sore|malam)|assalamu|izin\s+lapor|mohon\s+(izin|therapy|terapi|arahan|konsul)|terima\s*kasih|terimakasih|yth\b|dokter\b|pasien\s+ruangan)/i.test(low)) return true;
+        if (/^(pemeriksaan\s+(fisik|penunjang)|penunjang|laboratorium|lab|terapi|therapi|riwayat|riw|alergi|vital\s*sign|ttv|puasa|acc\b|konsul|status\b|alamat\b|pukul\b|jam\b|nama\s+(penanggung|pj|keluarga|dokter|dpjp|operator)|penanggung\s+jawab|pj\b)\b/i.test(low)) return true;
+        if (/^[*•-]?\s*(ivfd|infus|inj\b|ini\s+ats|ats\b|ranitidin|tranex|asam\s+traneksamat|ketorolac|keto\b|ceftriaxone|paracetamol|ondansetron|metronidazole|furosemide|omeprazole|pantoprazole|rl\b|nacl\b|po\.?\s+|nebu\b|sucral)/i.test(low)) return true;
+        if (/^(td|hr|nadi|rr|t|suhu|s|spo2|hb|ht|leukosit|leu|trombosit|plt|gds|gdp|sgot|sgpt|ur|ureum|cr|creatinin|na|k|cl|pt|aptt)\s*[:=]/i.test(low)) return true;
+        return false;
+      };
+
+      segments.forEach(function(seg, idx) {
+        var m = seg.match(/^([A-Za-z0-9.\s\/]{1,32})\s*[:=]\s*(.+)$/);
+        if (!m) return;
+        var key = m[1].toLowerCase().replace(/\s+/g, ' ').trim();
+        var val = m[2].trim();
+        if (!val) return;
+
+        if (/^(alamat|status|nama penanggung jawab|penanggung jawab|pj|pukul|jam|riw|riwayat|puasa|puasa mulai|td|hr|rr|t|s|n|spo2|hb|leukosit|trombosit|gds|therapi|terapi|acc|dpjp|operator)$/.test(key)) {
+          usedSegments[idx] = true;
+          return;
+        }
+
+        if (/^(nama|pasien|nama pasien|px)$/.test(key)) {
+          parsed.nama = val; usedSegments[idx] = true;
+        } else if (/^(rm|no\.?\s*rm|nomor\s*rm|rekam\s*medis|no\.?\s*rekam\s*medis|mr)$/.test(key)) {
+          var rmM = val.match(/\d{4,10}/);
+          parsed.rm = rmM ? rmM[0] : val; usedSegments[idx] = true;
+        } else if (/^(tgl\.?\s*lahir|tanggal\s*lahir|lahir|dob|ttl)$/.test(key)) {
+          var dM = val.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+          if (dM) parsed.tglLahir = ('0' + dM[1]).slice(-2) + '-' + ('0' + dM[2]).slice(-2) + '-' + dM[3];
+          var uM = val.match(/(\d{1,3})\s*(th|thn|tahun|bln|bulan|hr|hari)/i);
+          if (uM) parsed.umur = uM[1] + ' ' + (/bln|bulan/i.test(uM[2]) ? 'bln' : (/hr|hari/i.test(uM[2]) ? 'hr' : 'th'));
+          usedSegments[idx] = true;
+        } else if (/^(umur|usia)$/.test(key)) {
+          var uM2 = val.match(/(\d{1,3})\s*(th|thn|tahun|bln|bulan|hr|hari)?/i);
+          if (uM2) parsed.umur = uM2[1] + ' ' + (/bln|bulan/i.test(uM2[2] || '') ? 'bln' : (/hr|hari/i.test(uM2[2] || '') ? 'hr' : 'th'));
+          usedSegments[idx] = true;
+        } else if (/^(dx|dx\/|diag|diagnosa|diagnosis|d\/g|dg|d\/k|dk|diagnosa kerja|diagnosa pre op|diagnosa pre-op|kesan|assessment|a)$/.test(key)) {
+          if (!parsed.diagnosa) parsed.diagnosa = perbaikiTypoMedis(val); usedSegments[idx] = true;
+        } else if (/^(op|tindakan\s*op|tindakan\s*operasi|operasi|tindakan|tindakan\s*bedah|rencana|rencana\s*op|rencana\s*tindakan|plan|p|pro)$/.test(key)) {
+          if (!parsed.tindakanOp) parsed.tindakanOp = bersihkanTindakan(val); usedSegments[idx] = true;
+        } else if (/^(anestesi|tindakan\s*anestesi|jenis\s*anestesi|bius)$/.test(key)) {
+          parsed.tindakanAnestesi = val; usedSegments[idx] = true;
+        } else if (/^(tgl|tanggal|tgl\.?\s*op|tanggal\s*operasi|jadwal)$/.test(key)) {
+          var opM = val.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+          if (opM) parsed.tglOp = { dd: parseInt(opM[1], 10), mm: parseInt(opM[2], 10), yyyy: parseInt(opM[3], 10) };
+          usedSegments[idx] = true;
+        } else if (/^(pembuat|pelapor|penata|petugas)$/.test(key)) {
+          parsed.pembuat = val; usedSegments[idx] = true;
+        } else {
+          usedSegments[idx] = true;
+        }
+      });
+
+      var deteksiAnestesi = function(txt) {
+        var low = ' ' + String(txt || '').toLowerCase() + ' ';
+        if (/\bga\s*[-\/(]?\s*(intubasi|ett)\b|\bintubasi\b|\bett\b/.test(low)) return 'GA (Intubasi)';
+        if (/\bga\s*[-\/(]?\s*lma\b|\blma\b/.test(low)) return 'GA (LMA)';
+        if (/\bspinal\b|\bsab\b/.test(low)) return 'Spinal Anestesi';
+        if (/\btiva\b/.test(low)) return 'TIVA';
+        if (/\bepidural\b/.test(low)) return 'Epidural';
+        if (/\btsa\b/.test(low)) return 'TSA';
+        if (/\blokal\b|\blocal\b/.test(low)) return 'Lokal';
+        if (/\bga\b|\bgeneral\s*anestesi\b/.test(low)) return 'GA (LMA)';
+        return '';
+      };
+      if (parsed.tindakanAnestesi) {
+        var normAn = deteksiAnestesi(parsed.tindakanAnestesi);
+        if (normAn) parsed.tindakanAnestesi = normAn;
+      }
+
+      var nowYear = new Date().getFullYear();
+      var leftovers = [];
+      segments.forEach(function(seg, idx) {
+        if (usedSegments[idx]) return;
+        var s = seg.trim();
+        if (!s || isNoiseLine(s)) return;
+
+        if (/^(rencana|pro|program)\s+/i.test(s) && !parsed.tindakanOp) {
+          var cleanedOp = bersihkanTindakan(s);
+          if (cleanedOp) {
+            parsed.tindakanOp = cleanedOp;
+            return;
+          }
+        }
+
+        var dateMatches = s.match(/\b(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\b/g) || [];
+        dateMatches.forEach(function(dm) {
+          var p = dm.split(/[-\/]/);
+          var dd = parseInt(p[0], 10), mm = parseInt(p[1], 10), yyyy = parseInt(p[2], 10);
+          if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+            if (yyyy >= nowYear - 1 && !parsed.tglOp && (yyyy >= 2024)) {
+              parsed.tglOp = { dd: dd, mm: mm, yyyy: yyyy };
+            } else if (!parsed.tglLahir && yyyy >= 1900 && yyyy <= nowYear) {
+              parsed.tglLahir = ('0' + dd).slice(-2) + '-' + ('0' + mm).slice(-2) + '-' + yyyy;
+            }
+            s = s.replace(dm, ' ').trim();
+          }
+        });
+
+        var uMatch = s.match(/\(?\b(\d{1,3})\s*(th|thn|tahun|bln|bulan|hr|hari)\b\)?/i);
+        if (uMatch && !parsed.umur) {
+          parsed.umur = uMatch[1] + ' ' + (/bln|bulan/i.test(uMatch[2]) ? 'bln' : (/hr|hari/i.test(uMatch[2]) ? 'hr' : 'th'));
+          s = s.replace(uMatch[0], ' ').trim();
+        }
+
+        var rmMatch = s.match(/\b(?:no\.?\s*rm|rm)?\s*[:#]?\s*(\d{5,8})\b/i);
+        if (rmMatch && !parsed.rm) {
+          var cand = rmMatch[1];
+          if (!(cand.length === 4 && (cand.indexOf('19') === 0 || cand.indexOf('20') === 0))) {
+            parsed.rm = cand;
+            s = s.replace(rmMatch[0], ' ').trim();
+          }
+        }
+
+        var anOnly = deteksiAnestesi(s);
+        if (anOnly && s.replace(/\b(ga|lma|intubasi|ett|spinal|anestesi|tiva|epidural|tsa|lokal|sab)\b/gi, '').replace(/[^a-z0-9]/gi, '').length <= 2) {
+          if (!parsed.tindakanAnestesi) parsed.tindakanAnestesi = anOnly;
+          return;
+        }
+
+        if (!parsed.nama && /^(tn|ny|an|nn|by)\.?\s+[a-z]/i.test(s)) {
+          parsed.nama = s;
+          return;
+        }
+
+        var txtDate = s.match(/\b(\d{1,2})\s+(jan|januari|feb|februari|peb|mar|maret|apr|april|mei|jun|juni|jul|juli|agu|agt|agustus|sep|sept|september|okt|oktober|nov|nop|november|des|desember)\s+(\d{4})\b/i);
+        if (txtDate && !parsed.tglOp) {
+          var bIdx = bulanNames.indexOf(bulanAlias[txtDate[2].toLowerCase()] || '');
+          if (bIdx !== -1) {
+            parsed.tglOp = { dd: parseInt(txtDate[1], 10), mm: bIdx + 1, yyyy: parseInt(txtDate[3], 10) };
+            s = s.replace(txtDate[0], ' ').trim();
+          }
+        }
+
+        s = s.replace(/^[\s,\/-]+|[\s,\/-]+$/g, '').trim();
+        if (s && !isNoiseLine(s)) leftovers.push(s);
+      });
+
+      var opKeywords = /hernior|debrid|sctp|sectio|append|laparo|orif|oref|turp|tonsil|kuret|eksisi|ekstirp|mastekt|chole|nefrolit|fako|biopsi|insisi|amput|craniot|repair|aff\b|reseksi|angkat|jahit|circums|sirkum|sc\b/i;
+      var knownOpSet = {};
+      if (Array.isArray(tindakanOpSuggestList)) {
+        tindakanOpSuggestList.forEach(function(item) { knownOpSet[String(item.text || '').toLowerCase()] = true; });
+      }
+
+      leftovers.forEach(function(item) {
+        var low = item.toLowerCase();
+        if (!parsed.tindakanOp && (opKeywords.test(low) || knownOpSet[low])) {
+          parsed.tindakanOp = bersihkanTindakan(item);
+        } else if (!parsed.diagnosa && (low.indexOf('+') !== -1 || /fraktur|hernia|hil|ulkus|dm|ca\b|tumor|kista|app|g\d+p\d+|bsc|kll|stt|fam|bph|batu|abses|tonsilitis|hemoroid|ganglion|ckr|ckb|cks|vl\b|ve\b|regio|gout|aki\b|ppok/i.test(low))) {
+          parsed.diagnosa = perbaikiTypoMedis(item);
+        } else if (!parsed.nama && /^[a-z\s.']{3,40}$/i.test(item) && !/\d/.test(item) && item.split(/\s+/).length <= 4) {
+          parsed.nama = item;
+        } else if (!parsed.diagnosa) {
+          parsed.diagnosa = perbaikiTypoMedis(item);
+        } else if (!parsed.tindakanOp) {
+          parsed.tindakanOp = bersihkanTindakan(item);
+        }
+      });
+
+      return parsed;
+    }
+
+    function analisaLaporanLokal_(raw) {
+      var text = String(raw || '').trim();
+      if (!text) return [];
+      var lines = text.split(/\r?\n/);
+      var blocks = [];
+      var cur = [];
+      lines.forEach(function(ln) {
+        var cleaned = bersihkanHeaderWA_(ln);
+        var t = cleaned.trim();
+        var hasWaHeader = /^\[\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s+\d{1,2}[.:]\d{2}/.test(ln.trim());
+        if (/^[-=]{3,}$/.test(t)) {
+          if (cur.length) { blocks.push(cur.join('\n')); cur = []; }
+          return;
+        }
+        var isNewStart = hasWaHeader ||
+                         /^(selamat\s+(pagi|siang|sore|malam)|assalamu|pasien\s+\d+|\d+\.)/i.test(t) ||
+                         (/^(nama|pasien|nama pasien)\s*[:=]/i.test(t) && cur.some(function(x){ return /^(nama|pasien|nama pasien)\s*[:=]/i.test(bersihkanHeaderWA_(x)); }));
+        if (isNewStart && cur.length > 0 && cur.some(function(x){ return /\S/.test(x); })) {
+          blocks.push(cur.join('\n'));
+          cur = [ln];
+        } else {
+          cur.push(ln);
+        }
+      });
+      if (cur.length) blocks.push(cur.join('\n'));
+
+      var out = [];
+      blocks.forEach(function(blk) {
+        var p = analisaSatuBlokLokal_(blk);
+        if (p && (p.nama || p.rm || p.diagnosa || p.tindakanOp)) out.push(p);
+      });
+      return out.length ? out : [analisaSatuBlokLokal_(text)];
+    }
+
+    var lastAnalyzeToken = 0;
+
     function analisaDanIsiOtomatis() {
       var rawEl = document.getElementById('rawLaporanInput');
       var stEl = document.getElementById('rawParseStatus');
-      var btnEl = document.getElementById('btnAnalisaLaporan');
       var raw = rawEl ? String(rawEl.value || '').trim() : '';
       if (!raw) {
         if (stEl) { stEl.style.color = '#be123c'; stEl.textContent = '⚠️ Tempelkan teks laporan pasien terlebih dahulu.'; }
         return;
       }
 
-      var selesaiLoading = function() {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = '⚡ Analisa & Isi';
-        }
-      };
+      var token = ++lastAnalyzeToken;
 
-      var prosesHasilItems = function(items, modeLabel) {
-        var validItems = (items || []).filter(function(it) {
-          return it && (it.nama || it.rm || it.diagnosa || it.tindakanOp);
-        });
-        if (!validItems.length) {
-          if (stEl) {
-            stEl.style.color = '#b45309';
-            stEl.textContent = '⚠️ Data pasien belum terdeteksi. Pastikan teks berisi nama, RM, atau diagnosa.';
-          }
-          return;
-        }
-        // Bersihkan kotak input otomatis setelah berhasil dianalisa
+      // 1. INSTAN (<10ms): langsung analisa & isi dengan parser lokal presisi tinggi tanpa menunggu jaringan
+      var localItems = analisaLaporanLokal_(raw).filter(function(it) {
+        return it && (it.nama || it.rm || it.diagnosa || it.tindakanOp);
+      });
+
+      if (localItems.length > 0) {
         if (rawEl) rawEl.value = '';
-        if (validItems.length === 1) {
+        if (localItems.length === 1) {
           tutupBatchPanel();
-          terapkanHasilAnalisa_(validItems[0], raw, modeLabel);
+          terapkanHasilAnalisa_(localItems[0], raw, '⚡ Instan:');
         } else {
-          renderBatchAntrean_(validItems, modeLabel);
+          renderBatchAntrean_(localItems, '⚡ Instan:');
         }
-      };
-
-      if (!navigator.onLine) {
-        prosesHasilItems(analisaLaporanLokal_(raw), '⚡ Offline (Parser Lokal):');
-        return;
       }
 
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = '⏳ Analisa AI...';
-      }
-      if (stEl) {
+      // 2. PENYEMPURNAAN AI DI LATAR BELAKANG (non-blocking, timeout 6 detik)
+      if (!navigator.onLine) return;
+
+      if (stEl && localItems.length > 0) {
+        stEl.style.color = '#0369a1';
+        stEl.textContent = '⚡ Terisi instan (' + localItems.length + ' pasien) • 🤖 Menyempurnakan dengan AI...';
+      } else if (stEl) {
         stEl.style.color = '#0369a1';
         stEl.textContent = '🤖 Sedang menganalisa laporan dengan Gemini AI...';
       }
 
-      callApiPost({ action: 'analisaLaporanAI', text: raw })
-        .then(function(res) {
-          selesaiLoading();
-          var items = (res && Array.isArray(res.items) && res.items.length)
-            ? res.items
-            : (res && res.data ? [res.data] : []);
-          if (items.length) {
-            prosesHasilItems(items, '🤖 Gemini AI:');
-          } else {
-            prosesHasilItems(analisaLaporanLokal_(raw), '⚡ Parser Lokal:');
-          }
-        })
-        .catch(function(err) {
-          selesaiLoading();
-          var msg = (err && err.message) ? err.message : '';
-          var prefix = /GEMINI_API_KEY/i.test(msg)
-            ? '⚡ Parser Lokal (API Key AI belum diatur):'
-            : '⚡ Parser Lokal (Fallback):';
-          prosesHasilItems(analisaLaporanLokal_(raw), prefix);
+      var aiTimeout = new Promise(function(_, reject) {
+        setTimeout(function() { reject(new Error('AI timeout')); }, 6000);
+      });
+
+      Promise.race([
+        callApiPost({ action: 'analisaLaporanAI', text: raw }),
+        aiTimeout
+      ]).then(function(res) {
+        if (token !== lastAnalyzeToken) return;
+        var aiItems = (res && Array.isArray(res.items) && res.items.length)
+          ? res.items
+          : (res && res.data ? [res.data] : []);
+        aiItems = aiItems.filter(function(it) {
+          return it && (it.nama || it.rm || it.diagnosa || it.tindakanOp);
         });
+        if (!aiItems.length) {
+          if (stEl && localItems.length > 0) {
+            stEl.style.color = '#15803d';
+            stEl.textContent = '✅ Terisi instan (' + localItems.length + ' pasien).';
+          }
+          return;
+        }
+        if (rawEl) rawEl.value = '';
+        if (aiItems.length === 1) {
+          tutupBatchPanel();
+          terapkanHasilAnalisa_(aiItems[0], raw, '🤖 Presisi AI:');
+        } else {
+          renderBatchAntrean_(aiItems, '🤖 Presisi AI:');
+        }
+      }).catch(function() {
+        if (token !== lastAnalyzeToken) return;
+        if (stEl && localItems.length > 0) {
+          stEl.style.color = '#15803d';
+          stEl.textContent = '✅ Terisi instan (' + localItems.length + ' pasien).';
+        }
+      });
     }
 
     function kumpulkanData() {
