@@ -423,6 +423,56 @@
       padding: 6px 8px;
       font-size: 12px;
     }
+    .sync-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .sync-status-bar.offline {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    .btn-sync-now {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .batch-mini-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      font-size: 11px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .batch-mini-bar b { color: #0f172a; }
+    .batch-mini-toggle {
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
     .batch-chk-box {
       display: none;
       margin-top: 6px;
@@ -1478,7 +1528,7 @@
                 <span class="badge-lock" style="background:#e0f2fe;color:#0369a1;">Bisa 1 atau Banyak Pasien</span>
               </div>
               <div class="smart-parse-row">
-                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" placeholder="Tempel (paste) 1 atau banyak laporan pasien di sini — otomatis mengisi form &amp; membersihkan kotak ini"></textarea>
+                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();analisaDanIsiOtomatis();}" placeholder="Tempel (paste) 1 atau banyak laporan pasien di sini — otomatis mengisi form &amp; membersihkan kotak ini"></textarea>
                 <div class="smart-parse-btns">
                   <button type="button" id="btnAnalisaLaporan" class="btn-parse" onclick="analisaDanIsiOtomatis()">Analisa Data</button>
                 </div>
@@ -1621,6 +1671,7 @@
             </div>
           </div>
 
+          <div id="syncStatusBar" class="sync-status-bar"><span>🟢 Online • Terhubung ke Spreadsheet</span></div>
           <button type="submit" id="btn" class="btn-submit">🚀 Kirim Data Pasien</button>
           <div id="msg"></div>
           <a id="waBtn" class="btn-wa" target="_blank" rel="noopener">📲 Kirim Ringkasan ke WhatsApp</a>
@@ -1891,6 +1942,8 @@
       if (sImg) sImg.src = RSUD_LOGO_DATA_URI;
     })();
     muatCacheLokal();
+      updateSyncStatusBar_();
+      if (navigator.onLine) { setTimeout(sinkronkanAntreanOffline, 900); }
       setTimeout(function() { muatSemuaPasienBackground(true); }, 150);
       if (!IS_GAS_HOST && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
@@ -2253,8 +2306,14 @@
         s = s.replace(/\bdebridenent\b/gi, 'Debridement')
              .replace(/\bdebridemen\b/gi, 'Debridement')
              .replace(/\bheriorafi\b/gi, 'Herniorrhaphy')
+             .replace(/\bherniorafi\b/gi, 'Herniorrhaphy')
              .replace(/\bapendektomi\b/gi, 'Appendectomy')
+             .replace(/\bapendiktomi\b/gi, 'Appendectomy')
+             .replace(/\bhemoroidektomi\b/gi, 'Hemorrhoidectomy')
+             .replace(/\btonsilektomi\b/gi, 'Tonsillectomy')
+             .replace(/\bsirkumsisi\b/gi, 'Circumsisi')
              .replace(/\bsectio\s+cesarea\b/gi, 'Sectio Caesarea')
+             .replace(/\bcaesaria\b/gi, 'Caesarea')
              .replace(/\be\.\s*c\.?\b/gi, 'e.c.');
       }
       var akronimMedis = {
@@ -2407,12 +2466,22 @@
       inp.focus();
     }
 
+    function updateBatchJadwalSummary_(idx) {
+      var it = batchQueueItems[idx];
+      var sumEl = document.getElementById('bJadwalSummary_' + idx);
+      if (!it || !sumEl) return;
+      var pelaporShort = String(it.pembuatLaporan || '').split(',')[0];
+      sumEl.innerHTML = '📅 <b>' + escHtml(it.tglHari) + ' ' + escHtml(it.bulan) + ' ' + escHtml(it.tahun) + '</b> • ' + escHtml(pelaporShort);
+    }
+
     function onBatchCatatanToggle(idx, val) {
       var it = batchQueueItems[idx];
       var box = document.getElementById('bChkBox_' + idx);
+      var sumEl = document.getElementById('bMutuSummary_' + idx);
       if (!it) return;
       it._adaCatatan = (val === 'Ada');
       if (box) box.style.display = it._adaCatatan ? 'block' : 'none';
+      if (sumEl) sumEl.innerHTML = '📊 Mutu: <b>' + (it._adaCatatan ? '⚠️ Ada Catatan Masalah' : '✅ Tidak Ada (Target)') + '</b>';
     }
 
     function onBatchIssueCheck(idx, code, checked) {
@@ -2439,6 +2508,24 @@
       renderBatchAntrean_(batchQueueItems, '');
     }
 
+    function tebakAnestesiDariTindakan_(tindakanOp) {
+      var op = String(tindakanOp || '').trim();
+      var low = op.toLowerCase();
+      if (!low) return '';
+      if (Array.isArray(tindakanOpSuggestList)) {
+        for (var i = 0; i < tindakanOpSuggestList.length; i++) {
+          var item = tindakanOpSuggestList[i];
+          if (item && String(item.text || '').toLowerCase() === low && item.anestesi) {
+            return item.anestesi;
+          }
+        }
+      }
+      if (/\b(sctp|sectio|sc\b|hernior|turp|append|hemoroid|fistulect|circums|sirkum|kista\s*bartolin)\b/i.test(low)) return 'Spinal Anestesi';
+      if (/\b(orif|oref|debrid)\b.*\b(femur|tibia|fibula|cruris|pedis|ankle|patella|gluteal|calcaneus)\b/i.test(low)) return 'Spinal Anestesi';
+      if (/\b(kuret|kuretase|biopsi|eksisi|ekstirpasi)\b/i.test(low)) return 'TIVA';
+      return '';
+    }
+
     function renderBatchAntrean_(items, modeLabel) {
       var bp = document.getElementById('batchParsePanel');
       var formEl = document.getElementById('f');
@@ -2457,7 +2544,6 @@
 
       batchQueueItems = items.map(function(it) {
         var p = Object.assign({}, it);
-        // Normalisasi jadwal ke bulan, tglHari, tahun
         var tglOpObj = p.tglOp || null;
         if (!tglOpObj && p.tanggalOp) {
           var opM = String(p.tanggalOp).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
@@ -2482,7 +2568,8 @@
         p.diagnosa = formatKapitalOtomatis_(p.diagnosa || '', 'medis');
         p.tindakanOp = formatKapitalOtomatis_(p.tindakanOp || '', 'medis');
         p.rm = String(p.rm || '').replace(/\D/g, '') || String(p.rm || '').trim();
-        p.tindakanAnestesi = (anOpts.indexOf(p.tindakanAnestesi) !== -1) ? p.tindakanAnestesi : defAn;
+        var guessedAn = tebakAnestesiDariTindakan_(p.tindakanOp);
+        p.tindakanAnestesi = (anOpts.indexOf(p.tindakanAnestesi) !== -1) ? p.tindakanAnestesi : (guessedAn || defAn);
 
         if (p.tglLahir) {
           var dM = String(p.tglLahir).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
@@ -2542,17 +2629,22 @@
           return '<label class="chk"><input type="checkbox" ' + (isHit ? 'checked' : '') + ' onchange="onBatchIssueCheck(' + idx + ',\'' + pair[0] + '\',this.checked)"> ' + pair[1] + '</label>';
         }).join('');
 
+        var pelaporShort = String(it.pembuatLaporan || '').split(',')[0];
         return '<div class="batch-form-card">' +
           '<div class="batch-form-card-head">' +
             '<label><input type="checkbox" ' + (it._checked ? 'checked' : '') + ' onchange="batchQueueItems[' + idx + ']._checked=this.checked"> Konfirmasi Kirim Pasien #' + (idx + 1) + '</label>' +
             '<button type="button" class="btn-batch-close" onclick="hapusItemBatch(' + idx + ')">✖ Hapus</button>' +
           '</div>' +
 
-          '<div class="pc-grid-jadwal">' +
-            '<div><label>Bulan (Tab Tujuan)</label><select onchange="batchQueueItems[' + idx + '].bulan=this.value">' + bOptsHtml + '</select></div>' +
-            '<div><label>Tanggal (1-31)</label><input type="number" min="1" max="31" value="' + escHtml(it.tglHari) + '" oninput="batchQueueItems[' + idx + '].tglHari=this.value"></div>' +
-            '<div><label>Tahun</label><select onchange="batchQueueItems[' + idx + '].tahun=this.value">' + tOptsHtml + '</select></div>' +
-            '<div class="pc-jadwal-pelapor"><label>Pembuat Laporan</label><select onchange="batchQueueItems[' + idx + '].pembuatLaporan=this.value">' + pOptsHtml + '</select></div>' +
+          '<div class="batch-mini-bar" onclick="var el=document.getElementById(\'bJadwal_' + idx + '\');el.style.display=el.style.display===\'none\'?\'grid\':\'none\';">' +
+            '<span id="bJadwalSummary_' + idx + '">📅 <b>' + escHtml(it.tglHari) + ' ' + escHtml(it.bulan) + ' ' + escHtml(it.tahun) + '</b> • ' + escHtml(pelaporShort) + '</span>' +
+            '<span class="batch-mini-toggle">✏️ Ubah Jadwal</span>' +
+          '</div>' +
+          '<div id="bJadwal_' + idx + '" class="pc-grid-jadwal" style="display:none;">' +
+            '<div><label>Bulan (Tab Tujuan)</label><select onchange="batchQueueItems[' + idx + '].bulan=this.value;updateBatchJadwalSummary_(' + idx + ')">' + bOptsHtml + '</select></div>' +
+            '<div><label>Tanggal (1-31)</label><input type="number" min="1" max="31" value="' + escHtml(it.tglHari) + '" oninput="batchQueueItems[' + idx + '].tglHari=this.value;updateBatchJadwalSummary_(' + idx + ')"></div>' +
+            '<div><label>Tahun</label><select onchange="batchQueueItems[' + idx + '].tahun=this.value;updateBatchJadwalSummary_(' + idx + ')">' + tOptsHtml + '</select></div>' +
+            '<div class="pc-jadwal-pelapor"><label>Pembuat Laporan</label><select onchange="batchQueueItems[' + idx + '].pembuatLaporan=this.value;updateBatchJadwalSummary_(' + idx + ')">' + pOptsHtml + '</select></div>' +
           '</div>' +
 
           '<div class="pc-grid-identitas">' +
@@ -2582,8 +2674,11 @@
             '<div><label>Tindakan Anestesi</label><select onchange="batchQueueItems[' + idx + '].tindakanAnestesi=this.value">' + aOptsHtml + '</select></div>' +
           '</div>' +
 
-          '<div>' +
-            '<label>Indikator Mutu Keselamatan Pasien</label>' +
+          '<div class="batch-mini-bar" style="margin-bottom:0;" onclick="var el=document.getElementById(\'bMutuWrap_' + idx + '\');el.style.display=el.style.display===\'none\'?\'block\':\'none\';">' +
+            '<span id="bMutuSummary_' + idx + '">📊 Mutu: <b>' + (it._adaCatatan ? '⚠️ Ada Catatan Masalah' : '✅ Tidak Ada (Target)') + '</b></span>' +
+            '<span class="batch-mini-toggle">✏️ Ubah Mutu</span>' +
+          '</div>' +
+          '<div id="bMutuWrap_' + idx + '" style="display:' + (it._adaCatatan ? 'block' : 'none') + ';margin-top:5px;">' +
             '<div class="radio-grid">' +
               '<label class="radio-pill ok"><input type="radio" name="bCat_' + idx + '" value="Tidak Ada" ' + (!it._adaCatatan ? 'checked' : '') + ' onchange="onBatchCatatanToggle(' + idx + ',\'Tidak Ada\')"> ✅ Tidak Ada (Target)</label>' +
               '<label class="radio-pill warn"><input type="radio" name="bCat_' + idx + '" value="Ada" ' + (it._adaCatatan ? 'checked' : '') + ' onchange="onBatchCatatanToggle(' + idx + ',\'Ada\')"> ⚠️ Ada Catatan Masalah</label>' +
@@ -2677,33 +2772,67 @@
     }
 
     async function kirimBatchLaporan() {
-      var terpilih = batchQueueItems.filter(function(it) { return it._checked; });
+      var terpilih = [];
+      batchQueueItems.forEach(function(it, idx) {
+        if (it._checked) terpilih.push({ item: it, no: idx + 1 });
+      });
       if (!terpilih.length) {
         alert('Pilih minimal 1 pasien untuk dikirim.');
         return;
       }
+
+      var masalahValidasi = [];
+      terpilih.forEach(function(entry) {
+        var p = bangunkanPayloadDariItem_(entry.item);
+        var kurang = [];
+        var namaTanpaSebutan = p.nama.replace(/^(tn\.?|ny\.?|an\.?|nn\.?|by\.?)\s*/i, '').trim();
+        if (!p.rm) kurang.push('RM');
+        if (!namaTanpaSebutan) kurang.push('Nama');
+        if (!p.umur) kurang.push('Tgl Lahir/Umur');
+        if (!p.diagnosa) kurang.push('Diagnosa');
+        if (!p.tindakanOp) kurang.push('Tindakan Op');
+        if (kurang.length) masalahValidasi.push('Pasien #' + entry.no + ' (' + (p.nama || 'tanpa nama') + '): belum isi ' + kurang.join(', '));
+      });
+      if (masalahValidasi.length) {
+        alert('Mohon lengkapi data wajib berikut sebelum mengirim:\n\n' + masalahValidasi.join('\n'));
+        return;
+      }
+
       var btn = document.getElementById('btnKirimBatch');
       var stEl = document.getElementById('rawParseStatus');
       if (btn) { btn.disabled = true; }
 
       var sukses = 0;
+      var dilewati = 0;
       var gagal = [];
       for (var i = 0; i < terpilih.length; i++) {
+        var entry = terpilih[i];
         if (btn) btn.textContent = '⏳ Mengirim ' + (i + 1) + '/' + terpilih.length + '...';
         if (stEl) {
           stEl.style.color = '#0369a1';
-          stEl.textContent = '🚀 Mengirim pasien ' + (i + 1) + ' dari ' + terpilih.length + ': ' + (terpilih[i].nama || '-') + '...';
+          stEl.textContent = '🚀 Mengirim pasien ' + (i + 1) + ' dari ' + terpilih.length + ': ' + (entry.item.nama || '-') + '...';
         }
-        var payload = bangunkanPayloadDariItem_(terpilih[i]);
+        var payload = bangunkanPayloadDariItem_(entry.item);
         try {
           if (navigator.onLine) {
-            await callApiPost({ action: 'simpan', data: payload, force: true });
-          } else if (typeof simpanKeAntreanOffline === 'function') {
+            var res = await callApiPost({ action: 'simpan', data: payload, force: false });
+            if (res && res.duplicate) {
+              var lanjut = confirm('⚠️ Pasien #' + entry.no + ' (' + payload.nama + ', RM ' + payload.rm + ') terdeteksi mirip data yang sudah ada di tab ' + payload.bulan + '. Tetap simpan?');
+              if (lanjut) {
+                await callApiPost({ action: 'simpan', data: payload, force: true });
+                sukses++;
+              } else {
+                dilewati++;
+              }
+            } else {
+              sukses++;
+            }
+          } else {
             simpanKeAntreanOffline(payload);
+            sukses++;
           }
-          sukses++;
         } catch (err) {
-          gagal.push((terpilih[i].nama || ('Pasien ' + (i + 1))) + ': ' + (err && err.message ? err.message : 'Gagal'));
+          gagal.push('Pasien #' + entry.no + ': ' + (err && err.message ? err.message : 'Gagal'));
         }
       }
 
@@ -2714,7 +2843,7 @@
       if (stEl) {
         if (gagal.length === 0) {
           stEl.style.color = '#15803d';
-          stEl.textContent = '✅ Berhasil mengirim semua ' + sukses + ' pasien ke Spreadsheet!';
+          stEl.textContent = '✅ Selesai: ' + sukses + ' pasien terkirim' + (dilewati ? (', ' + dilewati + ' dilewati (ganda)') : '') + '!';
           tutupBatchPanel();
         } else {
           stEl.style.color = '#b45309';
@@ -2801,8 +2930,16 @@
           if (typeof onTindakanAnestesiChange === 'function') onTindakanAnestesiChange();
           filled.push('Anestesi');
         }
-      } else if (p.tindakanOp && typeof cekAutoAnestesiDariOp === 'function') {
-        cekAutoAnestesiDariOp(p.tindakanOp);
+      } else if (p.tindakanOp) {
+        var guessedSingle = tebakAnestesiDariTindakan_(p.tindakanOp);
+        if (guessedSingle) {
+          var anElS = document.getElementById('tindakanAnestesi');
+          if (anElS) {
+            anElS.value = guessedSingle;
+            if (typeof onTindakanAnestesiChange === 'function') onTindakanAnestesiChange();
+            filled.push('Anestesi (Auto)');
+          }
+        }
       }
 
       var allCodes = ['c1','c2','c3','c4','c5','c6','c7','b1','b2','b3','b4','b5'];
@@ -3339,9 +3476,101 @@
       kirimKeServer(true);
     }
 
+    var OFFLINE_QUEUE_KEY = 'mutu_anestesi_offline_queue_v1';
+
+    function bacaAntreanOffline_() {
+      try {
+        var arr = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function simpanKeAntreanOffline(payload) {
+      var arr = bacaAntreanOffline_();
+      arr.push(payload);
+      try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr)); } catch (e) {}
+      updateSyncStatusBar_();
+    }
+
+    function updateSyncStatusBar_() {
+      var bar = document.getElementById('syncStatusBar');
+      if (!bar) return;
+      var q = bacaAntreanOffline_();
+      if (!navigator.onLine) {
+        bar.className = 'sync-status-bar offline';
+        bar.innerHTML = '<span>🟠 Offline' + (q.length ? (' • ' + q.length + ' data menunggu sinkron') : ' • Data akan disimpan di perangkat') + '</span>';
+      } else if (q.length > 0) {
+        bar.className = 'sync-status-bar offline';
+        bar.innerHTML = '<span>🟡 Online • ' + q.length + ' data offline belum disinkronkan</span>' +
+          '<button type="button" class="btn-sync-now" onclick="sinkronkanAntreanOffline()">🔄 Sinkronkan</button>';
+      } else {
+        bar.className = 'sync-status-bar';
+        bar.innerHTML = '<span>🟢 Online • Terhubung ke Spreadsheet</span>';
+      }
+    }
+
+    async function sinkronkanAntreanOffline() {
+      if (!navigator.onLine) return;
+      var q = bacaAntreanOffline_();
+      if (!q.length) { updateSyncStatusBar_(); return; }
+      var bar = document.getElementById('syncStatusBar');
+      if (bar) bar.innerHTML = '<span>⏳ Menyinkronkan ' + q.length + ' data offline...</span>';
+      var sisa = [];
+      for (var i = 0; i < q.length; i++) {
+        try {
+          await callApiPost({ action: 'simpan', data: q[i], force: true });
+        } catch (e) {
+          sisa.push(q[i]);
+        }
+      }
+      try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(sisa)); } catch (e) {}
+      updateSyncStatusBar_();
+      if (sisa.length < q.length && typeof muatSemuaPasienBackground === 'function') {
+        muatSemuaPasienBackground(true);
+      }
+    }
+
+    window.addEventListener('online', function() {
+      updateSyncStatusBar_();
+      sinkronkanAntreanOffline();
+    });
+    window.addEventListener('offline', updateSyncStatusBar_);
+
+    function salinPasienKeForm(item) {
+      if (!item) return;
+      tutupBatchPanel();
+      if (typeof switchTab === 'function') switchTab('input');
+      document.getElementById('rm').value = item.rm || '';
+      document.getElementById('nama').value = formatKapitalOtomatis_(item.nama || '', 'nama');
+      if (typeof syncTombolSebutan === 'function') syncTombolSebutan();
+      var rawU = String(item.umur || '').trim();
+      var dM = rawU.match(/(\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/);
+      if (dM) {
+        var tlEl = document.getElementById('tglLahirInput');
+        tlEl.value = dM[1].replace(/\//g, '-');
+        formatDanHitungUmur(tlEl);
+      } else if (rawU) {
+        document.getElementById('tglLahirInput').value = '';
+        var uEl = document.getElementById('umurOtomatis');
+        uEl.value = rawU;
+        uEl.className = 'umur-kolom filled';
+        syncUmurGabungan();
+      }
+      if (item.diagnosa) document.getElementById('diagnosa').value = formatKapitalOtomatis_(item.diagnosa, 'medis');
+      document.getElementById('tindakanOp').value = '';
+      setMsg('📋 Identitas ' + (item.nama || 'pasien') + ' disalin ke formulir. Silakan isi Tindakan Operasi baru.', 'info');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function kirimKeServer(force) {
       var snapshot = pendingData;
       document.getElementById('dupPanel').style.display = 'none';
+      if (!navigator.onLine) {
+        simpanKeAntreanOffline(snapshot);
+        setMsg('🟠 Sedang offline: data ' + snapshot.nama + ' disimpan di antrean HP & otomatis terkirim saat online.', 'warn');
+        resetIdentitasDanKlinisSaja();
+        return;
+      }
       document.getElementById('btn').disabled = true;
       setMsg(force ? ('Menyimpan data ke tab ' + snapshot.bulan + '...') : ('Memeriksa & menyimpan ke tab ' + snapshot.bulan + '...'), 'info');
       callApiPost({ action: 'simpan', data: snapshot, force: force })
@@ -4259,6 +4488,7 @@
           : '<span class="badge-warn">⚠️ Catatan</span>';
         var aksiHtml = r.row
           ? '<div class="act-group">' +
+              '<button type="button" class="btn-sm" style="background:#e0f2fe;color:#0369a1;" onclick="salinPasienKeForm(recentRowsCache[' + idx + '])">📋 Salin</button>' +
               '<button type="button" class="btn-sm btn-edit" onclick="bukaEditDariItem(recentRowsCache[' + idx + '])">✏️ Edit</button>' +
               '<button type="button" class="btn-sm btn-del" onclick="bukaDeleteDariItem(recentRowsCache[' + idx + '])">🗑️ Hapus</button>' +
             '</div>'
