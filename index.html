@@ -444,7 +444,7 @@
     }
     @media (max-width: 600px) {
       .smart-parse-row { flex-direction: column; }
-      .smart-parse-btns { flex-direction: row; }
+      .smart-parse-btns { flex-direction: row; flex-wrap: wrap; }
     }
 
     .card {
@@ -1481,6 +1481,7 @@
                 <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" placeholder="Tempel (paste) 1 atau banyak laporan pasien WA/SIMRS di sini — langsung teranalisa otomatis &amp; kotak ini otomatis dibersihkan"></textarea>
                 <div class="smart-parse-btns">
                   <button type="button" id="btnAnalisaLaporan" class="btn-parse" onclick="analisaDanIsiOtomatis()">⚡ Analisa &amp; Isi</button>
+                  <button type="button" id="btnInputMassal" class="btn-parse" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="bukaModeInputMassal()">📦 Input Massal</button>
                   <button type="button" class="btn-parse-clear" onclick="resetRawLaporanInput()">🧹 Bersihkan</button>
                 </div>
               </div>
@@ -1555,7 +1556,7 @@
                     <button type="button" class="prefix-btn p-nn" data-prefix="Nn." onclick="pilihSebutan('Nn.')">Nn.</button>
                   </div>
                 </div>
-                <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" onblur="formatInputOtomatis(this, 'nama')" required>
+                <input type="text" id="nama" placeholder="Klik Tn./Ny./An./Nn. lalu ketik nama lengkap pasien..." oninput="syncTombolSebutan()" onpaste="var el=this;setTimeout(function(){formatInputOtomatis(el,'nama');},20)" onblur="formatInputOtomatis(this, 'nama')" required>
               </div>
             </div>
           </div>
@@ -1566,14 +1567,14 @@
               <div class="pc-klinis-diag">
                 <label style="margin-top:0">Diagnosa</label>
                 <div class="suggest-wrap">
-                  <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onblur="tutupSugestiDelay('diagnosa'); formatInputOtomatis(this, 'medis')" required>
+                  <input type="text" id="diagnosa" placeholder="Diagnosa medis pasien" autocomplete="off" oninput="tampilkanSugesti('diagnosa')" onfocus="tampilkanSugesti('diagnosa')" onpaste="var el=this;setTimeout(function(){formatInputOtomatis(el,'medis');},20)" onblur="tutupSugestiDelay('diagnosa'); formatInputOtomatis(this, 'medis')" required>
                   <div id="diagnosaSuggestBox" class="suggest-list"></div>
                 </div>
               </div>
               <div>
                 <label style="margin-top:0">Tindakan Operasi</label>
                 <div class="suggest-wrap">
-                  <input type="text" id="tindakanOp" placeholder="Jenis tindakan operasi" autocomplete="off" oninput="tampilkanSugesti('tindakanOp')" onfocus="tampilkanSugesti('tindakanOp')" onblur="tutupSugestiDelay('tindakanOp'); formatInputOtomatis(this, 'medis')" required>
+                  <input type="text" id="tindakanOp" placeholder="Jenis tindakan operasi" autocomplete="off" oninput="tampilkanSugesti('tindakanOp')" onfocus="tampilkanSugesti('tindakanOp')" onpaste="var el=this;setTimeout(function(){formatInputOtomatis(el,'medis');},20)" onblur="tutupSugestiDelay('tindakanOp'); formatInputOtomatis(this, 'medis')" required>
                   <div id="tindakanOpSuggestBox" class="suggest-list"></div>
                 </div>
               </div>
@@ -2252,19 +2253,26 @@
       if (!s) return '';
       if (mode === 'medis') {
         s = s.replace(/\bdebridenent\b/gi, 'Debridement')
-             .replace(/\bdebridemen\b/gi, 'Debridement');
+             .replace(/\bdebridemen\b/gi, 'Debridement')
+             .replace(/\bheriorafi\b/gi, 'Herniorrhaphy')
+             .replace(/\bapendektomi\b/gi, 'Appendectomy')
+             .replace(/\bsectio\s+cesarea\b/gi, 'Sectio Caesarea')
+             .replace(/\be\.\s*c\.?\b/gi, 'e.c.');
       }
       var akronimMedis = {
-        'DM':1,'HT':1,'TB':1,'HIV':1,'HBV':1,'HCV':1,'CKD':1,'CHF':1,'ACS':1,'STEMI':1,'NSTEMI':1,
+        'DM':1,'HT':1,'TB':1,'TBC':1,'HIV':1,'HBV':1,'HCV':1,'CKD':1,'CHF':1,'ACS':1,'STEMI':1,'NSTEMI':1,
         'ISK':1,'BPH':1,'HIL':1,'HID':1,'HIS':1,'FAM':1,'STT':1,'KLL':1,'ORIF':1,'OREF':1,'TURP':1,
-        'SC':1,'SCTP':1,'GA':1,'LMA':1,'ETT':1,'TIVA':1,'IV':1,'USG':1,'CT':1,'MRI':1,'ICU':1,'NICU':1,'IGD':1,
-        'IBS':1,'PPOK':1,'COPD':1,'GERD':1,'APP':1,'CA':1,'OBG':1,'THT':1,'BNO':1,'IVP':1,'EKG':1,
+        'SC':1,'SCTP':1,'GA':1,'LMA':1,'ETT':1,'SAB':1,'TIVA':1,'TSA':1,'IV':1,'USG':1,'CT':1,'MRI':1,
+        'ICU':1,'NICU':1,'PICU':1,'HCU':1,'IGD':1,'IBS':1,'OK':1,'RSUD':1,
+        'PPOK':1,'COPD':1,'GERD':1,'APP':1,'CA':1,'OBG':1,'THT':1,'BNO':1,'IVP':1,'EKG':1,'ECG':1,
         'CKR':1,'CKB':1,'CKS':1,'GCS':1,'VL':1,'VE':1,'VO':1,'CF':1,'OF':1,'OA':1,'RA':1,'ARDS':1,
-        'DVT':1,'PE':1,'AKI':1,'BSC':1,'KPD':1,'PEB':1,'PER':1,'KDK':1,'ASA':1,
-        'I':1,'II':1,'III':1,'V':1,'VI':1,'VII':1,'VIII':1,'IX':1,'X':1
+        'DVT':1,'PE':1,'AKI':1,'BSC':1,'KPD':1,'PEB':1,'PER':1,'KDK':1,'ASA':1,'LBP':1,'HNP':1,
+        'OMSK':1,'OMA':1,'ISPA':1,'DBD':1,'DHF':1,'DSS':1,'BBLR':1,'BBLSR':1,'WSD':1,'NGT':1,'CVP':1,
+        'ESWL':1,'URS':1,'PCNL':1,'FESS':1,'IUD':1,'MOW':1,'MOP':1,'ODS':1,'OD':1,'OS':1,
+        'I':1,'II':1,'III':1,'IV':1,'V':1,'VI':1,'VII':1,'VIII':1,'IX':1,'X':1
       };
-      var kataKecilNama = { 'bin':1, 'binti':1, 'bt':1 };
-      var kataKecilMedis = { 'dan':1, 'di':1, 'ke':1, 'dari':1, 'pada':1, 'dengan':1, 'atau':1, 'et':1 };
+      var kataKecilNama = { 'bin':1, 'binti':1, 'bt':1, 'al':1, 'van':1, 'der':1, 'de':1, 'da':1 };
+      var kataKecilMedis = { 'dan':1, 'di':1, 'ke':1, 'dari':1, 'pada':1, 'dengan':1, 'atau':1, 'et':1, 'e.c.':1, 'yang':1, 'untuk':1, 'oleh':1, 'serta':1, 'akibat':1, 'dalam':1, 'tanpa':1, 'saat':1, 'pada':1 };
       var words = s.split(' ');
       return words.map(function(w, idx) {
         if (!w) return '';
@@ -2280,6 +2288,7 @@
             return pLow.charAt(0).toUpperCase() + pLow.slice(1);
           }).join('');
         }
+        if (/^g\d+p\d+(a\d+)?$/i.test(w)) return w.toUpperCase();
         if (idx > 0 && kataKecilMedis[low]) return low;
         return w.split(/([-/()])/).map(function(part) {
           if (!part || /^[-/()]$/.test(part)) return part;
@@ -2310,6 +2319,53 @@
       if (st) st.textContent = '';
       if (bp) { bp.style.display = 'none'; bp.innerHTML = ''; }
       batchQueueItems = [];
+    }
+
+    function bukaModeInputMassal() {
+      if (Array.isArray(batchQueueItems) && batchQueueItems.length >= 2) {
+        renderBatchAntrean_(batchQueueItems, '📦 Mode Input Massal:');
+        return;
+      }
+      var curForm = (typeof kumpulkanData === 'function') ? kumpulkanData() : {};
+      var item1 = {
+        bulan: curForm.bulan || '',
+        tglHari: curForm.tglHari || '',
+        tahun: curForm.tahun || '',
+        pembuatLaporan: curForm.pembuatLaporan || '',
+        rm: curForm.rm || '',
+        tglLahir: document.getElementById('tglLahirInput') ? document.getElementById('tglLahirInput').value : '',
+        umur: document.getElementById('umurOtomatis') ? document.getElementById('umurOtomatis').value : '',
+        nama: curForm.nama || '',
+        diagnosa: curForm.diagnosa || '',
+        tindakanOp: curForm.tindakanOp || '',
+        tindakanAnestesi: curForm.tindakanAnestesi || 'GA (LMA)',
+        masalahMutu: []
+      };
+      var item2 = {
+        bulan: item1.bulan,
+        tglHari: item1.tglHari,
+        tahun: item1.tahun,
+        pembuatLaporan: item1.pembuatLaporan,
+        rm: '', tglLahir: '', umur: '', nama: '', diagnosa: '', tindakanOp: '',
+        tindakanAnestesi: item1.tindakanAnestesi,
+        masalahMutu: []
+      };
+      renderBatchAntrean_([item1, item2], '📦 Mode Input Massal aktif:');
+    }
+
+    function tambahPasienBatch() {
+      var defAn = document.getElementById('tindakanAnestesi') ? document.getElementById('tindakanAnestesi').value : 'GA (LMA)';
+      var ref = batchQueueItems[batchQueueItems.length - 1] || {};
+      batchQueueItems.push({
+        bulan: ref.bulan || (document.getElementById('bulan') ? document.getElementById('bulan').value : 'JANUARI'),
+        tglHari: ref.tglHari || (document.getElementById('tglHari') ? document.getElementById('tglHari').value : '1'),
+        tahun: ref.tahun || (document.getElementById('tahun') ? document.getElementById('tahun').value : '2026'),
+        pembuatLaporan: ref.pembuatLaporan || (document.getElementById('pembuatLaporan') ? document.getElementById('pembuatLaporan').value : ''),
+        rm: '', tglLahir: '', umur: '', nama: '', diagnosa: '', tindakanOp: '',
+        tindakanAnestesi: ref.tindakanAnestesi || defAn,
+        masalahMutu: []
+      });
+      renderBatchAntrean_(batchQueueItems, '');
     }
 
     function tutupBatchPanel() {
@@ -2546,6 +2602,7 @@
         '<div class="batch-parse-head">' +
           '<div class="batch-parse-title">📝 ' + batchQueueItems.length + ' Menu Input Pasien (Silakan Edit Sebelum Kirim)</div>' +
           '<div class="batch-parse-actions">' +
+            '<button type="button" class="btn-batch-load" onclick="tambahPasienBatch()">➕ Tambah Pasien</button>' +
             '<button type="button" id="btnKirimBatch" class="btn-batch-send" onclick="kirimBatchLaporan()">🚀 Kirim Semua Terpilih (' + batchQueueItems.length + ')</button>' +
             '<button type="button" class="btn-batch-close" onclick="tutupBatchPanel()">✖ Kembali ke 1 Form</button>' +
           '</div>' +
@@ -3084,9 +3141,10 @@
           if (cur.length) { blocks.push(cur.join('\n')); cur = []; }
           return;
         }
+        var hasPatientInCur = cur.some(function(x){ return /^(nama|pasien|nama pasien|rm|no\.?\s*rm)\s*[:=]/i.test(bersihkanHeaderWA_(x)); });
         var isNewStart = hasWaHeader ||
                          /^(selamat\s+(pagi|siang|sore|malam)|assalamu|pasien\s+\d+|\d+\.)/i.test(t) ||
-                         (/^(nama|pasien|nama pasien)\s*[:=]/i.test(t) && cur.some(function(x){ return /^(nama|pasien|nama pasien)\s*[:=]/i.test(bersihkanHeaderWA_(x)); }));
+                         (/^(nama|pasien|nama pasien|tanggal|tgl)\s*[:=]/i.test(t) && hasPatientInCur);
         if (isNewStart && cur.length > 0 && cur.some(function(x){ return /\S/.test(x); })) {
           blocks.push(cur.join('\n'));
           cur = [ln];
