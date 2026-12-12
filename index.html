@@ -298,6 +298,96 @@
       color: #0369a1;
       line-height: 1.3;
     }
+    .batch-parse-panel {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .batch-parse-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .batch-parse-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+    }
+    .batch-parse-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .btn-batch-send {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-batch-send:disabled { opacity: 0.6; cursor: wait; }
+    .btn-batch-close {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .batch-parse-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .batch-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 11px;
+    }
+    .batch-item-info {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .batch-item-info strong { color: #0f172a; }
+    .batch-item-sub { color: #475569; font-size: 10.5px; }
+    .batch-an-select {
+      padding: 3px 6px;
+      font-size: 10.5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-weight: 700;
+      max-width: 120px;
+    }
+    .btn-batch-load {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     @media (max-width: 600px) {
       .smart-parse-row { flex-direction: column; }
       .smart-parse-btns { flex-direction: row; }
@@ -1330,17 +1420,18 @@
             </div>
             <div class="smart-parse-card">
               <div class="sec-title" style="color:#0369a1;margin-bottom:4px;">
-                <span>✨ Input Laporan Acak (Analisa &amp; Isi Otomatis)</span>
-                <span class="badge-lock" style="background:#e0f2fe;color:#0369a1;">Tempel teks WA / SIMRS</span>
+                <span>✨ Input Laporan Acak (Paste = Otomatis Isi &amp; Bersih)</span>
+                <span class="badge-lock" style="background:#e0f2fe;color:#0369a1;">Bisa 1 atau Banyak Pasien</span>
               </div>
               <div class="smart-parse-row">
-                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" placeholder="Tempel teks laporan pasien acak di sini (urutan bebas), mis: Tn. Budi / RM 204112 / 15-04-1980 / HIL Dextra / Herniorrhaphy / Spinal Anestesi"></textarea>
+                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" placeholder="Tempel (paste) 1 atau banyak laporan pasien WA/SIMRS di sini — langsung teranalisa otomatis &amp; kotak ini otomatis dibersihkan"></textarea>
                 <div class="smart-parse-btns">
                   <button type="button" id="btnAnalisaLaporan" class="btn-parse" onclick="analisaDanIsiOtomatis()">⚡ Analisa &amp; Isi</button>
                   <button type="button" class="btn-parse-clear" onclick="resetRawLaporanInput()">🧹 Bersihkan</button>
                 </div>
               </div>
               <div id="rawParseStatus" class="smart-parse-status"></div>
+              <div id="batchParsePanel" class="batch-parse-panel" style="display:none;"></div>
             </div>
             <form id="f" onsubmit="cekSebelumKirim(event)" novalidate>
           <div class="card card-blue">
@@ -1751,6 +1842,24 @@
       if (!IS_GAS_HOST && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
       }
+      // Tangkap kiriman teks langsung dari Share Target (WhatsApp -> APK Mutu)
+      try {
+        var qs = new URLSearchParams(window.location.search || '');
+        var sharedParts = [qs.get('share_title'), qs.get('title'), qs.get('share_text'), qs.get('text'), qs.get('share_url')]
+          .map(function(s) { return String(s || '').trim(); })
+          .filter(Boolean);
+        if (sharedParts.length > 0) {
+          var combinedShare = sharedParts.join('\n');
+          var rawInputEl = document.getElementById('rawLaporanInput');
+          if (rawInputEl) {
+            rawInputEl.value = combinedShare;
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            setTimeout(function() { analisaDanIsiOtomatis(); }, 220);
+          }
+        }
+      } catch (eShare) {}
     });
 
     var IS_GAS_HOST = (typeof google !== 'undefined' && google.script && google.script.run);
@@ -2137,11 +2246,22 @@
       if (mode === 'nama' && typeof syncTombolSebutan === 'function') syncTombolSebutan();
     }
 
+    var batchQueueItems = [];
+
     function resetRawLaporanInput() {
       var el = document.getElementById('rawLaporanInput');
       var st = document.getElementById('rawParseStatus');
+      var bp = document.getElementById('batchParsePanel');
       if (el) el.value = '';
       if (st) st.textContent = '';
+      if (bp) { bp.style.display = 'none'; bp.innerHTML = ''; }
+      batchQueueItems = [];
+    }
+
+    function tutupBatchPanel() {
+      var bp = document.getElementById('batchParsePanel');
+      if (bp) { bp.style.display = 'none'; bp.innerHTML = ''; }
+      batchQueueItems = [];
     }
 
     function terapkanHasilAnalisa_(parsed, raw, modeLabel) {
@@ -2150,7 +2270,6 @@
       var bulanNames = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
       var p = parsed || {};
 
-      // Normalisasi tanggalOp string "DD-MM-YYYY" ke objek {dd, mm, yyyy}
       var tglOpObj = p.tglOp || null;
       if (!tglOpObj && p.tanggalOp) {
         var opM = String(p.tanggalOp).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
@@ -2224,7 +2343,6 @@
         cekAutoAnestesiDariOp(p.tindakanOp);
       }
 
-      // Indikator mutu: gunakan array masalahMutu dari AI jika tersedia, atau regex lokal
       var allCodes = ['c1','c2','c3','c4','c5','c6','c7','b1','b2','b3','b4','b5'];
       var adaMasalah = false;
       if (Array.isArray(p.masalahMutu)) {
@@ -2273,15 +2391,16 @@
       if (stEl) {
         if (filled.length) {
           stEl.style.color = '#15803d';
-          stEl.textContent = (modeLabel ? modeLabel + ' ' : '✅ ') + 'Berhasil mengisi: ' + filled.join(', ') + '. Silakan cek kembali sebelum kirim.';
+          stEl.textContent = (modeLabel ? modeLabel + ' ' : '✅ ') + 'Terisi otomatis: ' + filled.join(', ') + ' (kolom dibersihkan).';
         } else {
           stEl.style.color = '#b45309';
           stEl.textContent = '⚠️ Pola data belum dikenali. Coba pisahkan dengan koma, garis miring (/), atau baris baru.';
         }
       }
+      return filled.length > 0;
     }
 
-    function analisaLaporanLokal_(raw) {
+    function analisaSatuBlokLokal_(raw) {
       var usedSegments = {};
       var bulanNames = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
       var bulanAlias = {
@@ -2481,6 +2600,226 @@
       return parsed;
     }
 
+    function analisaLaporanLokal_(raw) {
+      var text = String(raw || '').trim();
+      if (!text) return [];
+      // Pecah blok berdasarkan pemisah eksplisit (---, ===) atau awal laporan baru (Selamat pagi/Nama:)
+      var lines = text.split(/\r?\n/);
+      var blocks = [];
+      var cur = [];
+      lines.forEach(function(ln) {
+        var t = ln.trim();
+        if (/^[-=]{3,}$/.test(t)) {
+          if (cur.length) { blocks.push(cur.join('\n')); cur = []; }
+          return;
+        }
+        var isNewStart = /^(selamat\s+(pagi|siang|sore|malam)|assalamu|pasien\s+\d+|\d+\.)/i.test(t) ||
+                         (/^(nama|pasien|nama pasien)\s*[:=]/i.test(t) && cur.some(function(x){ return /^(nama|pasien|nama pasien)\s*[:=]/i.test(x.trim()); }));
+        if (isNewStart && cur.length > 0) {
+          blocks.push(cur.join('\n'));
+          cur = [ln];
+        } else {
+          cur.push(ln);
+        }
+      });
+      if (cur.length) blocks.push(cur.join('\n'));
+
+      var out = [];
+      blocks.forEach(function(blk) {
+        var p = analisaSatuBlokLokal_(blk);
+        if (p && (p.nama || p.rm || p.diagnosa || p.tindakanOp)) out.push(p);
+      });
+      return out.length ? out : [analisaSatuBlokLokal_(text)];
+    }
+
+    function renderBatchAntrean_(items, modeLabel) {
+      var bp = document.getElementById('batchParsePanel');
+      var stEl = document.getElementById('rawParseStatus');
+      if (!bp) return;
+
+      batchQueueItems = items.map(function(it) {
+        var p = Object.assign({}, it);
+        p.nama = formatKapitalOtomatis_(p.nama || '', 'nama');
+        p.diagnosa = formatKapitalOtomatis_(p.diagnosa || '', 'medis');
+        p.tindakanOp = formatKapitalOtomatis_(p.tindakanOp || '', 'medis');
+        p.rm = String(p.rm || '').replace(/\D/g, '') || String(p.rm || '').trim();
+        p._checked = true;
+        return p;
+      });
+
+      var anOpts = ['GA (LMA)', 'GA (Intubasi)', 'Spinal Anestesi', 'TIVA', 'Epidural', 'TSA', 'Lokal'];
+      var defaultAn = document.getElementById('tindakanAnestesi') ? document.getElementById('tindakanAnestesi').value : 'GA (LMA)';
+
+      var rowsHtml = batchQueueItems.map(function(it, idx) {
+        var curAn = it.tindakanAnestesi || defaultAn;
+        it.tindakanAnestesi = curAn;
+        var optsHtml = anOpts.map(function(o) {
+          return '<option value="' + o + '"' + (o === curAn ? ' selected' : '') + '>' + o + '</option>';
+        }).join('');
+        var tglStr = it.tanggalOp || (it.tglOp ? (('0'+it.tglOp.dd).slice(-2)+'-'+('0'+it.tglOp.mm).slice(-2)+'-'+it.tglOp.yyyy) : 'Tgl Form');
+        return '<div class="batch-item-row">' +
+          '<input type="checkbox" checked onchange="batchQueueItems[' + idx + ']._checked = this.checked">' +
+          '<div class="batch-item-info">' +
+            '<div><strong>' + (idx + 1) + '. ' + escHtml(it.nama || '(Tanpa Nama)') + '</strong> • RM: ' + escHtml(it.rm || '-') + ' • ' + escHtml(tglStr) + '</div>' +
+            '<div class="batch-item-sub">Dx: ' + escHtml(it.diagnosa || '-') + ' | Op: ' + escHtml(it.tindakanOp || '-') + '</div>' +
+          '</div>' +
+          '<select class="batch-an-select" onchange="batchQueueItems[' + idx + '].tindakanAnestesi = this.value">' + optsHtml + '</select>' +
+          '<button type="button" class="btn-batch-load" onclick="muatBatchKeForm(' + idx + ')">✏️ Form</button>' +
+        '</div>';
+      }).join('');
+
+      bp.innerHTML =
+        '<div class="batch-parse-head">' +
+          '<div class="batch-parse-title">📦 Terdeteksi ' + batchQueueItems.length + ' Laporan Pasien Siap Kirim</div>' +
+          '<div class="batch-parse-actions">' +
+            '<button type="button" id="btnKirimBatch" class="btn-batch-send" onclick="kirimBatchLaporan()">🚀 Kirim Semua Terpilih (' + batchQueueItems.length + ')</button>' +
+            '<button type="button" class="btn-batch-close" onclick="tutupBatchPanel()">✖ Tutup</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="batch-parse-list">' + rowsHtml + '</div>';
+      bp.style.display = 'block';
+
+      if (stEl) {
+        stEl.style.color = '#15803d';
+        stEl.textContent = (modeLabel || '✅') + ' Berhasil menganalisa ' + batchQueueItems.length + ' pasien (kolom input dibersihkan).';
+      }
+    }
+
+    function muatBatchKeForm(idx) {
+      var item = batchQueueItems[idx];
+      if (!item) return;
+      terapkanHasilAnalisa_(item, '', '✏️ Dimuat ke formulir:');
+    }
+
+    function bangunkanPayloadDariItem_(it) {
+      var bulanNames = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+      var bulanVal = document.getElementById('bulan').value;
+      var tglHariVal = document.getElementById('tglHari').value;
+      var tahunVal = document.getElementById('tahun').value;
+      var pembuatVal = document.getElementById('pembuatLaporan').value;
+
+      var tglOpObj = it.tglOp || null;
+      if (!tglOpObj && it.tanggalOp) {
+        var opM = String(it.tanggalOp).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (opM) tglOpObj = { dd: parseInt(opM[1], 10), mm: parseInt(opM[2], 10), yyyy: parseInt(opM[3], 10) };
+      }
+      if (tglOpObj) {
+        if (bulanNames[tglOpObj.mm - 1]) bulanVal = bulanNames[tglOpObj.mm - 1];
+        tglHariVal = String(tglOpObj.dd);
+        tahunVal = String(tglOpObj.yyyy);
+      }
+      if (it.pembuat) {
+        var pmEl = document.getElementById('pembuatLaporan');
+        var pmLow = String(it.pembuat).toLowerCase();
+        for (var pi = 0; pi < pmEl.options.length; pi++) {
+          if (pmEl.options[pi].value.toLowerCase().indexOf(pmLow) !== -1) {
+            pembuatVal = pmEl.options[pi].value;
+            break;
+          }
+        }
+      }
+
+      var bIdx = bulanNames.indexOf(bulanVal) + 1;
+      var ddNum = parseInt(tglHariVal, 10) || 1;
+      var tanggalISO = tahunVal + '-' + ('0' + bIdx).slice(-2) + '-' + ('0' + ddNum).slice(-2);
+
+      var umurFinal = String(it.umur || '').trim();
+      if (it.tglLahir) {
+        var dM = String(it.tglLahir).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (dM) {
+          var tglFmt = ('0' + dM[1]).slice(-2) + '-' + ('0' + dM[2]).slice(-2) + '-' + dM[3];
+          var calcU = typeof hitungUmurRingkas === 'function' ? hitungUmurRingkas(parseInt(dM[1],10), parseInt(dM[2],10), parseInt(dM[3],10)) : '';
+          umurFinal = calcU ? (tglFmt + ' (' + calcU + ')') : tglFmt;
+        }
+      }
+
+      var issueSet = {};
+      if (Array.isArray(it.masalahMutu)) {
+        it.masalahMutu.forEach(function(c) { issueSet[String(c).toLowerCase()] = true; });
+      }
+
+      return {
+        bulan: bulanVal,
+        tglHari: String(ddNum),
+        tahun: tahunVal,
+        tanggal: tanggalISO,
+        pembuatLaporan: pembuatVal,
+        nama: formatKapitalOtomatis_(it.nama || '', 'nama'),
+        umur: umurFinal,
+        rm: String(it.rm || '').replace(/\D/g, '') || String(it.rm || '').trim(),
+        diagnosa: formatKapitalOtomatis_(it.diagnosa || '', 'medis'),
+        tindakanOp: formatKapitalOtomatis_(it.tindakanOp || '', 'medis'),
+        tindakanAnestesi: it.tindakanAnestesi || 'GA (LMA)',
+        ind1: issueSet['c1'] ? 0 : 1,
+        ind2: issueSet['c2'] ? 0 : 1,
+        ind3: issueSet['c3'] ? 0 : 1,
+        ind4: issueSet['c4'] ? 1 : 0,
+        ind5: issueSet['c5'] ? 0 : 1,
+        ind6: issueSet['c6'] ? 0 : 1,
+        ind7: issueSet['c7'] ? 0 : 1,
+        jk: 'L',
+        sifatOperasi: 'Elektif',
+        dpjpBedah: 'dr. Zulfikar Anwar, SpB',
+        asisten: '-',
+        instrument: '-',
+        b1: issueSet['b1'] ? 0 : 1,
+        b2: issueSet['b2'] ? 0 : 1,
+        b3: issueSet['b3'] ? 0 : 1,
+        b4: issueSet['b4'] ? 1 : 0,
+        b5: issueSet['b5'] ? 0 : 1
+      };
+    }
+
+    async function kirimBatchLaporan() {
+      var terpilih = batchQueueItems.filter(function(it) { return it._checked; });
+      if (!terpilih.length) {
+        alert('Pilih minimal 1 pasien untuk dikirim.');
+        return;
+      }
+      var btn = document.getElementById('btnKirimBatch');
+      var stEl = document.getElementById('rawParseStatus');
+      if (btn) { btn.disabled = true; }
+
+      var sukses = 0;
+      var gagal = [];
+      for (var i = 0; i < terpilih.length; i++) {
+        if (btn) btn.textContent = '⏳ Mengirim ' + (i + 1) + '/' + terpilih.length + '...';
+        if (stEl) {
+          stEl.style.color = '#0369a1';
+          stEl.textContent = '🚀 Mengirim pasien ' + (i + 1) + ' dari ' + terpilih.length + ': ' + (terpilih[i].nama || '-') + '...';
+        }
+        var payload = bangunkanPayloadDariItem_(terpilih[i]);
+        try {
+          if (navigator.onLine) {
+            await callApiPost({ action: 'simpan', data: payload, force: true });
+          } else if (typeof simpanKeAntreanOffline === 'function') {
+            simpanKeAntreanOffline(payload);
+          }
+          sukses++;
+        } catch (err) {
+          gagal.push((terpilih[i].nama || ('Pasien ' + (i + 1))) + ': ' + (err && err.message ? err.message : 'Gagal'));
+        }
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🚀 Kirim Semua Terpilih (' + terpilih.length + ')';
+      }
+      if (stEl) {
+        if (gagal.length === 0) {
+          stEl.style.color = '#15803d';
+          stEl.textContent = '✅ Berhasil mengirim semua ' + sukses + ' pasien ke Spreadsheet!';
+          tutupBatchPanel();
+        } else {
+          stEl.style.color = '#b45309';
+          stEl.textContent = '⚠️ Terkirim ' + sukses + '/' + terpilih.length + '. Gagal: ' + gagal.join('; ');
+        }
+      }
+      if (typeof muatSemuaPasienBackground === 'function') {
+        muatSemuaPasienBackground(true);
+      }
+    }
+
     function analisaDanIsiOtomatis() {
       var rawEl = document.getElementById('rawLaporanInput');
       var stEl = document.getElementById('rawParseStatus');
@@ -2498,9 +2837,29 @@
         }
       };
 
+      var prosesHasilItems = function(items, modeLabel) {
+        var validItems = (items || []).filter(function(it) {
+          return it && (it.nama || it.rm || it.diagnosa || it.tindakanOp);
+        });
+        if (!validItems.length) {
+          if (stEl) {
+            stEl.style.color = '#b45309';
+            stEl.textContent = '⚠️ Data pasien belum terdeteksi. Pastikan teks berisi nama, RM, atau diagnosa.';
+          }
+          return;
+        }
+        // Bersihkan kotak input otomatis setelah berhasil dianalisa
+        if (rawEl) rawEl.value = '';
+        if (validItems.length === 1) {
+          tutupBatchPanel();
+          terapkanHasilAnalisa_(validItems[0], raw, modeLabel);
+        } else {
+          renderBatchAntrean_(validItems, modeLabel);
+        }
+      };
+
       if (!navigator.onLine) {
-        var lokalOffline = analisaLaporanLokal_(raw);
-        terapkanHasilAnalisa_(lokalOffline, raw, '⚡ Offline (Parser Lokal):');
+        prosesHasilItems(analisaLaporanLokal_(raw), '⚡ Offline (Parser Lokal):');
         return;
       }
 
@@ -2516,21 +2875,22 @@
       callApiPost({ action: 'analisaLaporanAI', text: raw })
         .then(function(res) {
           selesaiLoading();
-          if (res && res.data) {
-            terapkanHasilAnalisa_(res.data, raw, '🤖 Gemini AI:');
+          var items = (res && Array.isArray(res.items) && res.items.length)
+            ? res.items
+            : (res && res.data ? [res.data] : []);
+          if (items.length) {
+            prosesHasilItems(items, '🤖 Gemini AI:');
           } else {
-            var lokalEmpty = analisaLaporanLokal_(raw);
-            terapkanHasilAnalisa_(lokalEmpty, raw, '⚡ Parser Lokal:');
+            prosesHasilItems(analisaLaporanLokal_(raw), '⚡ Parser Lokal:');
           }
         })
         .catch(function(err) {
           selesaiLoading();
-          var lokalFallback = analisaLaporanLokal_(raw);
           var msg = (err && err.message) ? err.message : '';
           var prefix = /GEMINI_API_KEY/i.test(msg)
             ? '⚡ Parser Lokal (API Key AI belum diatur):'
             : '⚡ Parser Lokal (Fallback):';
-          terapkanHasilAnalisa_(lokalFallback, raw, prefix);
+          prosesHasilItems(analisaLaporanLokal_(raw), prefix);
         });
     }
 
