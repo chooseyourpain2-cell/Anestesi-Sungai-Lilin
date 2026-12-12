@@ -1474,15 +1474,13 @@
             </div>
             <div class="smart-parse-card">
               <div class="sec-title" style="color:#0369a1;margin-bottom:4px;">
-                <span>✨ Input Laporan Acak (Paste = Otomatis Isi &amp; Bersih)</span>
+                <span>Masukkan Laporan Operasi Anda disini :</span>
                 <span class="badge-lock" style="background:#e0f2fe;color:#0369a1;">Bisa 1 atau Banyak Pasien</span>
               </div>
               <div class="smart-parse-row">
-                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" placeholder="Tempel (paste) 1 atau banyak laporan pasien WA/SIMRS di sini — langsung teranalisa otomatis &amp; kotak ini otomatis dibersihkan"></textarea>
+                <textarea id="rawLaporanInput" class="smart-parse-textarea" rows="2" onpaste="setTimeout(analisaDanIsiOtomatis, 40)" placeholder="Tempel (paste) 1 atau banyak laporan pasien di sini — otomatis mengisi form &amp; membersihkan kotak ini"></textarea>
                 <div class="smart-parse-btns">
-                  <button type="button" id="btnAnalisaLaporan" class="btn-parse" onclick="analisaDanIsiOtomatis()">⚡ Analisa &amp; Isi</button>
-                  <button type="button" id="btnInputMassal" class="btn-parse" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="bukaModeInputMassal()">📦 Input Massal</button>
-                  <button type="button" class="btn-parse-clear" onclick="resetRawLaporanInput()">🧹 Bersihkan</button>
+                  <button type="button" id="btnAnalisaLaporan" class="btn-parse" onclick="analisaDanIsiOtomatis()">Analisa Data</button>
                 </div>
               </div>
               <div id="rawParseStatus" class="smart-parse-status"></div>
@@ -2546,7 +2544,7 @@
 
         return '<div class="batch-form-card">' +
           '<div class="batch-form-card-head">' +
-            '<label><input type="checkbox" ' + (it._checked ? 'checked' : '') + ' onchange="batchQueueItems[' + idx + ']._checked=this.checked"> Pasien #' + (idx + 1) + '</label>' +
+            '<label><input type="checkbox" ' + (it._checked ? 'checked' : '') + ' onchange="batchQueueItems[' + idx + ']._checked=this.checked"> Konfirmasi Kirim Pasien #' + (idx + 1) + '</label>' +
             '<button type="button" class="btn-batch-close" onclick="hapusItemBatch(' + idx + ')">✖ Hapus</button>' +
           '</div>' +
 
@@ -2600,7 +2598,7 @@
 
       bp.innerHTML =
         '<div class="batch-parse-head">' +
-          '<div class="batch-parse-title">📝 ' + batchQueueItems.length + ' Menu Input Pasien (Silakan Edit Sebelum Kirim)</div>' +
+          '<div class="batch-parse-title">📝 Konfirmasi ' + batchQueueItems.length + ' Pasien (Centang yang Boleh Dikirim)</div>' +
           '<div class="batch-parse-actions">' +
             '<button type="button" class="btn-batch-load" onclick="tambahPasienBatch()">➕ Tambah Pasien</button>' +
             '<button type="button" id="btnKirimBatch" class="btn-batch-send" onclick="kirimBatchLaporan()">🚀 Kirim Semua Terpilih (' + batchQueueItems.length + ')</button>' +
