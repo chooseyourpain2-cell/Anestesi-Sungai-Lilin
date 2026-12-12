@@ -1534,9 +1534,9 @@
                 </div>
               </div>
               <div id="rawParseStatus" class="smart-parse-status"></div>
-              <div id="batchParsePanel" class="batch-parse-panel" style="display:none;"></div>
+              <div id="batchParsePanel" class="batch-parse-panel" style="display:none;" oninput="userEditedAfterParse=true;" onchange="userEditedAfterParse=true;"></div>
             </div>
-            <form id="f" onsubmit="cekSebelumKirim(event)" novalidate>
+            <form id="f" onsubmit="cekSebelumKirim(event)" oninput="userEditedAfterParse=true;" onchange="userEditedAfterParse=true;" novalidate>
           <div class="card card-blue">
             <div class="sec-title t-blue">
               <span>📅 Jadwal &amp; Pelapor</span>
@@ -2471,7 +2471,7 @@
       var sumEl = document.getElementById('bJadwalSummary_' + idx);
       if (!it || !sumEl) return;
       var pelaporShort = String(it.pembuatLaporan || '').split(',')[0];
-      sumEl.innerHTML = '📅 <b>' + escHtml(it.tglHari) + ' ' + escHtml(it.bulan) + ' ' + escHtml(it.tahun) + '</b> • ' + escHtml(pelaporShort);
+      sumEl.innerHTML = '📅 <b>' + escapeHtml(it.tglHari) + ' ' + escapeHtml(it.bulan) + ' ' + escapeHtml(it.tahun) + '</b> • ' + escapeHtml(pelaporShort);
     }
 
     function onBatchCatatanToggle(idx, val) {
@@ -2614,7 +2614,7 @@
           return '<option value="' + t + '"' + (t === it.tahun ? ' selected' : '') + '>' + t + '</option>';
         }).join('');
         var pOptsHtml = pembuatOpts.map(function(pm) {
-          return '<option value="' + escHtml(pm) + '"' + (pm === it.pembuatLaporan ? ' selected' : '') + '>' + escHtml(pm) + '</option>';
+          return '<option value="' + escapeHtml(pm) + '"' + (pm === it.pembuatLaporan ? ' selected' : '') + '>' + escapeHtml(pm) + '</option>';
         }).join('');
         var aOptsHtml = anOpts.map(function(a) {
           return '<option value="' + a + '"' + (a === it.tindakanAnestesi ? ' selected' : '') + '>' + a + '</option>';
@@ -2637,22 +2637,22 @@
           '</div>' +
 
           '<div class="batch-mini-bar" onclick="var el=document.getElementById(\'bJadwal_' + idx + '\');el.style.display=el.style.display===\'none\'?\'grid\':\'none\';">' +
-            '<span id="bJadwalSummary_' + idx + '">📅 <b>' + escHtml(it.tglHari) + ' ' + escHtml(it.bulan) + ' ' + escHtml(it.tahun) + '</b> • ' + escHtml(pelaporShort) + '</span>' +
+            '<span id="bJadwalSummary_' + idx + '">📅 <b>' + escapeHtml(it.tglHari) + ' ' + escapeHtml(it.bulan) + ' ' + escapeHtml(it.tahun) + '</b> • ' + escapeHtml(pelaporShort) + '</span>' +
             '<span class="batch-mini-toggle">✏️ Ubah Jadwal</span>' +
           '</div>' +
           '<div id="bJadwal_' + idx + '" class="pc-grid-jadwal" style="display:none;">' +
             '<div><label>Bulan (Tab Tujuan)</label><select onchange="batchQueueItems[' + idx + '].bulan=this.value;updateBatchJadwalSummary_(' + idx + ')">' + bOptsHtml + '</select></div>' +
-            '<div><label>Tanggal (1-31)</label><input type="number" min="1" max="31" value="' + escHtml(it.tglHari) + '" oninput="batchQueueItems[' + idx + '].tglHari=this.value;updateBatchJadwalSummary_(' + idx + ')"></div>' +
+            '<div><label>Tanggal (1-31)</label><input type="number" min="1" max="31" value="' + escapeHtml(it.tglHari) + '" oninput="batchQueueItems[' + idx + '].tglHari=this.value;updateBatchJadwalSummary_(' + idx + ')"></div>' +
             '<div><label>Tahun</label><select onchange="batchQueueItems[' + idx + '].tahun=this.value;updateBatchJadwalSummary_(' + idx + ')">' + tOptsHtml + '</select></div>' +
             '<div class="pc-jadwal-pelapor"><label>Pembuat Laporan</label><select onchange="batchQueueItems[' + idx + '].pembuatLaporan=this.value;updateBatchJadwalSummary_(' + idx + ')">' + pOptsHtml + '</select></div>' +
           '</div>' +
 
           '<div class="pc-grid-identitas">' +
-            '<div class="pc-id-rm"><label>Nomor Rekam Medis</label><input type="text" value="' + escHtml(it.rm) + '" oninput="batchQueueItems[' + idx + '].rm=this.value"></div>' +
+            '<div class="pc-id-rm"><label>Nomor Rekam Medis</label><input type="text" value="' + escapeHtml(it.rm) + '" oninput="batchQueueItems[' + idx + '].rm=this.value"></div>' +
             '<div class="pc-id-tgl"><label>Tanggal Lahir / Umur</label>' +
               '<div class="tgl-umur-row">' +
-                '<input type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" value="' + escHtml(it.tglLahir) + '" oninput="onBatchTglLahirInput(' + idx + ',this)">' +
-                '<input type="text" id="bUmur_' + idx + '" class="umur-kolom' + (it.umur ? ' filled' : '') + '" placeholder="Umur" value="' + escHtml(it.umur) + '" oninput="batchQueueItems[' + idx + '].umur=this.value">' +
+                '<input type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" value="' + escapeHtml(it.tglLahir) + '" oninput="onBatchTglLahirInput(' + idx + ',this)">' +
+                '<input type="text" id="bUmur_' + idx + '" class="umur-kolom' + (it.umur ? ' filled' : '') + '" placeholder="Umur" value="' + escapeHtml(it.umur) + '" oninput="batchQueueItems[' + idx + '].umur=this.value">' +
               '</div>' +
             '</div>' +
             '<div class="pc-id-nama">' +
@@ -2664,13 +2664,13 @@
                   '<button type="button" class="prefix-btn p-nn" onclick="onBatchSebutan(' + idx + ',\'Nn.\')">Nn.</button>' +
                 '</div>' +
               '</div>' +
-              '<input type="text" id="bNama_' + idx + '" value="' + escHtml(it.nama) + '" oninput="batchQueueItems[' + idx + '].nama=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'nama\');batchQueueItems[' + idx + '].nama=this.value;">' +
+              '<input type="text" id="bNama_' + idx + '" value="' + escapeHtml(it.nama) + '" oninput="batchQueueItems[' + idx + '].nama=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'nama\');batchQueueItems[' + idx + '].nama=this.value;">' +
             '</div>' +
           '</div>' +
 
           '<div class="pc-grid-klinis">' +
-            '<div class="pc-klinis-diag"><label>Diagnosa</label><input type="text" value="' + escHtml(it.diagnosa) + '" oninput="batchQueueItems[' + idx + '].diagnosa=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'medis\');batchQueueItems[' + idx + '].diagnosa=this.value;"></div>' +
-            '<div><label>Tindakan Operasi</label><input type="text" value="' + escHtml(it.tindakanOp) + '" oninput="batchQueueItems[' + idx + '].tindakanOp=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'medis\');batchQueueItems[' + idx + '].tindakanOp=this.value;"></div>' +
+            '<div class="pc-klinis-diag"><label>Diagnosa</label><input type="text" value="' + escapeHtml(it.diagnosa) + '" oninput="batchQueueItems[' + idx + '].diagnosa=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'medis\');batchQueueItems[' + idx + '].diagnosa=this.value;"></div>' +
+            '<div><label>Tindakan Operasi</label><input type="text" value="' + escapeHtml(it.tindakanOp) + '" oninput="batchQueueItems[' + idx + '].tindakanOp=this.value" onblur="this.value=formatKapitalOtomatis_(this.value,\'medis\');batchQueueItems[' + idx + '].tindakanOp=this.value;"></div>' +
             '<div><label>Tindakan Anestesi</label><select onchange="batchQueueItems[' + idx + '].tindakanAnestesi=this.value">' + aOptsHtml + '</select></div>' +
           '</div>' +
 
@@ -2849,6 +2849,19 @@
           stEl.style.color = '#b45309';
           stEl.textContent = '⚠️ Terkirim ' + sukses + '/' + terpilih.length + '. Gagal: ' + gagal.join('; ');
         }
+      }
+      if (sukses > 0) {
+        terpilih.forEach(function(entry) {
+          var p = bangunkanPayloadDariItem_(entry.item);
+          if (typeof tambahKeSugestiLokal === 'function') {
+            tambahKeSugestiLokal(p.diagnosa, p.tindakanOp, p.tindakanAnestesi);
+          }
+        });
+        printReportCache = {};
+        annualReportCache = {};
+        printBedahCache = {};
+        annualBedahCache = {};
+        allPatientsCache = null;
       }
       if (typeof muatSemuaPasienBackground === 'function') {
         muatSemuaPasienBackground(true);
@@ -3298,6 +3311,7 @@
     }
 
     var lastAnalyzeToken = 0;
+    var userEditedAfterParse = false;
 
     function analisaDanIsiOtomatis() {
       var rawEl = document.getElementById('rawLaporanInput');
@@ -3309,6 +3323,7 @@
       }
 
       var token = ++lastAnalyzeToken;
+      userEditedAfterParse = false;
 
       // 1. INSTAN (<10ms): langsung analisa & isi dengan parser lokal presisi tinggi tanpa menunggu jaringan
       var localItems = analisaLaporanLokal_(raw).filter(function(it) {
@@ -3344,7 +3359,7 @@
         callApiPost({ action: 'analisaLaporanAI', text: raw }),
         aiTimeout
       ]).then(function(res) {
-        if (token !== lastAnalyzeToken) return;
+        if (token !== lastAnalyzeToken || userEditedAfterParse) return;
         var aiItems = (res && Array.isArray(res.items) && res.items.length)
           ? res.items
           : (res && res.data ? [res.data] : []);
@@ -3366,7 +3381,7 @@
           renderBatchAntrean_(aiItems, '🤖 Presisi AI:');
         }
       }).catch(function() {
-        if (token !== lastAnalyzeToken) return;
+        if (token !== lastAnalyzeToken || userEditedAfterParse) return;
         if (stEl && localItems.length > 0) {
           stEl.style.color = '#15803d';
           stEl.textContent = '✅ Terisi instan (' + localItems.length + ' pasien).';
@@ -3432,8 +3447,11 @@
       var anHint = document.getElementById('anestesiSuggestHint');
       if (anHint) { anHint.style.display = 'none'; anHint.textContent = ''; }
       document.querySelector('input[name="catatan"][value="Tidak Ada"]').checked = true;
-      var chks = ['c1','c2','c3','c4','c5','c6','c7'];
-      for (var i = 0; i < chks.length; i++) document.getElementById(chks[i]).checked = false;
+      var chks = ['c1','c2','c3','c4','c5','c6','c7','b1','b2','b3','b4','b5'];
+      for (var i = 0; i < chks.length; i++) {
+        var cEl = document.getElementById(chks[i]);
+        if (cEl) cEl.checked = false;
+      }
       toggleChecklist();
       syncTombolSebutan();
     }
@@ -3446,7 +3464,7 @@
 
       var kurang = [];
       var focusId = '';
-      var namaTanpaSebutan = pendingData.nama.replace(/^(tn\.?|ny\.?|an\.?|nn\.?)\s*/i, '').trim();
+      var namaTanpaSebutan = pendingData.nama.replace(/^(tn\.?|ny\.?|an\.?|nn\.?|by\.?)\s*/i, '').trim();
       if (!pendingData.bulan) { kurang.push('Bulan'); focusId = focusId || 'bulan'; }
       if (!pendingData.tanggal) { kurang.push('Tanggal (1-31)'); focusId = focusId || 'tglHari'; }
       if (!pendingData.tahun) { kurang.push('Tahun'); focusId = focusId || 'tahun'; }
